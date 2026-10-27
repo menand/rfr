@@ -1,5 +1,7 @@
-package io.student.rangiffler.data.db;
+package io.student.rangiffler.stand;
 
+import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.data.db.Databases;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -14,8 +16,8 @@ public final class Migrations {
   private final Databases database;
   private final Path location;
 
-  public Migrations(Databases database, String location) {
-    this(database, Path.of(location));
+  public Migrations(Databases database) {
+    this(database, TestConfig.migrations(database.schema()));
   }
 
   public Migrations(Databases database, Path location) {
@@ -28,18 +30,27 @@ public final class Migrations {
       throw new IllegalStateException(
           "Migrations directory " + location.toAbsolutePath() + " of schema " + database.schema() + " does not exist");
     }
-    ValidateResult result = Flyway.configure()
+    ValidateResult result = flyway().validateWithResult();
+    return result.validationSuccessful
+        ? Optional.empty()
+        : Optional.of(database.schema() + ": " + String.join("; ", problems(result)));
+  }
+
+  public String version() {
+    return Optional.ofNullable(flyway().info().current())
+        .map(migration -> migration.getVersion().getVersion())
+        .orElse("none");
+  }
+
+  private Flyway flyway() {
+    return Flyway.configure()
         .dataSource(database.dataSource())
         .schemas(database.schema())
         .locations("filesystem:" + location.toAbsolutePath())
         .baselineOnMigrate(true)
         .baselineVersion("0")
         .ignoreMigrationPatterns(new ValidatePattern[0])
-        .load()
-        .validateWithResult();
-    return result.validationSuccessful
-        ? Optional.empty()
-        : Optional.of(database.schema() + ": " + String.join("; ", problems(result)));
+        .load();
   }
 
   private List<String> problems(ValidateResult result) {

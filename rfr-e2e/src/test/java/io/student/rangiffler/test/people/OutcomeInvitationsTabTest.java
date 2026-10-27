@@ -1,16 +1,15 @@
 package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.junit.UsePlaywright;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.page.PeopleTab;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-@Tag("ui")
-@UsePlaywright
+@UiTest
 @DisplayName("Вкладка Outcome invitations")
 class OutcomeInvitationsTabTest {
   @Test
@@ -18,25 +17,28 @@ class OutcomeInvitationsTabTest {
   void listsOnlyInvitees(Page page,
                          @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user) {
     PeopleLogin.open(page, user)
-        .clickOutcomeInvitations()
+        .openTab(PeopleTab.OUTCOME_INVITATIONS)
+        .table()
         .checkThatPeople(List.of(user.outcomeInvitations().getFirst().username()));
   }
 
   @Test
   @DisplayName("У исходящего приглашения статус Waiting и кнопка Cancel")
   void invitationIsWaitingAndCancellable(Page page, @User(outcomeInvitations = 1) TestUser user) {
-    String invitee = user.outcomeInvitations().getFirst().username();
     PeopleLogin.open(page, user)
-        .clickOutcomeInvitations()
-        .checkThatInvitationSent(invitee)
-        .checkThatActionsOf(invitee, "Cancel");
+        .openTab(PeopleTab.OUTCOME_INVITATIONS)
+        .table()
+        .row(user.outcomeInvitations().getFirst().username())
+        .checkThatWaiting()
+        .checkThatActions("Cancel");
   }
 
   @Test
   @DisplayName("Без исходящих приглашений показывает пустое состояние")
   void showsEmptyStateWithoutInvitations(Page page, @User TestUser user) {
     PeopleLogin.open(page, user)
-        .clickOutcomeInvitations()
-        .checkThatNoUsers();
+        .openTab(PeopleTab.OUTCOME_INVITATIONS)
+        .table()
+        .checkThatEmpty();
   }
 }

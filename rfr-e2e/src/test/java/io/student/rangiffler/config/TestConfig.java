@@ -1,5 +1,8 @@
 package io.student.rangiffler.config;
 
+import java.net.URI;
+import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Locale;
 
 public final class TestConfig {
@@ -30,16 +33,31 @@ public final class TestConfig {
     return value("dbPassword", "secret");
   }
 
+  public static URI dbAddress() {
+    return URI.create(value("dbUrl", "jdbc:mysql://localhost:3306").substring("jdbc:".length()));
+  }
+
+  public static boolean standCheck() {
+    return Boolean.parseBoolean(value("standCheck", "true"));
+  }
+
+  public static Duration standTimeout() {
+    return Duration.ofSeconds(Long.parseLong(value("standTimeout", "180")));
+  }
+
+  public static String commit() {
+    return value("commit", "unknown");
+  }
+
   public static boolean migrationCheck() {
     return Boolean.parseBoolean(value("migrationCheck", "false"));
   }
 
-  public static String authMigrations() {
-    return value("authMigrations", "../rfr-auth/src/main/resources/db/migration/rangiffler-auth");
-  }
-
-  public static String apiMigrations() {
-    return value("apiMigrations", "../rfr-api/src/main/resources/db/migration/rangiffler-api");
+  public static Path migrations(String schema) {
+    return Path.of(value("projectDir", ".."))
+        .resolve("rfr-" + schema.substring("rangiffler-".length()))
+        .resolve("src/main/resources/db/migration")
+        .resolve(schema);
   }
 
   public static String browser() {
@@ -48,6 +66,22 @@ public final class TestConfig {
 
   public static boolean headless() {
     return Boolean.parseBoolean(value("headless", "true"));
+  }
+
+  public static int viewportWidth() {
+    return Integer.parseInt(value("viewportWidth", "1920"));
+  }
+
+  public static int viewportHeight() {
+    return Integer.parseInt(value("viewportHeight", "1080"));
+  }
+
+  public static Duration actionTimeout() {
+    return Duration.ofSeconds(Long.parseLong(value("actionTimeout", "5")));
+  }
+
+  public static Duration navigationTimeout() {
+    return Duration.ofSeconds(Long.parseLong(value("navigationTimeout", "30")));
   }
 
   static String value(String key, String fallback) {
