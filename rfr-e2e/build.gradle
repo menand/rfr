@@ -59,7 +59,6 @@ tasks.withType(Test).configureEach {
     }.standardOutput.asText.get().trim() ?: 'unknown'
     systemProperties System.getProperties().findAll { key, value -> key.toString().startsWith('rfr.') }
     jvmArgumentProviders.add({ ["-javaagent:${configurations.agent.singleFile}"] } as CommandLineArgumentProvider)
-    environment 'PLAYWRIGHT_JAVA_SRC', file('src/test/java').absolutePath
     outputs.upToDateWhen { false }
 }
 
@@ -107,5 +106,5 @@ tasks.register('showTrace', JavaExec) {
     description = 'Opens a Playwright trace in TraceViewer: -Ptrace=<path to trace.zip>'
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.microsoft.playwright.CLI'
-    argumentProviders.add({ ['show-trace', file(providers.gradleProperty('trace').get()).absolutePath] } as CommandLineArgumentProvider)
+    argumentProviders.add({ ['show-trace', gradle.startParameter.currentDir.toPath().resolve(providers.gradleProperty('trace').get()).toString()] } as CommandLineArgumentProvider)
 }
