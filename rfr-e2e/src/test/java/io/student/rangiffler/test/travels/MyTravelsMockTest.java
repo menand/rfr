@@ -1,0 +1,76 @@
+package io.student.rangiffler.test.travels;
+
+import com.microsoft.playwright.Page;
+import io.student.rangiffler.data.MockPhoto;
+import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.UiTest;
+import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.page.MyTravelsPage;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+@UiTest
+@DisplayName("My Travels на mock-ленте")
+class MyTravelsMockTest {
+  @Test
+  @DisplayName("Only my travels показывает четыре своих фото из четырёх стран")
+  void onlyMyTravelsShowsOwnPhotos(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .checkThatCardCount(4)
+        .checkThatVisitedCountries("4 countries visited");
+  }
+
+  @Test
+  @DisplayName("With friends добавляет три фото друзей из трёх других стран")
+  void withFriendsAddsFriendsPhotos(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .checkThatCardCount(7)
+        .checkThatVisitedCountries("7 countries visited");
+  }
+
+  @Test
+  @DisplayName("Возврат к Only my travels убирает фото друзей")
+  void onlyMyTravelsHidesFriendsPhotosAgain(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .checkThatCardCount(7)
+        .clickOnlyMyTravels()
+        .checkThatCardCount(4);
+  }
+
+  @Test
+  @DisplayName("Фильтр по стране оставляет одну карточку, а сброс возвращает ленту")
+  void countryFilterNarrowsFeedUntilReset(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .filterByCountry(MockPhoto.AMSTERDAM.country())
+        .checkThatCountryFilter(MockPhoto.AMSTERDAM.country())
+        .checkThatCardCount(1)
+        .clickResetCountryFilter(MockPhoto.AMSTERDAM.country())
+        .checkThatNoCountryFilter(MockPhoto.AMSTERDAM.country())
+        .checkThatCardCount(4);
+  }
+
+  @Test
+  @DisplayName("Меню Photo actions есть только у своих фото")
+  void ownerMenuOnlyOnOwnPhotos(Page page, @User TestUser user) {
+    MyTravelsPage travels = TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .checkThatCardCount(7);
+    for (MockPhoto photo : MockPhoto.values()) {
+      if (photo.own()) {
+        travels.card(photo.description()).checkThatOwnerMenuVisible();
+      } else {
+        travels.card(photo.description()).checkThatOwnerMenuAbsent();
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("Карточка показывает число лайков из mock-ленты")
+  void cardShowsMockLikes(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .card(MockPhoto.PARIS.description())
+        .checkThatLikes("2 likes");
+  }
+}
