@@ -1,0 +1,42 @@
+package io.student.rangiffler.ui.component;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.options.AriaRole;
+import io.qameta.allure.Step;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+public final class PhotoCard {
+  private final Locator card;
+  private final String description;
+
+  public PhotoCard(Locator card, String description) {
+    this.card = card;
+    this.description = description;
+  }
+
+  @Step("Проверить, что у фото {this.description} есть меню Photo actions")
+  public PhotoCard checkThatOwnerMenuVisible() {
+    assertThat(actions()).isVisible();
+    return this;
+  }
+
+  @Step("Проверить, что у фото {this.description} нет меню Photo actions")
+  public PhotoCard checkThatOwnerMenuAbsent() {
+    assertThat(card).isVisible();
+    assertThat(actions()).hasCount(0);
+    return this;
+  }
+
+  @Step("Проверить лайки фото {this.description}: {likes}")
+  public PhotoCard checkThatLikes(String likes) {
+    assertThat(card.getByRole(AriaRole.BUTTON,
+        new Locator.GetByRoleOptions().setName("like").setExact(true))).isVisible();
+    assertThat(card.getByText(likes, new Locator.GetByTextOptions().setExact(true))).isVisible();
+    return this;
+  }
+
+  private Locator actions() {
+    return card.getByRole(AriaRole.BUTTON,
+        new Locator.GetByRoleOptions().setName("Photo actions").setExact(true));
+  }
+}
