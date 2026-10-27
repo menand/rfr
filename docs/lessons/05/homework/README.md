@@ -37,7 +37,7 @@ git switch -c hw/05-travels v3/l05-pw-intro-live
    - меню `Photo actions` есть только у своих фото, у фото друзей его нет.
 
    Ожидаемые числа, страны и описания берите из JSON моков, а не из интерфейса. Названия стран — как в справочнике (`Czech Republic`, не `Czechia`). Без `reload()` и без действий, меняющих данные. 
-4. **Trace упавшего теста и замеры в TraceViewer.** Расширение в `jupiter/extension` включает трассировку контекста перед каждым UI-тестом (`screenshots`, `snapshots`, `sources`) и после теста сохраняет `trace.zip` только для упавших тестов, прикладывая его к отчету Allure. Контекст берите так же, как `BrowserTimeoutExtension`, и подключите расширение через `@UiTest`. Добавьте Gradle-задачу `showTrace` по образцу `installPlaywright`, которая открывает файл в TraceViewer (`show-trace <путь>`).
+4. **Trace упавшего теста и замеры в TraceViewer.** Расширение в `jupiter/extension` включает трассировку контекста перед каждым UI-тестом (`screenshots`, `snapshots`) и после теста сохраняет `trace.zip` только для упавших тестов, прикладывая его к отчету Allure. Контекст берите так же, как `BrowserTimeoutExtension`, и подключите расширение через `@UiTest`. Добавьте Gradle-задачу `showTrace` по образцу `installPlaywright`, которая открывает файл в TraceViewer (`show-trace <путь>`).
 
    Затем:
    - красная проверка: временно сломайте локатор вкладки в `PeoplePage`, найдите в отчете Allure `trace.zip`, откройте его через `showTrace` и приложите к PR скриншот шага, на котором тест ждал элемент. Правку откатите через `git revert`;
