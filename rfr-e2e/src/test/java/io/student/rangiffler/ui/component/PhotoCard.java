@@ -1,6 +1,7 @@
 package io.student.rangiffler.ui.component;
 
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -29,8 +30,8 @@ public final class PhotoCard {
 
   @Step("Проверить лайки фото {this.description}: {likes}")
   public PhotoCard checkThatLikes(String likes) {
-    assertThat(card.getByRole(AriaRole.BUTTON,
-        new Locator.GetByRoleOptions().setName("like").setExact(true))).isVisible();
+    assertThat(card.page().getByRole(AriaRole.BUTTON,
+        new Page.GetByRoleOptions().setName("like").setExact(true))).isVisible();
     assertThat(card.getByText(likes, new Locator.GetByTextOptions().setExact(true))).isVisible();
     return this;
   }
