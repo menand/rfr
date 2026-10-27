@@ -41,11 +41,11 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 |---|---|
 | `config` | только `TestConfig` — единственная точка чтения настроек |
 | `stand` | внешний стенд как объект: `Stand` ждёт, пока ответят все `Service` стенда (`TcpService`, `HttpService`); `Migrations` сверяет схему БД с миграциями бэкенда через Flyway validate и отдаёт текущую версию схемы |
-| `jupiter` | всё про JUnit: `annotation` (`@User`, `@ProbeTarget`), `extension` (`UserExtension`; через ServiceLoader в этом порядке: `AllureEnvironmentExtension` — после прогона пишет окружение для Allure, `StandReadinessExtension` — перед задачей `e2e` ждёт стенд, `StandSchemaExtension` — затем сверяет миграции), `condition` (`ProbeTargetCondition` — мишени probe-тестов выполняются только внутри EngineTestKit), `probe` |
-| `data` | тестовые данные и их владельцы: `TestUser`, `UserFixture` с реализацией `SingleUserFixture` и декораторами `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserRequest` собирает их цепочку; `db` — `Databases`, `Jdbc` и неизменяемые объекты строк (`Row`/`Rows`: `AuthAccount`, `ApiProfile`, `Friendship`, `Friendships`), которые прячут весь SQL за `create`/`delete`/`exists` |
+| `jupiter` | всё про JUnit: `annotation` (`@User`, `@ProbeTarget`, `@UiTest`), `extension` (`UserExtension`; `@UiTest` подключает `BrowserOptions` — настройки браузера, `BrowserTimeoutExtension` — таймауты действий и навигации, `BrowserTraceExtension` — trace упавшего теста в Allure; через ServiceLoader в этом порядке: `AllureEnvironmentExtension` — после прогона пишет окружение для Allure, `StandReadinessExtension` — перед задачей `e2e` ждёт стенд, `StandSchemaExtension` — затем сверяет миграции), `condition` (`ProbeTargetCondition` — мишени probe-тестов выполняются только внутри EngineTestKit), `probe` |
+| `data` | тестовые данные и их владельцы: `TestUser`, `UserFixture` с реализацией `SingleUserFixture` и декораторами `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserRequest` собирает их цепочку; `MockPhoto` — фото mock-ленты `rfr-api` с ожидаемыми страной, описанием и владельцем; `db` — `Databases`, `Jdbc` и неизменяемые объекты строк (`Row`/`Rows`: `AuthAccount`, `ApiProfile`, `Friendship`, `Friendships`), которые прячут весь SQL за `create`/`delete`/`exists` |
 | `utils` | заморожен: только `RandomDataUtils` — случайные username/password; новые классы сюда не добавляются |
 | `ui` | `page` — Page Objects, `component` — общие части страниц |
-| `test` | только тесты, по фичам: `auth`, `profile`, позже `people`, … |
+| `test` | только тесты по фичам (`auth`, `profile`, `people`, `travels`) и общие сценарии фичи (`PeopleLogin`, `TravelsLogin`) |
 
 Правила содержания пакетов:
 
