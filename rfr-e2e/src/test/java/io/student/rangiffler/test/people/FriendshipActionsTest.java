@@ -70,7 +70,7 @@ class FriendshipActionsTest {
     PeopleLogin.open(page, invitee)
         .openTab(PeopleTab.INCOME_INVITATIONS)
         .table()
-        .checkThatPeople(List.of(alice.user().username()));
+        .checkThatEmpty();
   }
 
   @Test
