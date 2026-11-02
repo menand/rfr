@@ -56,6 +56,11 @@ public final class MainPage {
     return header.clickProfile();
   }
 
+  @Step("Выйти из аккаунта")
+  public LandingPage clickLogout() {
+    return header.clickLogout();
+  }
+
   @Step("Открыть My map")
   public MyTravelsPage clickMyMap() {
     myMap.click();
