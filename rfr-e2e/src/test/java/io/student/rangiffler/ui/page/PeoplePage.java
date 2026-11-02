@@ -31,12 +31,6 @@ public final class PeoplePage {
     return this;
   }
 
-  @Step("Перезагрузить страницу People")
-  public PeoplePage reload() {
-    page.reload();
-    return new PeoplePage(page);
-  }
-
   @Step("Проверить уведомление на странице People: {notification.text}")
   public PeoplePage checkThatNotification(Notification notification) {
     snackbar.checkThatShown(notification);
