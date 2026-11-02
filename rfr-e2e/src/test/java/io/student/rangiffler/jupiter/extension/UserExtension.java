@@ -40,11 +40,11 @@ public final class UserExtension implements BeforeEachCallback, ParameterResolve
     return user(context, parameter.getIndex());
   }
 
-  public static TestUser user(ExtensionContext context, int index) {
-    UserFixture fixture = context.getStore(NAMESPACE).get(key(index), UserFixture.class);
+  public static TestUser user(ExtensionContext context, int parameterIndex) {
+    UserFixture fixture = context.getStore(NAMESPACE).get(key(parameterIndex), UserFixture.class);
     if (fixture == null) {
       throw new ParameterResolutionException(
-          "No user was created for parameter " + index + " of " + context.getRequiredTestMethod());
+          "No user was created for parameter " + parameterIndex + " of " + context.getRequiredTestMethod());
     }
     return fixture.user();
   }
