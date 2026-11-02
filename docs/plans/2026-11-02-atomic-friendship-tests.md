@@ -46,7 +46,7 @@ Extensions и фикстуры не меняются: `UserExtension` созда
 
 1. `git mv` `FriendshipFlowTest.java` → `FriendshipActionsTest.java`, заменить метод большого сценария тестом `invitationReachesAddressee`; три прогона — **сделано**: три прогона зелёные, с неверным ожиданием тест падает.
    **Находка и исправление фронта.** `PeopleTable` показывал «There are no users yet» при `!data?.length`, то есть и пока данные грузятся, поэтому `PeopleTable.checkThatEmpty()` проходил на непустой вкладке. Исправлено в `rfr-gql-client`: `PeopleTable` получает `loading` из хуков вкладок, на первой загрузке показывает `CircularProgress` с `aria-label="Loading users"`, а пустое состояние — только после загрузки. После исправления `checkThatEmpty()` на непустой вкладке падает, все тесты People зелёные; Page Objects не менялись.
-2. `PeopleRow.clickDecline`; тесты Accept и Decline; по три прогона.
+2. `PeopleRow.clickDecline`; тесты Accept и Decline; по три прогона — **сделано**: `acceptedInvitationMakesFriends` и `declinedInvitationLeavesSender` зелёные по три раза; с обратным ожиданием (`checkThatEmpty` для Accept, `checkThatPeople([invitee])` для Decline) оба падают.
 3. Два теста удаления; по три прогона.
 4. Удалить `PeoplePage.reload()`; компиляция и прогон всех тестов People.
 5. README «Архитектура» не меняется (тесты лежат в `test/people`); в `docs/plans/2026-11-02-second-browser-session.md` шаг 6 дополнить ссылкой на этот план.

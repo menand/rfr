@@ -27,6 +27,12 @@ public final class PeopleRow {
     return this;
   }
 
+  @Step("Нажать Decline у пользователя {this.username}")
+  public PeopleRow clickDecline() {
+    button(PeopleAction.DECLINE).click();
+    return this;
+  }
+
   @Step("Нажать Remove у пользователя {this.username}")
   public PeopleRow clickRemove() {
     button(PeopleAction.REMOVE).click();

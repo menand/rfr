@@ -31,4 +31,32 @@ class FriendshipActionsTest {
         .table()
         .checkThatPeople(List.of(alice.username()));
   }
+
+  @Test
+  @DisplayName("Принятая заявка делает отправителя и адресата друзьями")
+  void acceptedInvitationMakesFriends(Page page, @Session @User(outcomeInvitations = 1) UserSession alice) {
+    TestUser invitee = alice.user().outcomeInvitations().getFirst();
+    PeoplePage people = PeopleLogin.open(page, invitee).openTab(PeopleTab.INCOME_INVITATIONS);
+    people.table().row(alice.user().username()).clickAccept();
+    people.checkThatNotification(Notification.INVITATION_ACCEPTED);
+    alice.mainPage()
+        .clickPeople()
+        .openTab(PeopleTab.FRIENDS)
+        .table()
+        .checkThatPeople(List.of(invitee.username()));
+  }
+
+  @Test
+  @DisplayName("Отклонённая заявка пропадает из исходящих отправителя")
+  void declinedInvitationLeavesSender(Page page, @Session @User(outcomeInvitations = 1) UserSession alice) {
+    PeoplePage people = PeopleLogin.open(page, alice.user().outcomeInvitations().getFirst())
+        .openTab(PeopleTab.INCOME_INVITATIONS);
+    people.table().row(alice.user().username()).clickDecline();
+    people.checkThatNotification(Notification.INVITATION_DECLINED);
+    alice.mainPage()
+        .clickPeople()
+        .openTab(PeopleTab.OUTCOME_INVITATIONS)
+        .table()
+        .checkThatEmpty();
+  }
 }
