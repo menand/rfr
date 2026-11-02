@@ -5,6 +5,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.ui.component.Notification;
 import java.nio.file.Path;
 import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -36,7 +37,7 @@ public final class ProfilePage {
     this.usernameInput = page.getByLabel("Username", new Page.GetByLabelOptions().setExact(true));
     this.location = page.getByRole(AriaRole.COMBOBOX,
         new Page.GetByRoleOptions().setName("Location").setExact(true));
-    this.updated = page.getByRole(AriaRole.ALERT).getByText("Your profile is successfully updated",
+    this.updated = page.getByRole(AriaRole.ALERT).getByText(Notification.PROFILE_UPDATED.text(),
         new Locator.GetByTextOptions().setExact(true));
   }
 
