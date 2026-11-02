@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.Notification;
+import io.student.rangiffler.ui.component.Snackbar;
 import java.nio.file.Path;
 import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -21,7 +22,7 @@ public final class ProfilePage {
   private final Locator location;
   private final Locator save;
   private final Locator reset;
-  private final Locator updated;
+  private final Snackbar snackbar;
 
   public ProfilePage(Page page) {
     this.page = page;
@@ -37,8 +38,7 @@ public final class ProfilePage {
     this.usernameInput = page.getByLabel("Username", new Page.GetByLabelOptions().setExact(true));
     this.location = page.getByRole(AriaRole.COMBOBOX,
         new Page.GetByRoleOptions().setName("Location").setExact(true));
-    this.updated = page.getByRole(AriaRole.ALERT).getByText(Notification.PROFILE_UPDATED.text(),
-        new Locator.GetByTextOptions().setExact(true));
+    this.snackbar = new Snackbar(page);
   }
 
   @Step("Открыть профиль")
@@ -92,7 +92,7 @@ public final class ProfilePage {
 
   @Step("Проверить, что профиль обновлён")
   public ProfilePage checkThatProfileUpdated() {
-    assertThat(updated).isVisible();
+    snackbar.checkThatShown(Notification.PROFILE_UPDATED);
     return this;
   }
 
