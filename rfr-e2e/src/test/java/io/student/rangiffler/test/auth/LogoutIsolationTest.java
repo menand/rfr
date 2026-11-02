@@ -27,6 +27,6 @@ class LogoutIsolationTest {
         .clickPeople()
         .openTab(PeopleTab.FRIENDS)
         .table()
-        .checkThatPeople(List.of(bob.user().username()));
+        .checkThatPeople(List.of(bob.user().friends().getFirst().username()));
   }
 }
