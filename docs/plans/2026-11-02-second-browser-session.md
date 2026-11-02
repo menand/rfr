@@ -36,7 +36,7 @@ void guestSeesLanding(Page page, @Session GuestSession guest) {
 
 **`UserExtension`.**
 - `beforeEach` создаёт пользователя для каждого параметра с `@User`, как сейчас: `UserRequest(user).fixture()`, `put` в Store до `create()`.
-- Новый package-private `static TestUser user(ExtensionContext context, int index)` — только чтение фикстуры из Store по индексу; нет фикстуры — `ParameterResolutionException` с индексом и методом. Вызывают `resolveParameter` и `SessionExtension` (тот же пакет `jupiter/extension`, наружу API не нужен).
+- Новый `public static TestUser user(ExtensionContext context, int index)` — только чтение фикстуры из Store по индексу; нет фикстуры — `ParameterResolutionException` с индексом и методом. Вызывают `resolveParameter`, `SessionExtension` и подставное расширение пробы `UserExtensionTest.UserTakenByIndex` — поэтому метод публичный, а не package-private. **Сделано.**
 - `supportsParameter` по-прежнему только `TestUser`.
 - Global-правило «без static-методов» здесь уступает прямому решению пользователя и совпадает с образцом Playwright JUnit (`BrowserContextExtension.getOrCreateBrowserContext`).
 
@@ -91,10 +91,12 @@ void guestSeesLanding(Page page, @Session GuestSession guest) {
 
 Пробы — в `jupiter/probe`. Мишени с браузером — top-level package-private классы с `@UiTest @ProbeTarget`, внешний класс пробы без браузера: Playwright JUnit ищет `@UsePlaywright` только на внешнем классе и держит контекст в `ThreadLocal`.
 
-1. **Пробы `UserExtension`** (`UserExtensionTest`, браузер не нужен):
-   - `@User String` — тест падает с ошибкой о неразрешённом параметре, после теста строк пользователя нет (новая мишень);
+1. **Пробы `UserExtension`** (`UserExtensionTest`, браузер не нужен) — **сделано**. Мишень `UnresolvedType` с `@User String` и подставным `UserTakenByIndex`, которое в `beforeTestExecution` берёт пользователя через `UserExtension.user(context, 0)` и публикует его в отчёт:
+   - `@User String` валит тест `ParameterResolutionException`;
+   - другое расширение получает созданного пользователя по индексу, аккаунт существует;
+   - после теста аккаунта нет;
    - существующие мишени остаются зелёными: поведение `beforeEach` не меняется.
-2. `UserExtension.user(context, index)` — чтение по индексу, `resolveParameter` через него. Пробы шага 1 зелёные.
+2. `UserExtension.user(context, index)` — чтение по индексу, `resolveParameter` через него — **сделано**. `UserExtensionTest`: 23 из 23.
 3. `BrowserTimeoutExtension.apply` — рефакторинг без изменения поведения; `ProfileTest` зелёный.
 4. **Пробы `SessionExtension`** (`SessionExtensionTest`, красные до шага 5):
    - гостевая сессия: контекст отличается от основного, открыт `LandingPage`, `getByTestId` работает, после теста контекст закрыт;
