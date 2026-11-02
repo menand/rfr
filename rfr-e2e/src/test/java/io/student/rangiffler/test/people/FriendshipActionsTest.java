@@ -59,4 +59,30 @@ class FriendshipActionsTest {
         .table()
         .checkThatEmpty();
   }
+
+  @Test
+  @DisplayName("Дружба, удалённая отправителем, пропадает у адресата")
+  void friendRemovedByRequesterDisappearsForAddressee(Page page, @Session @User(friends = 1) UserSession alice) {
+    TestUser friend = alice.user().friends().getFirst();
+    PeoplePage people = alice.mainPage().clickPeople().openTab(PeopleTab.FRIENDS);
+    people.table().row(friend.username()).clickRemove();
+    people.checkThatNotification(Notification.FRIEND_DELETED);
+    PeopleLogin.open(page, friend)
+        .openTab(PeopleTab.FRIENDS)
+        .table()
+        .checkThatEmpty();
+  }
+
+  @Test
+  @DisplayName("Дружба, удалённая адресатом, пропадает у отправителя")
+  void friendRemovedByAddresseeDisappearsForRequester(Page page, @Session @User(friends = 1) UserSession alice) {
+    PeoplePage people = PeopleLogin.open(page, alice.user().friends().getFirst()).openTab(PeopleTab.FRIENDS);
+    people.table().row(alice.user().username()).clickRemove();
+    people.checkThatNotification(Notification.FRIEND_DELETED);
+    alice.mainPage()
+        .clickPeople()
+        .openTab(PeopleTab.FRIENDS)
+        .table()
+        .checkThatEmpty();
+  }
 }
