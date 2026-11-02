@@ -80,35 +80,35 @@ class UserExtensionTest {
   @DisplayName("После теста пользователя нет в auth")
   void accountIsRemovedAfterTest() {
     Map<String, String> entries = runAndReturnEntries(Observed.class);
-    assertFalse(new AuthAccount(entries.get("username"), entries.get("password")).exists(),
+    assertFalse(new AuthAccount(required(entries, "username"), required(entries, "password")).exists(),
         "Account was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля нет в api")
   void profileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("username")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(Observed.class), "username")).exists(),
         "Profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля друга нет в api")
   void friendProfileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("friend")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(Observed.class), "friend")).exists(),
         "Friend profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля пригласившего нет в api")
   void inviterProfileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("inviter")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(Observed.class), "inviter")).exists(),
         "Inviter profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После упавшего теста профиля нет в api")
   void profileIsRemovedAfterFailedTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Failing.class).get("username")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(Failing.class), "username")).exists(),
         "Profile was not removed after the failed test");
   }
 
@@ -151,14 +151,15 @@ class UserExtensionTest {
   @DisplayName("После теста исходящей заявки нет в api")
   void outcomeInvitationIsRemovedAfterTest() {
     Map<String, String> entries = runAndReturnEntries(OutcomeInvitation.class);
-    assertFalse(new Friendship(entries.get("username"), entries.get("invitee"), FriendshipStatus.PENDING).exists(),
+    assertFalse(new Friendship(required(entries, "username"), required(entries, "invitee"),
+        FriendshipStatus.PENDING).exists(),
         "Outcome invitation was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля приглашённого нет в api")
   void inviteeProfileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(OutcomeInvitation.class).get("invitee")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(OutcomeInvitation.class), "invitee")).exists(),
         "Invitee profile was not removed after the test");
   }
 
@@ -187,7 +188,7 @@ class UserExtensionTest {
   @DisplayName("После теста с @User на нерезолвимом типе пользователя нет в auth")
   void userOfUnresolvedTypeIsRemovedAfterTest() {
     Map<String, String> entries = runAndReturnEntries(UnresolvedType.class);
-    assertFalse(new AuthAccount(entries.get("username"), entries.get("password")).exists(),
+    assertFalse(new AuthAccount(required(entries, "username"), required(entries, "password")).exists(),
         "Account of @User on an unresolved type was not removed after the test");
   }
 
@@ -204,6 +205,13 @@ class UserExtensionTest {
         .map(event -> event.getRequiredPayload(ReportEntry.class))
         .forEach(entry -> entries.putAll(entry.getKeyValuePairs()));
     return entries;
+  }
+
+  private String required(Map<String, String> entries, String key) {
+    if (!entries.containsKey(key)) {
+      throw new IllegalStateException("Probe target did not publish " + key);
+    }
+    return entries.get(key);
   }
 
   private Throwable failure(Class<?> target) {
