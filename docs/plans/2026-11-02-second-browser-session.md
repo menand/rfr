@@ -106,7 +106,8 @@ void guestSeesLanding(Page page, @Session GuestSession guest) {
    - `UserSession` без `@User`: понятная ошибка, контекста нет;
    - `GuestSession` с `@User`: понятная ошибка, контекста нет, после теста строк пользователя нет;
    - тест без `@Session` под `SessionExtension` на классе: ничего не создаётся (правило 11).
-5. `@Session`, `SessionExtension`, `session`, `session/fixture`. Пробы шага 4 зелёные.
+   **Сделано.** Мишени — пары упорядоченных тестов: второй тест считает открытые контексты браузера, так закрытие сессии видно без опоры на порядок callback'ов. `GuestSession` с `@User` использует `UserExtensionTest.UserTakenByIndex` на методе, а не на классе.
+5. `@Session`, `SessionExtension`, `session`, `session/fixture`. Пробы шага 4 зелёные — **сделано**: `SessionExtensionTest` 16 из 16, `UserExtensionTest` 23 из 23.
 6. E2E-тест двух пользователей в `test/people`: основной пользователь отправляет приглашение, второй в `@Session @User UserSession` видит его во вкладке входящих.
 7. Правки skill'ов (правила 5, 6, 7, 14), README, `rfr-e2e/CLAUDE.md`.
 
@@ -115,6 +116,7 @@ void guestSeesLanding(Page page, @Session GuestSession guest) {
 ## Риски и открытые вопросы
 
 - `BrowserExtension.getOrCreateBrowser` — внутренний API Playwright.
+- **Ограничение Playwright JUnit (issue не создаём):** Playwright JUnit 1.63 держит `Playwright` в статическом `ThreadLocal` и не очищает его, когда реестр в корневом Store закрывает экземпляр. Второй прогон EngineTestKit в том же потоке падает с `Playwright connection closed`. Обход только в пробе: `SessionExtensionTest.run` выполняет каждый прогон в своём потоке с таймаутом 3 минуты. Убрать обход после исправления в Playwright.
 - `testIdAttribute` из `BrowserOptions` Playwright задаёт для всего экземпляра Playwright; проба гостевой сессии подтверждает, что `getByTestId` работает и во втором контексте.
 - Таймауты второго контекста напрямую не наблюдаются: `BrowserContext` не отдаёт их значения. Подтверждение — по чтению кода.
 - `@User` на неразрешённом типе создаёт пользователя, которого Store сразу удаляет; ошибку выдаёт JUnit, а не `UserExtension`.
