@@ -14,13 +14,9 @@ public final class PeopleRow {
     this.username = username;
   }
 
-  @Step("Нажать Add у пользователя {this.username} и дождаться ответа API")
+  @Step("Нажать Add у пользователя {this.username}")
   public PeopleRow clickAdd() {
-    row.page().waitForResponse(
-        response -> response.url().endsWith("/graphql")
-            && String.valueOf(response.request().postData()).contains("FriendshipAction"),
-        () -> row.getByRole(AriaRole.BUTTON,
-            new Locator.GetByRoleOptions().setName("Add").setExact(true)).click());
+    row.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Add").setExact(true)).click();
     return this;
   }
 

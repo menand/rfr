@@ -20,6 +20,7 @@ public final class ProfilePage {
   private final Locator location;
   private final Locator save;
   private final Locator reset;
+  private final Locator updated;
 
   public ProfilePage(Page page) {
     this.page = page;
@@ -35,6 +36,8 @@ public final class ProfilePage {
     this.usernameInput = page.getByLabel("Username", new Page.GetByLabelOptions().setExact(true));
     this.location = page.getByRole(AriaRole.COMBOBOX,
         new Page.GetByRoleOptions().setName("Location").setExact(true));
+    this.updated = page.getByRole(AriaRole.ALERT).getByText("Your profile is successfully updated",
+        new Locator.GetByTextOptions().setExact(true));
   }
 
   @Step("Открыть профиль")
@@ -74,18 +77,21 @@ public final class ProfilePage {
     return this;
   }
 
-  @Step("Нажать Save и дождаться ответа API")
+  @Step("Нажать Save")
   public ProfilePage clickSave() {
-    page.waitForResponse(
-        response -> response.url().endsWith("/graphql")
-            && String.valueOf(response.request().postData()).contains("UpdateUser"),
-        save::click);
+    save.click();
     return this;
   }
 
   @Step("Нажать Reset")
   public ProfilePage clickReset() {
     reset.click();
+    return this;
+  }
+
+  @Step("Проверить, что профиль обновлён")
+  public ProfilePage checkThatProfileUpdated() {
+    assertThat(updated).isVisible();
     return this;
   }
 

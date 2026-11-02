@@ -22,6 +22,7 @@ class ProfileTest {
     profile(page, user)
         .fillFirstName(firstName)
         .clickSave()
+        .checkThatProfileUpdated()
         .reload()
         .checkThatFirstName(firstName);
   }
@@ -33,6 +34,7 @@ class ProfileTest {
     profile(page, user)
         .fillSurname(surname)
         .clickSave()
+        .checkThatProfileUpdated()
         .reload()
         .checkThatSurname(surname);
   }
@@ -43,6 +45,7 @@ class ProfileTest {
     profile(page, user)
         .selectLocation("Japan")
         .clickSave()
+        .checkThatProfileUpdated()
         .reload()
         .checkThatLocation("Japan");
   }
@@ -53,6 +56,7 @@ class ProfileTest {
     profile(page, user)
         .uploadAvatar(Path.of(getClass().getResource("/img/avatar.png").toURI()))
         .clickSave()
+        .checkThatProfileUpdated()
         .reload()
         .checkThatAvatarUploaded();
   }
@@ -67,6 +71,7 @@ class ProfileTest {
         .fillSurname(surname)
         .selectLocation("France")
         .clickSave()
+        .checkThatProfileUpdated()
         .reload()
         .fillFirstName("Черновик" + random())
         .fillSurname("Черновик" + random())
