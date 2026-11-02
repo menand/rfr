@@ -97,7 +97,7 @@ void guestSeesLanding(Page page, @Session GuestSession guest) {
    - после теста аккаунта нет;
    - существующие мишени остаются зелёными: поведение `beforeEach` не меняется.
 2. `UserExtension.user(context, index)` — чтение по индексу, `resolveParameter` через него — **сделано**. `UserExtensionTest`: 23 из 23.
-3. `BrowserTimeoutExtension.apply` — рефакторинг без изменения поведения; `ProfileTest` зелёный.
+3. `BrowserTimeoutExtension.apply` — рефакторинг без изменения поведения; `ProfileTest` зелёный — **сделано**, 5 из 5.
 4. **Пробы `SessionExtension`** (`SessionExtensionTest`, красные до шага 5):
    - гостевая сессия: контекст отличается от основного, открыт `LandingPage`, `getByTestId` работает, после теста контекст закрыт;
    - сессия пользователя: пользователь существует (`exists()` из `db`) во время теста и удалён после, `mainPage()` авторизован (`checkThatMainElementsVisible`);
