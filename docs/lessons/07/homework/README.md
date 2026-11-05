@@ -61,17 +61,3 @@ git switch -c hw/07-stubs v3/l07-pw-checks-network-live
 ## AI в ДЗ
 
 Задачи 1 и 2 студент ревьюит с агентом `test-reviewer` (`.claude/agents/test-reviewer.md`, skill `rfr-test-review`): кто владеет стабами сессии и основного контекста, когда снимается каждый стаб, может ли стаб одного контекста попасть в другой, что происходит с запросом, если `PatchedOperation` упал внутри обработчика, какие зависимости появились у пакета `network`. Студент проверяет каждое замечание запуском или строкой кода, исправляет подтвержденные и записывает, какие замечания агента были неверны и почему. В PR: промпт, ответ агента и список исправлений.
-
-## Definition of Done
-
-Изоляция стабов двух контекстов доказана тестами в обе стороны, пробами `GqlStubsExtensionTest` и красной проверкой; порядок снятия стабов и закрытия контекста исследован и описан в PR; `PatchedOperation` меняет одно поле настоящего ответа по JSON Path, падает с понятным сообщением на неверном пути и используется в тестах только через `shouldPatchBody`; ошибки `FriendshipAction` проверены для текста сервера и общего текста фронта; красные проверки есть в истории PR и откачены.
-
-## Как проверяем
-
-- `./gradlew :rfr-e2e:test` на поднятом стенде: пробы, включая `GqlStubsExtensionTest`, зеленые.
-- `./gradlew e2e` и `./gradlew e2e -Drfr.viewportWidth=390 -Drfr.viewportHeight=844` на поднятом стенде: оба зеленые, пропущен только `PhotoDeletionTest`.
-- Новые тесты из задач 1, 2 и 3: по три прогона подряд зеленые.
-- `git grep -nE "GqlStubs|GqlOperation|waitForResponse|route\(|fetch\(" rfr-e2e/src/test/java/io/student/rangiffler/ui` пуст: Page Objects не знают о сети.
-- `git grep -nE "new (Patched|Stubbed|Held)Operation" rfr-e2e/src/test/java/io/student/rangiffler/test` пуст: тесты создают стабы только через методы `GqlStubs`.
-- `git grep -nE "waitForTimeout|networkidle" rfr-e2e/src` пуст.
-- В PR: сообщения падения красных проверок из задач 1 и 2, ответ про порядок снятия стабов, обоснование библиотеки JSON Path и вывод агента.
