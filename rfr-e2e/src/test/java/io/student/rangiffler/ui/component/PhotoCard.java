@@ -1,6 +1,7 @@
 package io.student.rangiffler.ui.component;
 
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -18,6 +19,14 @@ public final class PhotoCard {
   @Step("Проверить, что у фото {this.description} есть меню Photo actions")
   public PhotoCard checkThatOwnerMenuVisible() {
     assertThat(actions()).isVisible();
+    return this;
+  }
+
+  @Step("Удалить фото {this.description} через меню Photo actions")
+  public PhotoCard clickDelete() {
+    actions().click();
+    card.page().getByRole(AriaRole.MENUITEM,
+        new Page.GetByRoleOptions().setName("Delete").setExact(true)).click();
     return this;
   }
 
