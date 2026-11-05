@@ -8,6 +8,7 @@ import io.student.rangiffler.data.db.FriendshipStatus;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
+import io.student.rangiffler.jupiter.extension.UserExtension;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +16,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
+import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.reporting.ReportEntry;
@@ -76,35 +80,35 @@ class UserExtensionTest {
   @DisplayName("После теста пользователя нет в auth")
   void accountIsRemovedAfterTest() {
     Map<String, String> entries = runAndReturnEntries(Observed.class);
-    assertFalse(new AuthAccount(entries.get("username"), entries.get("password")).exists(),
+    assertFalse(new AuthAccount(required(entries, "username"), required(entries, "password")).exists(),
         "Account was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля нет в api")
   void profileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("username")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(Observed.class), "username")).exists(),
         "Profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля друга нет в api")
   void friendProfileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("friend")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(Observed.class), "friend")).exists(),
         "Friend profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля пригласившего нет в api")
   void inviterProfileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("inviter")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(Observed.class), "inviter")).exists(),
         "Inviter profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После упавшего теста профиля нет в api")
   void profileIsRemovedAfterFailedTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Failing.class).get("username")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(Failing.class), "username")).exists(),
         "Profile was not removed after the failed test");
   }
 
@@ -147,14 +151,15 @@ class UserExtensionTest {
   @DisplayName("После теста исходящей заявки нет в api")
   void outcomeInvitationIsRemovedAfterTest() {
     Map<String, String> entries = runAndReturnEntries(OutcomeInvitation.class);
-    assertFalse(new Friendship(entries.get("username"), entries.get("invitee"), FriendshipStatus.PENDING).exists(),
+    assertFalse(new Friendship(required(entries, "username"), required(entries, "invitee"),
+        FriendshipStatus.PENDING).exists(),
         "Outcome invitation was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля приглашённого нет в api")
   void inviteeProfileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(OutcomeInvitation.class).get("invitee")).exists(),
+    assertFalse(new ApiProfile(required(runAndReturnEntries(OutcomeInvitation.class), "invitee")).exists(),
         "Invitee profile was not removed after the test");
   }
 
@@ -163,6 +168,28 @@ class UserExtensionTest {
   void negativeOutcomeInvitationsFailTest() {
     assertInstanceOf(IllegalArgumentException.class, failure(NegativeOutcomeInvitations.class),
         "Negative outcome invitations count did not fail the test with IllegalArgumentException");
+  }
+
+  @Test
+  @DisplayName("@User на типе, который никто не резолвит, валит тест ParameterResolutionException")
+  void userOfUnresolvedTypeFailsTest() {
+    assertInstanceOf(ParameterResolutionException.class, failure(UnresolvedType.class),
+        "@User on an unresolved type did not fail the test with ParameterResolutionException");
+  }
+
+  @Test
+  @DisplayName("Другое расширение получает созданного пользователя по индексу параметра")
+  void otherExtensionTakesUserByIndex() {
+    assertEquals("true", runAndReturnEntries(UnresolvedType.class).get("account"),
+        "Other extension did not take an existing user by parameter index");
+  }
+
+  @Test
+  @DisplayName("После теста с @User на нерезолвимом типе пользователя нет в auth")
+  void userOfUnresolvedTypeIsRemovedAfterTest() {
+    Map<String, String> entries = runAndReturnEntries(UnresolvedType.class);
+    assertFalse(new AuthAccount(required(entries, "username"), required(entries, "password")).exists(),
+        "Account of @User on an unresolved type was not removed after the test");
   }
 
   private EngineExecutionResults run(Class<?> target) {
@@ -178,6 +205,13 @@ class UserExtensionTest {
         .map(event -> event.getRequiredPayload(ReportEntry.class))
         .forEach(entry -> entries.putAll(entry.getKeyValuePairs()));
     return entries;
+  }
+
+  private String required(Map<String, String> entries, String key) {
+    if (!entries.containsKey(key)) {
+      throw new IllegalStateException("Probe target did not publish " + key);
+    }
+    return entries.get(key);
   }
 
   private Throwable failure(Class<?> target) {
@@ -270,6 +304,25 @@ class UserExtensionTest {
   static final class NegativeOutcomeInvitations {
     @Test
     void observe(@User(outcomeInvitations = -1) TestUser user) {
+    }
+  }
+
+  static final class UserTakenByIndex implements BeforeTestExecutionCallback {
+    @Override
+    public void beforeTestExecution(ExtensionContext context) {
+      TestUser user = UserExtension.user(context, 0);
+      context.publishReportEntry(Map.of(
+          "username", user.username(),
+          "password", user.password(),
+          "account", String.valueOf(new AuthAccount(user.username(), user.password()).exists())));
+    }
+  }
+
+  @ProbeTarget
+  @ExtendWith(UserTakenByIndex.class)
+  static final class UnresolvedType {
+    @Test
+    void observe(@User String user) {
     }
   }
 }

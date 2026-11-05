@@ -64,7 +64,9 @@ tasks.withType(Test).configureEach {
 
 test {
     failOnNoDiscoveredTests = false
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'probe-target'
+    }
     doFirst {
         if (filter.commandLineIncludePatterns.empty) {
             options { excludeTags 'ui' }
@@ -87,6 +89,7 @@ tasks.register('e2e', Test) {
     systemProperty 'rfr.migrationCheck', 'true'
     useJUnitPlatform {
         includeTags 'ui'
+        excludeTags 'probe-target'
     }
 }
 
@@ -100,4 +103,11 @@ tasks.register('installPlaywrightWithDeps', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.microsoft.playwright.CLI'
     args 'install', '--with-deps', browser
+}
+
+tasks.register('showTrace', JavaExec) {
+    description = 'Opens a Playwright trace in TraceViewer: -Ptrace=<path to trace.zip>'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.microsoft.playwright.CLI'
+    argumentProviders.add({ ['show-trace', gradle.startParameter.currentDir.toPath().resolve(providers.gradleProperty('trace').get()).toString()] } as CommandLineArgumentProvider)
 }

@@ -17,6 +17,7 @@ public final class MainPage {
   private final Locator onlyMine;
   private final Locator withFriends;
   private final Locator addPhoto;
+  private final Locator myMap;
   private final Locator people;
 
   public MainPage(Page page) {
@@ -32,6 +33,8 @@ public final class MainPage {
         new Page.GetByRoleOptions().setName("With friends").setExact(true));
     this.addPhoto = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName("Add photo").setExact(true));
+    this.myMap = page.getByRole(AriaRole.LINK,
+        new Page.GetByRoleOptions().setName("My map").setExact(true));
     this.people = page.getByRole(AriaRole.LINK,
         new Page.GetByRoleOptions().setName("People").setExact(true));
   }
@@ -51,6 +54,12 @@ public final class MainPage {
   @Step("Открыть профиль")
   public ProfilePage clickProfile() {
     return header.clickProfile();
+  }
+
+  @Step("Открыть My map")
+  public MyTravelsPage clickMyMap() {
+    myMap.click();
+    return new MyTravelsPage(page);
   }
 
   @Step("Открыть People")

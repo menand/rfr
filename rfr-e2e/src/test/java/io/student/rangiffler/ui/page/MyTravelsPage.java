@@ -1,0 +1,92 @@
+package io.student.rangiffler.ui.page;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
+import io.qameta.allure.Step;
+import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.ui.component.PhotoCard;
+import java.util.regex.Pattern;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+public final class MyTravelsPage {
+  public static final String URL = TestConfig.frontUrl() + "/my-travels";
+  private final Page page;
+  private final Locator onlyMine;
+  private final Locator withFriends;
+  private final Locator visitedCountries;
+  private final Locator countries;
+  private final Locator cards;
+
+  public MyTravelsPage(Page page) {
+    this.page = page;
+    this.onlyMine = page.getByRole(AriaRole.BUTTON,
+        new Page.GetByRoleOptions().setName("Only my travels").setExact(true));
+    this.withFriends = page.getByRole(AriaRole.BUTTON,
+        new Page.GetByRoleOptions().setName("With friends").setExact(true));
+    this.visitedCountries = page.getByRole(AriaRole.BUTTON,
+        new Page.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(y|ies) visited$")));
+    this.countries = page.getByRole(AriaRole.TOOLTIP);
+    this.cards = page.getByRole(AriaRole.ARTICLE);
+  }
+
+  @Step("Выбрать Only my travels")
+  public MyTravelsPage clickOnlyMyTravels() {
+    onlyMine.click();
+    return this;
+  }
+
+  @Step("Выбрать With friends")
+  public MyTravelsPage clickWithFriends() {
+    withFriends.click();
+    return this;
+  }
+
+  @Step("Отфильтровать ленту по стране {country}")
+  public MyTravelsPage filterByCountry(String country) {
+    visitedCountries.click();
+    countries.getByRole(AriaRole.BUTTON,
+        new Locator.GetByRoleOptions().setName(country).setExact(true)).click();
+    return this;
+  }
+
+  @Step("Сбросить фильтр по стране {country}")
+  public MyTravelsPage clickResetCountryFilter(String country) {
+    countryFilter(country).getByRole(AriaRole.BUTTON,
+        new Locator.GetByRoleOptions().setName("Reset country filter").setExact(true)).click();
+    return this;
+  }
+
+  public PhotoCard card(String description) {
+    return new PhotoCard(cards.filter(new Locator.FilterOptions().setHasText(description)), description);
+  }
+
+  @Step("Проверить, что в ленте {count} карточек")
+  public MyTravelsPage checkThatCardCount(int count) {
+    assertThat(cards).hasCount(count);
+    return this;
+  }
+
+  @Step("Проверить счётчик стран: {text}")
+  public MyTravelsPage checkThatVisitedCountries(String text) {
+    assertThat(visitedCountries).hasText(text);
+    return this;
+  }
+
+  @Step("Проверить, что лента отфильтрована по стране {country}")
+  public MyTravelsPage checkThatCountryFilter(String country) {
+    assertThat(countryFilter(country)).isVisible();
+    return this;
+  }
+
+  @Step("Проверить, что фильтра по стране {country} нет")
+  public MyTravelsPage checkThatNoCountryFilter(String country) {
+    assertThat(countryFilter(country)).hasCount(0);
+    return this;
+  }
+
+  private Locator countryFilter(String country) {
+    return page.getByRole(AriaRole.BUTTON,
+        new Page.GetByRoleOptions().setName("Country filter: " + country).setExact(true));
+  }
+}

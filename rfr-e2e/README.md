@@ -41,23 +41,25 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 |---|---|
 | `config` | только `TestConfig` — единственная точка чтения настроек |
 | `stand` | внешний стенд как объект: `Stand` ждёт, пока ответят все `Service` стенда (`TcpService`, `HttpService`); `Migrations` сверяет схему БД с миграциями бэкенда через Flyway validate и отдаёт текущую версию схемы |
-| `jupiter` | всё про JUnit: `annotation` (`@User`, `@ProbeTarget`), `extension` (`UserExtension`; через ServiceLoader в этом порядке: `AllureEnvironmentExtension` — после прогона пишет окружение для Allure, `StandReadinessExtension` — перед задачей `e2e` ждёт стенд, `StandSchemaExtension` — затем сверяет миграции), `condition` (`ProbeTargetCondition` — мишени probe-тестов выполняются только внутри EngineTestKit), `probe` |
-| `data` | тестовые данные и их владельцы: `TestUser`, `UserFixture` с реализацией `SingleUserFixture` и декораторами `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserRequest` собирает их цепочку; `db` — `Databases`, `Jdbc` и неизменяемые объекты строк (`Row`/`Rows`: `AuthAccount`, `ApiProfile`, `Friendship`, `Friendships`), которые прячут весь SQL за `create`/`delete`/`exists` |
+| `jupiter` | всё про JUnit: `annotation` (`@User`, `@StaticUser`, `@Session`, `@ProbeTarget`, `@UiTest`), `extension` (`UserExtension` — создаёт пользователей для всех `@User` и отдаёт их по индексу параметра; `UsersQueueExtension` — пул `@StaticUser`; `SessionExtension` — второй `BrowserContext` для `@Session`; `@UiTest` подключает `BrowserOptions` — настройки браузера, `BrowserTimeoutExtension` — таймауты действий и навигации, `BrowserTraceExtension` — trace упавшего теста в Allure; через ServiceLoader в этом порядке: `AllureEnvironmentExtension` — после прогона пишет окружение для Allure, `StandReadinessExtension` — перед задачей `e2e` ждёт стенд, `StandSchemaExtension` — затем сверяет миграции), `condition` (`ProbeTargetCondition` — мишени probe-тестов выполняются только внутри EngineTestKit; `@ProbeTarget` ставит им тег `probe-target`, который задачи `test` и `e2e` исключают), `probe` |
+| `data` | тестовые данные и их владельцы: `TestUser`, `UserRequest` собирает цепочку фикстур, `TearDown` — независимые шаги их закрытия; `fixture` — `UserFixture` с реализациями `SingleUserFixture`, `StaticUserFixture` и декораторами `UserWithFriendsFixture`, `UserWithIncomeInvitationsFixture`, `UserWithOutcomeInvitationsFixture`; `MockPhoto` — фото mock-ленты `rfr-api` с ожидаемыми страной, описанием и владельцем; `db` — `Databases`, `Jdbc` и неизменяемые объекты строк (`Row`/`Rows`: `AuthAccount`, `ApiProfile`, `Friendship`, `Friendships`), которые прячут весь SQL за `create`/`delete`/`exists` |
 | `utils` | заморожен: только `RandomDataUtils` — случайные username/password; новые классы сюда не добавляются |
-| `ui` | `page` — Page Objects, `component` — общие части страниц |
-| `test` | только тесты, по фичам: `auth`, `profile`, позже `people`, … |
+| `ui` | `page` — Page Objects, `component` — общие части страниц (`Snackbar` и другие) и `enum` текстов UI (`Notification`, `PeopleAction`) |
+| `session` | дополнительные браузерные сессии теста: `GuestSession` (гостевая страница) и `UserSession` (пользователь и `MainPage` после входа через UI); `fixture` — `SessionFixture` с реализациями `GuestSessionFixture` и `UserSessionFixture`, которые владеют своим `BrowserContext` |
+| `test` | только тесты по фичам (`auth`, `profile`, `people`, `travels`) и общие сценарии фичи (`PeopleLogin`, `TravelsLogin`) |
 
 Правила содержания пакетов:
 
 1. Пакет называется по предметной области, а не по типу класса: новых пакетов-свалок `config`, `utils`, `helpers`, `common` не заводим. Каждый класс пакета подходит под его описание в таблице выше; если класс не подходит, ему нужен другой пакет, а не исключение в таблице.
 2. `config` — только `TestConfig`: читает системные свойства и переменные окружения и отдаёт значения (`String`, `URI`, `Duration`, `Path`, `boolean`). Без сети, SQL, ожиданий и объектов с поведением.
 3. `stand` — что входит в стенд и как проверить его готовность и схему. Без JUnit и без SQL строк.
-4. `jupiter` — только связка с JUnit и Playwright JUnit: аннотации, реализации `Extension`, `ExecutionCondition`, `OptionsFactory`, их package-private помощники (как `SuiteRun`) и probe-тесты. Расширение собирает объекты из `config`, `stand`, `data` и вызывает их; сокетов, HTTP, SQL и локаторов в нём нет.
+4. `jupiter` — только связка с JUnit и Playwright JUnit: аннотации, реализации `Extension`, `ExecutionCondition`, `OptionsFactory`, их package-private помощники (как `SuiteRun`) и probe-тесты. Расширение собирает объекты из `config`, `stand`, `data`, `session` и вызывает их; сокетов, HTTP, SQL и локаторов в нём нет.
 5. `data` — тестовые данные и их владельцы, без JUnit; `data/db` — подключения и объекты строк, весь SQL спрятан за ними.
 6. `ui` — только `page` и `component` по skill `rfr-page-objects`.
 7. `test` — только тесты по фичам и общие сценарии фичи (как `PeopleLogin`); без локаторов и SQL.
 8. `utils` заморожен: генератор нового значения оформляется объектом в пакете своей предметной области.
 9. `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
+10. `session` — дополнительные браузерные сессии и их фикстуры, без JUnit и SQL; знает `data`, `ui`, `config`, но не `jupiter`. Контекст создаёт `SessionExtension`, закрывает фикстура из `session/fixture`; в тест уходит `GuestSession` или `UserSession`, а не фикстура.
 
 ## Агент
 
