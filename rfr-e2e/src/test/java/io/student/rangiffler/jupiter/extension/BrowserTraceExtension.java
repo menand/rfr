@@ -15,22 +15,31 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 public final class BrowserTraceExtension implements BeforeEachCallback, AfterTestExecutionCallback {
   @Override
   public void beforeEach(ExtensionContext context) {
-    BrowserContextExtension.getOrCreateBrowserContext(context).tracing().start(
-        new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));
+    start(BrowserContextExtension.getOrCreateBrowserContext(context).tracing());
   }
 
   @Override
   public void afterTestExecution(ExtensionContext context) throws IOException {
-    Tracing tracing = BrowserContextExtension.getOrCreateBrowserContext(context).tracing();
+    stop(BrowserContextExtension.getOrCreateBrowserContext(context).tracing(), "Playwright trace", context);
+  }
+
+  static void start(Tracing tracing) {
+    tracing.start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));
+  }
+
+  static void stop(Tracing tracing, String attachment, ExtensionContext context) throws IOException {
     if (context.getExecutionException().isEmpty()) {
       tracing.stop();
       return;
     }
     Path trace = Files.createTempFile("trace", ".zip");
-    tracing.stop(new Tracing.StopOptions().setPath(trace));
-    try (InputStream stream = Files.newInputStream(trace)) {
-      Allure.attachment("Playwright trace", "application/zip", stream, AttachmentOptions.withFileExtension("zip"));
+    try {
+      tracing.stop(new Tracing.StopOptions().setPath(trace));
+      try (InputStream stream = Files.newInputStream(trace)) {
+        Allure.attachment(attachment, "application/zip", stream, AttachmentOptions.withFileExtension("zip"));
+      }
+    } finally {
+      Files.deleteIfExists(trace);
     }
-    Files.delete(trace);
   }
 }

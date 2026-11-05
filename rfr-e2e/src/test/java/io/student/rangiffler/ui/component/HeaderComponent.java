@@ -4,8 +4,10 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
+import io.student.rangiffler.ui.page.LandingPage;
 import io.student.rangiffler.ui.page.ProfilePage;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class HeaderComponent {
   private final Page page;
@@ -27,9 +29,10 @@ public final class HeaderComponent {
 
   @Step("Проверить элементы верхней панели")
   public HeaderComponent checkThatVisible() {
-    assertThat(logo).isVisible();
-    assertThat(profile).isVisible();
-    assertThat(logout).isVisible();
+    assertAll("Верхняя панель не показывает логотип, переход в профиль и выход",
+        () -> assertThat(logo).isVisible(),
+        () -> assertThat(profile).isVisible(),
+        () -> assertThat(logout).isVisible());
     return this;
   }
 
@@ -37,5 +40,11 @@ public final class HeaderComponent {
   public ProfilePage clickProfile() {
     profile.click();
     return new ProfilePage(page);
+  }
+
+  @Step("Нажать Logout")
+  public LandingPage clickLogout() {
+    logout.click();
+    return new LandingPage(page);
   }
 }

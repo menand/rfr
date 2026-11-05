@@ -5,7 +5,9 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.Snackbar;
 import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -17,6 +19,7 @@ public final class MyTravelsPage {
   private final Locator visitedCountries;
   private final Locator countries;
   private final Locator cards;
+  private final Snackbar snackbar;
 
   public MyTravelsPage(Page page) {
     this.page = page;
@@ -28,6 +31,19 @@ public final class MyTravelsPage {
         new Page.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(y|ies) visited$")));
     this.countries = page.getByRole(AriaRole.TOOLTIP);
     this.cards = page.getByRole(AriaRole.ARTICLE);
+    this.snackbar = new Snackbar(page);
+  }
+
+  @Step("Перезагрузить страницу My travels")
+  public MyTravelsPage reload() {
+    page.reload();
+    return new MyTravelsPage(page);
+  }
+
+  @Step("Проверить уведомление на странице My travels: {notification}")
+  public MyTravelsPage checkThatNotification(Notification notification) {
+    snackbar.checkThatShown(notification);
+    return this;
   }
 
   @Step("Выбрать Only my travels")
