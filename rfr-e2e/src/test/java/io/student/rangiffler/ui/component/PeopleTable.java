@@ -5,7 +5,10 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import java.util.List;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.function.Executable;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class PeopleTable {
   private final Page page;
@@ -24,8 +27,11 @@ public final class PeopleTable {
 
   @Step("Проверить, что в таблице ровно пользователи {usernames}")
   public PeopleTable checkThatPeople(List<String> usernames) {
-    assertThat(rows).hasCount(usernames.size());
-    usernames.forEach(username -> assertThat(rowOf(username)).isVisible());
+    assertAll("Таблица People показывает не ровно пользователей " + usernames,
+        Stream.concat(
+            Stream.<Executable>of(() -> assertThat(rows).hasCount(usernames.size())),
+            usernames.stream().<Executable>map(username -> () -> assertThat(rowOf(username)).isVisible())
+        ));
     return this;
   }
 
