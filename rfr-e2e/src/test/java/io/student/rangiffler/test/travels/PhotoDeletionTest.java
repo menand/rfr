@@ -7,6 +7,7 @@ import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.AwaitedGqlOperation;
+import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -18,9 +19,10 @@ class PhotoDeletionTest {
   @Test
   @Disabled("Не реализовано в rfr-api")
   @DisplayName("После удаления и перезагрузки в ленте на одно фото меньше")
-  void deletedPhotoDisappearsAfterReload(Page page, @User TestUser user) throws InterruptedException {
+  void deletedPhotoDisappearsAfterReload(Page page, GqlStubs stubs, @User TestUser user) {
     MyTravelsPage travels = TravelsLogin.open(page, user)
         .checkThatCardCount(4);
+    stubs.shouldReturnBody("GetFeed", "gql/get-feed-without-amsterdam.json");
     travels.card(MockPhoto.AMSTERDAM.description())
         .clickDelete();
     travels.checkThatNotification(Notification.PHOTO_DELETED);

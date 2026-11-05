@@ -14,11 +14,14 @@ public final class PeopleTable {
   private final Page page;
   private final Locator panel;
   private final Locator rows;
+  private final Locator loader;
 
   public PeopleTable(Page page) {
     this.page = page;
     this.panel = page.getByRole(AriaRole.TABPANEL);
     this.rows = panel.getByTestId("people-row");
+    this.loader = panel.getByRole(AriaRole.PROGRESSBAR,
+        new Locator.GetByRoleOptions().setName("Loading users").setExact(true));
   }
 
   public PeopleRow row(String username) {
@@ -39,6 +42,18 @@ public final class PeopleTable {
   public PeopleTable checkThatEmpty() {
     assertThat(panel.getByText("There are no users yet",
         new Locator.GetByTextOptions().setExact(true))).isVisible();
+    return this;
+  }
+
+  @Step("Проверить, что таблица показывает загрузку пользователей")
+  public PeopleTable checkThatLoaderShown() {
+    assertThat(loader).isVisible();
+    return this;
+  }
+
+  @Step("Проверить, что загрузка пользователей в таблице закончилась")
+  public PeopleTable checkThatLoaderHidden() {
+    assertThat(loader).hasCount(0);
     return this;
   }
 
