@@ -35,8 +35,8 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
   @Override
   public void close() {
     new TearDown()
-        .with(context::close)
         .with(() -> stubs.ifPresent(GqlStubs::close))
+        .with(context::close)
         .run();
   }
 }
