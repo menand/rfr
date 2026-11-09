@@ -21,22 +21,32 @@ public final class PatchedOperation implements GqlOperation {
   @Override
   public void accept(Route route) {
     if (new GqlRequest(route.request()).matches(operation)) {
-      APIResponse response = route.fetch();
-      String body = response.text();
-      List<String> found = JsonPath.using(Configuration.defaultConfiguration()
-              .addOptions(Option.AS_PATH_LIST, Option.SUPPRESS_EXCEPTIONS))
-          .parse(body)
-          .read(path);
-      if (found == null || found.isEmpty()) {
+      Route.FulfillOptions patched;
+      try {
+        patched = patched(route.fetch());
+      } catch (RuntimeException failure) {
         route.abort();
         throw new IllegalStateException(
-            "Path " + path + " found nothing in the response of GraphQL operation " + operation + ", so it was not patched");
+            "Response of GraphQL operation " + operation + " was not patched at " + path + ", the request was aborted", failure);
       }
-      route.fulfill(new Route.FulfillOptions()
-          .setResponse(response)
-          .setBody(JsonPath.parse(body).set(path, value).jsonString()));
+      route.fulfill(patched);
     } else {
       route.fallback();
     }
+  }
+
+  private Route.FulfillOptions patched(APIResponse response) {
+    String body = response.text();
+    List<String> found = JsonPath.using(Configuration.defaultConfiguration()
+            .addOptions(Option.AS_PATH_LIST, Option.SUPPRESS_EXCEPTIONS))
+        .parse(body)
+        .read(path);
+    if (found == null || found.isEmpty()) {
+      throw new IllegalStateException(
+          "Path " + path + " found nothing in the HTTP " + response.status() + " response of GraphQL operation " + operation);
+    }
+    return new Route.FulfillOptions()
+        .setResponse(response)
+        .setBody(JsonPath.parse(body).set(path, value).jsonString());
   }
 }
