@@ -21,7 +21,7 @@ public final class GqlStubs implements AutoCloseable {
 
   public GqlStubs add(GqlOperation operation) {
     operations.add(operation);
-    context.route(graphql(), operation);
+    context.browser().contexts().forEach(each -> each.route(graphql(), operation));
     return this;
   }
 
