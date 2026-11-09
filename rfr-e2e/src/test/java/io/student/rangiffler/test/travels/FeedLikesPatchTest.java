@@ -19,7 +19,7 @@ class FeedLikesPatchTest {
   void patchedLikesStayOnTheirCard(Page page, GqlStubs stubs, @User TestUser user) {
     int likes = ThreadLocalRandom.current().nextInt(11, 9973);
     stubs.shouldPatchBody("GetFeed",
-        "$.data.feed.photos.edges[?(@.node.description == '" + MockPhoto.PARIS.description() + "')].node.likes.totl",
+        "$.data.feed.photos.edges[?(@.node.description == '" + MockPhoto.PARIS.description() + "')].node.likes.total",
         likes);
     MyTravelsPage travels = TravelsLogin.open(page, user);
     travels.card(MockPhoto.PARIS.description())
