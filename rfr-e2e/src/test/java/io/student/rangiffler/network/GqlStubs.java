@@ -37,6 +37,11 @@ public final class GqlStubs implements AutoCloseable {
     return add(new StubbedOperation(operation, resource));
   }
 
+  @Step("Подменить в ответе GraphQL-операции {operation} значение {path} на {value}")
+  public GqlStubs shouldPatchBody(String operation, String path, Object value) {
+    return add(new PatchedOperation(operation, path, value));
+  }
+
   @Step("Ответить на GraphQL-операцию {operation} ошибкой {type}: {text}")
   public GqlStubs error(String operation, GqlErrorType type, String text) {
     return add(new StubbedOperation(operation, () -> type.response(text)));
