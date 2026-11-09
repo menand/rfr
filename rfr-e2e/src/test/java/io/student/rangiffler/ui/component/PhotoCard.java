@@ -39,11 +39,12 @@ public final class PhotoCard {
   }
 
   @Step("Проверить лайки фото {this.description}: {likes}")
-  public PhotoCard checkThatLikes(String likes) {
+  public PhotoCard checkThatLikes(int likes) {
     assertAll("Фото " + description + " не показывает кнопку лайка с числом лайков " + likes,
         () -> assertThat(card.getByRole(AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName("like").setExact(true))).isVisible(),
-        () -> assertThat(card.getByText(likes, new Locator.GetByTextOptions().setExact(true))).isVisible());
+        () -> assertThat(card.getByText(likes + (likes == 1 ? " like" : " likes"),
+            new Locator.GetByTextOptions().setExact(true))).isVisible());
     return this;
   }
 

@@ -71,6 +71,6 @@ class MyTravelsMockTest {
   void cardShowsMockLikes(Page page, @User TestUser user) {
     TravelsLogin.open(page, user)
         .card(MockPhoto.PARIS.description())
-        .checkThatLikes("2 likes");
+        .checkThatLikes(MockPhoto.PARIS.likes());
   }
 }
