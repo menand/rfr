@@ -8,6 +8,8 @@ import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 @UiTest
 @DisplayName("My Travels на mock-ленте")
@@ -64,6 +66,16 @@ class MyTravelsMockTest {
         travels.card(photo.description()).checkThatOwnerMenuAbsent();
       }
     }
+  }
+
+  @ParameterizedTest
+  @EnumSource(MockPhoto.class)
+  @DisplayName("Карточка mock-ленты совпадает с ARIA-снимком")
+  void cardMatchesAriaSnapshot(MockPhoto photo, Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .card(photo.description())
+        .checkThatAriaSnapshot(photo.country(), photo.own(), false, photo.likes());
   }
 
   @Test

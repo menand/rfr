@@ -43,9 +43,27 @@ public final class PhotoCard {
     assertAll("Фото " + description + " не показывает кнопку лайка с числом лайков " + likes,
         () -> assertThat(card.getByRole(AriaRole.BUTTON,
             new Locator.GetByRoleOptions().setName("like").setExact(true))).isVisible(),
-        () -> assertThat(card.getByText(likes + (likes == 1 ? " like" : " likes"),
+        () -> assertThat(card.getByText(likesText(likes),
             new Locator.GetByTextOptions().setExact(true))).isVisible());
     return this;
+  }
+
+  @Step("Проверить ARIA-снимок фото {this.description}: страна {country}, меню владельца {own}, лайк нажат {liked}, лайков {likes}")
+  public PhotoCard checkThatAriaSnapshot(String country, boolean own, boolean liked, int likes) {
+    assertThat(card).matchesAriaSnapshot("""
+        - article "%1$s %2$s":
+          - /children: deep-equal
+          - img "%2$s"
+          - text: %1$s
+        %3$s  - paragraph: %2$s
+          - button "like" [pressed=%4$b]
+          - paragraph: %5$s
+        """.formatted(country, description, own ? "  - button \"Photo actions\"\n" : "", liked, likesText(likes)));
+    return this;
+  }
+
+  private String likesText(int likes) {
+    return likes + (likes == 1 ? " like" : " likes");
   }
 
   private Locator actions() {
