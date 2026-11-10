@@ -34,7 +34,8 @@ public final class MyTravelsPage {
         new Page.GetByRoleOptions().setName("With friends").setExact(true));
     this.visitedCountries = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(y|ies) visited$")));
-    this.countries = page.getByRole(AriaRole.TOOLTIP);
+    this.countries = page.getByRole(AriaRole.DIALOG,
+        new Page.GetByRoleOptions().setName("Photos per country").setExact(true));
     this.cards = page.getByRole(AriaRole.ARTICLE);
     this.feed = page.getByTestId("photo-feed");
     this.snackbar = new Snackbar(page);
