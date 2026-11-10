@@ -1,5 +1,5 @@
 import {Avatar, Box, Button, useTheme} from "@mui/material"
-import {ChangeEvent, FC, useId} from "react";
+import {ChangeEvent, FC} from "react";
 import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded';
 import "./styles.css";
 
@@ -22,7 +22,6 @@ export const ImageUpload: FC<ImageUploadInterface> = ({
                                                       }) => {
 
     const theme = useTheme();
-    const errorId = useId();
 
     const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -85,10 +84,9 @@ export const ImageUpload: FC<ImageUploadInterface> = ({
                 </Box>
             )}
             <label htmlFor="image__input">
-                <Button variant="contained" component="span" sx={{marginTop: 1}}
-                        aria-describedby={error ? errorId : undefined}>{buttonText}</Button>
+                <Button variant="contained" component="span" sx={{marginTop: 1}}>{buttonText}</Button>
             </label>
-            <Box id={errorId} role="alert" sx={{
+            <Box sx={{
                 color: theme.palette.error.main
             }}>{error && helperText}</Box>
         </Box>
