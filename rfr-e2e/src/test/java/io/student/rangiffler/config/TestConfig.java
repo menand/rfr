@@ -64,6 +64,10 @@ public final class TestConfig {
     return value("browser", "chromium");
   }
 
+  public static Path screenshotDir() {
+    return Path.of(value("screenshotDir", "src/test/resources/screenshots"));
+  }
+
   public static boolean headless() {
     return Boolean.parseBoolean(value("headless", "true"));
   }
