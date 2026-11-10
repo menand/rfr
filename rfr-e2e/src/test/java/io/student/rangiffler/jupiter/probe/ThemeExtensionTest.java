@@ -67,6 +67,20 @@ class ThemeExtensionTest {
         "Guest session of a test with @Theme(DARK) did not show a dark page");
   }
 
+  @Test
+  @DisplayName("@Theme действует и на новую страницу основного контекста")
+  void themeReachesNewPageOfMainContext() {
+    assertEquals(DARK, look(ThemeOnNewPage.class, "main"),
+        "New page of the main context in a test with @Theme(DARK) was not fully dark");
+  }
+
+  @Test
+  @DisplayName("@Theme не открывает страницу основного контекста тесту только с @Session")
+  void themeOpensNoPageForSessionOnlyTest() {
+    assertEquals("0", look(ThemeWithSessionOnly.class, "pages"),
+        "@Theme opened a page in the main context of a test that only uses @Session");
+  }
+
   private String look(Class<?> target, String key) {
     Map<String, String> entries = new HashMap<>();
     ExecutorService thread = Executors.newSingleThreadExecutor();
@@ -160,5 +174,28 @@ final class ThemeWithSession {
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("Guest session did not open its own browser context"));
     reporter.publishEntry("session", ThemeExtensionTest.theme(session.pages().getFirst()));
+  }
+}
+
+@UiTest
+@ProbeTarget
+final class ThemeOnNewPage {
+  @Test
+  @Theme(Theme.Mode.DARK)
+  void observe(TestReporter reporter, Page page) {
+    Page fresh = page.context().newPage();
+    new LandingPage(fresh).open();
+    reporter.publishEntry("main", ThemeExtensionTest.theme(fresh));
+  }
+}
+
+@UiTest
+@ProbeTarget
+final class ThemeWithSessionOnly {
+  @Test
+  @Theme(Theme.Mode.DARK)
+  void observe(TestReporter reporter, BrowserContext main, @Session GuestSession guest) {
+    guest.landingPage().open();
+    reporter.publishEntry("pages", String.valueOf(main.pages().size()));
   }
 }
