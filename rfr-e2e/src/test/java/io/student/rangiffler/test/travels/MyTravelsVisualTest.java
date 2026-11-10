@@ -37,7 +37,7 @@ class MyTravelsVisualTest {
     @Test
     @DisplayName("Карточка фото совпадает с эталоном")
     void cardMatchesBaseline(Page page, @User TestUser user) {
-      card(page, user, "travels-card-paris-dark");
+      card(page, user, "travels-card-paris-light");
     }
 
     @Test
