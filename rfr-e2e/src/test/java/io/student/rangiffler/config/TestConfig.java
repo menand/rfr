@@ -68,6 +68,10 @@ public final class TestConfig {
     return Path.of(value("screenshotDir", "src/test/resources/screenshots"));
   }
 
+  public static boolean updateScreenshots() {
+    return Boolean.parseBoolean(value("updateScreenshots", "false"));
+  }
+
   public static boolean headless() {
     return Boolean.parseBoolean(value("headless", "true"));
   }

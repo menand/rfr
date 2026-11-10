@@ -3,7 +3,11 @@ package io.student.rangiffler.ui.component;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
@@ -59,6 +63,15 @@ public final class PhotoCard {
           - button "like" [pressed=%4$b]
           - paragraph: %5$s
         """.formatted(country, description, own ? "  - button \"Photo actions\"\n" : "", liked, likesText(likes)));
+    return this;
+  }
+
+  @Step("Проверить скриншот фото {this.description} по эталону {name}")
+  public PhotoCard checkThatScreenshot(String name) {
+    assertThat(card.getByRole(AriaRole.IMG, new Locator.GetByRoleOptions().setName(description).setExact(true)))
+        .hasJSProperty("complete", true);
+    new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, card.screenshot(
+        new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)));
     return this;
   }
 
