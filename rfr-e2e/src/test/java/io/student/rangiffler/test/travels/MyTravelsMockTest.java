@@ -85,4 +85,12 @@ class MyTravelsMockTest {
         .card(MockPhoto.PARIS.description())
         .checkThatLikes(MockPhoto.PARIS.likes());
   }
+
+  @Test
+  @DisplayName("Список посещённых стран открывается диалогом и не меняет имя кнопки")
+  void visitedCountriesOpenAsNamedDialog(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickVisitedCountries()
+        .checkThatCountriesAriaSnapshot("4 countries visited");
+  }
 }

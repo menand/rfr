@@ -9,11 +9,13 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.PhotoDialog;
 import io.student.rangiffler.ui.component.Snackbar;
 import io.student.rangiffler.visual.BaselineStore;
 import io.student.rangiffler.visual.ScreenshotAssertions;
 import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class MyTravelsPage {
   public static final String URL = TestConfig.frontUrl() + "/my-travels";
@@ -24,6 +26,7 @@ public final class MyTravelsPage {
   private final Locator countries;
   private final Locator cards;
   private final Locator feed;
+  private final Locator addPhoto;
   private final Snackbar snackbar;
 
   public MyTravelsPage(Page page) {
@@ -34,9 +37,12 @@ public final class MyTravelsPage {
         new Page.GetByRoleOptions().setName("With friends").setExact(true));
     this.visitedCountries = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(y|ies) visited$")));
-    this.countries = page.getByRole(AriaRole.TOOLTIP);
+    this.countries = page.getByRole(AriaRole.DIALOG,
+        new Page.GetByRoleOptions().setName("Photos per country").setExact(true));
     this.cards = page.getByRole(AriaRole.ARTICLE);
     this.feed = page.getByTestId("photo-feed");
+    this.addPhoto = page.getByRole(AriaRole.BUTTON,
+        new Page.GetByRoleOptions().setName("Add photo").setExact(true));
     this.snackbar = new Snackbar(page);
   }
 
@@ -61,6 +67,32 @@ public final class MyTravelsPage {
   @Step("Выбрать With friends")
   public MyTravelsPage clickWithFriends() {
     withFriends.click();
+    return this;
+  }
+
+  @Step("Открыть список посещённых стран")
+  public MyTravelsPage clickVisitedCountries() {
+    visitedCountries.click();
+    return this;
+  }
+
+  @Step("Нажать Add photo")
+  public PhotoDialog clickAddPhoto() {
+    addPhoto.click();
+    return new PhotoDialog(page);
+  }
+
+  @Step("Проверить ARIA-снимок открытого списка стран: {label}")
+  public MyTravelsPage checkThatCountriesAriaSnapshot(String label) {
+    assertAll("Открытый список стран не называет кнопку " + label + " или не показан как диалог Photos per country",
+        () -> assertThat(page.getByRole(AriaRole.MAIN)).matchesAriaSnapshot("""
+            - button "%s" [expanded]
+            """.formatted(label)),
+        () -> assertThat(countries).matchesAriaSnapshot("""
+            - dialog "Photos per country":
+              - heading "Photos per country" [level=6]
+              - list
+            """));
     return this;
   }
 

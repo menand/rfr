@@ -51,4 +51,12 @@ class IncomeInvitationsTabTest {
         .table()
         .checkThatEmpty();
   }
+
+  @Test
+  @DisplayName("Вкладки People называют открытую панель")
+  void tabsNameOpenPanel(Page page, @User TestUser user) {
+    PeopleLogin.open(page, user)
+        .openTab(PeopleTab.INCOME_INVITATIONS)
+        .checkThatTabsAriaSnapshot(PeopleTab.INCOME_INVITATIONS);
+  }
 }

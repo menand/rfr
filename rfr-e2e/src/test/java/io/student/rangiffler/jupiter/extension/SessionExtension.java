@@ -1,11 +1,13 @@
 package io.student.rangiffler.jupiter.extension;
 
+import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
 import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
+import io.student.rangiffler.jupiter.annotation.Theme;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
@@ -93,8 +95,11 @@ public final class SessionExtension
   }
 
   private static BrowserContext browserContext(ExtensionContext context, int index) {
-    BrowserContext browser = BrowserExtension.getOrCreateBrowser(context)
-        .newContext(new BrowserOptions().getOptions().contextOptions);
+    Optional<Theme.Mode> mode = ThemeExtension.mode(context);
+    Browser.NewContextOptions options = new BrowserOptions().getOptions().contextOptions;
+    mode.ifPresent(theme -> options.setColorScheme(theme.scheme()));
+    BrowserContext browser = BrowserExtension.getOrCreateBrowser(context).newContext(options);
+    mode.ifPresent(theme -> browser.addInitScript(theme.script()));
     BrowserTimeoutExtension.apply(browser);
     BrowserTraceExtension.start(browser.tracing());
     context.getStore(NAMESPACE).put(trace(index), browser.tracing());
