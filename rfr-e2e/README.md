@@ -16,6 +16,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 
 Тесты, которым нужен браузер и стенд, помечены `@Tag("ui")` и запускаются задачей `e2e`. Задача `test` исключает тег `ui` и обходится без стенда. Обе задачи запускают тесты при каждом вызове, `--rerun-tasks` не нужен. Перед первым классом с тегом `ui` `StandReadinessExtension` ждёт MySQL, `rfr-auth`, `rfr-api` и фронт не дольше `rfr.standTimeout` секунд, поэтому стенд ждёт любой запуск UI-теста, в том числе из IDE; затем, только в задаче `e2e`, `StandSchemaExtension` сверяет миграции. Задача `waitForStand` (`scripts/wait-for-stand.sh`) ждёт стенд отдельно от тестов. После прогона `AllureEnvironmentExtension` пишет `environment.properties` в каталог результатов Allure.
 
+Отчёт Allure 3 собирается по `rfr-e2e/allurerc.mjs` (`allure.report.configFile` в `build.gradle`): каталог отчёта и категории падений. `visual` — упавшие тесты, в стектрейсе которых есть `ScreenshotMismatchError`; `stand` — упавшие и сломанные тесты, в стектрейсе которых есть сетевая ошибка (`net::ERR_…` Playwright, `Connection refused`, `CommunicationsException` и `CannotGetJdbcConnectionException` MySQL). Падение класса до тестов (например, сверка миграций без базы) Allure пишет глобальной ошибкой, и в категории оно не попадает. Воспроизвести: `visual` — `-Drfr.screenshotDir=<копия эталонов с подменённым PNG>`; `stand` — `-Drfr.frontUrl=http://127.0.0.1:1 -Drfr.standCheck=false` или `-Drfr.dbUrl=jdbc:mysql://127.0.0.1:1 -Drfr.standCheck=false` с задачей `test`.
+
 ## Конфигурация
 
 `TestConfig` читает `-Drfr.<ключ>` → `RFR_<КЛЮЧ>` → значение по умолчанию. Gradle передаёт все `-Drfr.*` в тестовую JVM.

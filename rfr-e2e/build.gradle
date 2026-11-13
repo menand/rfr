@@ -56,6 +56,9 @@ allure {
     adapter {
         autoconfigure.set(false)
     }
+    report {
+        configFile = file('allurerc.mjs')
+    }
 }
 
 tasks.withType(Test).configureEach {
