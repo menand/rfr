@@ -19,7 +19,7 @@ class LoginNegativeTest {
         .clickLogin()
         .fillLoginForm(user.username(), "Wrong" + UUID.randomUUID().toString().substring(0, 6))
         .clickSignInRejected()
-        .checkThatError("Wrong credentials");
+        .checkThatError("Bad credentials");
   }
 
   @Test
@@ -30,6 +30,6 @@ class LoginNegativeTest {
         .clickLogin()
         .fillLoginForm(stranger.username(), stranger.password())
         .clickSignInRejected()
-        .checkThatError("Wrong credentials");
+        .checkThatError("Bad credentials");
   }
 }

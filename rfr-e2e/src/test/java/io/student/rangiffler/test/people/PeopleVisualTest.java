@@ -22,7 +22,7 @@ class PeopleVisualTest {
     @Test
     @DisplayName("Таблица друзей совпадает с эталоном")
     void friendsMatchBaseline(Page page, GqlStubs stubs, @User TestUser user) {
-      friends(page, stubs, user, "people-friends-dark");
+      friends(page, stubs, user, "people-friends-light");
     }
   }
 

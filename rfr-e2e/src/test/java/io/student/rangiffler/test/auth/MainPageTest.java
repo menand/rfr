@@ -22,7 +22,6 @@ class MainPageTest {
   @Test
   @DisplayName("Подготовленный пользователь входит через UI и видит главную")
   void preparedUserCanLogin(Page page, @User TestUser user) {
-    page.navigate("http://127.0.0.1:1");
     new LandingPage(page).open()
         .clickLogin()
         .fillLoginForm(user.username(), user.password())
