@@ -61,6 +61,11 @@ allure {
     }
 }
 
+tasks.named('allureReport') {
+    clean = true
+    inputs.file('failures-plugin.mjs')
+}
+
 tasks.withType(Test).configureEach {
     systemProperty 'rfr.projectDir', rootProject.projectDir.absolutePath
     systemProperty 'rfr.commit', providers.exec {
