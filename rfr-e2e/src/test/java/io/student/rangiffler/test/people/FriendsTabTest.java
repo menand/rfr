@@ -41,7 +41,7 @@ class FriendsTabTest {
 
   @Test
   @DisplayName("Без друзей показывает пустое состояние")
-  void showsEmptyStateWithoutFriends(Page page, @User TestUser user) {
+  void showsEmptyStateWithoutFriends(Page page, @User(friends = -1) TestUser user) {
     PeopleLogin.open(page, user)
         .table()
         .checkThatEmpty();
