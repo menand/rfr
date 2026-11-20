@@ -115,6 +115,21 @@ public static URI dbAddress();          // адрес MySQL для TcpService
 - порядок в `META-INF/services`: `AllureEnvironmentExtension`, `StandReadinessExtension`, `StandSchemaExtension`. Сверке миграций нужна MySQL, поэтому ожидание идет раньше;
 - задача `e2e` больше не зависит от `waitForStand`; в job `e2e` в CI задайте `RFR_STAND_TIMEOUT: 300`.
 
+Главное: `beforeAll` вызывается на каждый класс, а стенд ждут один раз за прогон и только для UI-классов.
+
+```mermaid
+sequenceDiagram
+  participant J as JUnit
+  participant R as StandReadinessExtension
+  participant St as Stand
+  J->>R: beforeAll(первый класс с тегом ui)
+  R->>St: await()
+  J->>R: beforeAll(второй класс с тегом ui)
+  Note over R: стенд уже дождались — пропуск
+  J->>R: beforeAll(класс без тега)
+  Note over R: тега нет — пропуск
+```
+
 **Готово, когда:** `./gradlew e2e` с остановленным фронтом ждет; если в это время запустить `npm run dev`, прогон проходит; с `-Drfr.standTimeout=10` и без фронта падает с ошибкой, в которой есть `rfr-gql-client` и `npm run dev`.
 
 ### Б3. Пробы `StandReadinessExtensionTest` (1,5 ч)
@@ -135,6 +150,11 @@ server.start();
 ```
 
 Мишени получают extension через `@ExtendWith(StubbedStand.class)`, где `StubbedStand implements BeforeAllCallback` создает `new StandReadinessExtension(check, "probe-stand", new Stand(List.of(new HttpService("rfr-stub-7319", "start the stub", uri)), timeout, Duration.ofMillis(100)))` и вызывает его `beforeAll`. Порт, флаг и таймаут передаются в мишень через `configurationParameter` EngineTestKit. Две мишени: `Guarded` с `@Tag("probe-stand")` и `Untagged` без тега.
+
+```mermaid
+flowchart LR
+  P[Проба] -->|запускает| K[EngineTestKit] --> M[Мишень] --> S[StubbedStand] -->|создает| R[StandReadinessExtension] -->|опрашивает| H[HttpServer пробы]
+```
 
 | Проба | Сервис | Ожидание |
 |---|---|---|

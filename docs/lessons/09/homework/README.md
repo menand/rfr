@@ -55,6 +55,14 @@ public final class AllureSessionFixture<T> implements SessionFixture<T> {
 - `name` для гостя — `guest`, для пользователя — его `username`.
 - `SessionExtension` оборачивает созданную фикстуру: `new AllureSessionFixture<>(fixture, name, AllureJunitPlatform.scopeKey(context.getUniqueId()))`, и кладет в Store уже обертку — до `create()`, как сейчас.
 
+Образец и то, что вы пишете, — одна и та же форма:
+
+```mermaid
+flowchart LR
+  UE[UserExtension] --> AU[AllureUserFixture] --> UF[UserFixture]
+  SE[SessionExtension] --> AS[AllureSessionFixture] --> SF[SessionFixture]
+```
+
 **Готово, когда:** в отчете Allure у `FriendshipActionsTest` во вкладке Set up есть «Открыть сессию …» с шагами входа внутри, а в Tear down — «Закрыть сессию …»; тело теста начинается с действия актора. `SessionExtensionTest` зеленый.
 
 ### Б2. Пароли в отчете замаскированы (40 мин)

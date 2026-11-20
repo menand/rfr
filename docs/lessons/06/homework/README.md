@@ -117,6 +117,19 @@ public void afterTestExecution(ExtensionContext context);
 - В `afterTestExecution` для каждой сессии теста вызовите `stop` с именем вложения `"Playwright trace (session " + index + ")"`.
 - Почему не в `close()` фикстуры: Store закрывается уже после того, как Allure завершил тест, и вложение потеряется.
 
+Главное — порядок: вложение должно успеть до того, как Allure завершит тест.
+
+```mermaid
+sequenceDiagram
+  participant J as JUnit
+  participant S as SessionExtension
+  participant A as Allure
+  J->>S: beforeTestExecution — start trace, вход
+  J->>S: afterTestExecution — stop trace, вложение
+  J->>A: тест завершен
+  J->>S: close() фикстуры — для вложения уже поздно
+```
+
 Затем попросите агента обновить правило 6 skill `rfr-test-review`. Промпт:
 
 > В `.claude/skills/rfr-test-review/SKILL.md` дополни правило 6 (владение вторым контекстом) трассировкой сессии: стартует `SessionExtension` сразу после создания контекста и до входа; `Tracing` лежит в Store по ключу `trace-<index>`; останавливает и прикладывает `SessionExtension.afterTestExecution`, а не `close()` фикстуры, потому что Store закрывается после завершения теста в Allure; у зеленого теста trace не сохраняется. Одно-два предложения, стиль остальных правил.

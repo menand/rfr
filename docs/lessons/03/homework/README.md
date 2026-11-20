@@ -55,6 +55,15 @@ public record UserRequest(int friends, int incomeInvitations, int outcomeInvitat
 
 `SingleUserFixture` и другие декораторы не меняются.
 
+Цепочка для `@User(friends = 1, outcomeInvitations = 1)`:
+
+```mermaid
+flowchart LR
+  O[UserWithOutcomeInvitationsFixture] -->|origin| F[UserWithFriendsFixture] -->|origin| S[SingleUserFixture]
+```
+
+Каждый декоратор в `create()` сначала вызывает `origin.create()`, потом создает своих пользователей; в `close()` — наоборот.
+
 **Готово, когда:** `./gradlew :rfr-e2e:test` зеленый, код компилируется без изменений в старых декораторах.
 
 ### Б2. Две мишени в `UserExtensionTest` (1 ч)

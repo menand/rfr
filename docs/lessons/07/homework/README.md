@@ -87,6 +87,14 @@ git switch -c hw/07-stubs v3/l07-pw-checks-network-live
    - `mainStubStaysInMainContext`: наоборот, стаб регистрирует параметр `GqlStubs`. Alice видит `gql_stub_friend`, Bob — своего настоящего друга.
    - Проверка в обоих контекстах — `table().checkThatPeople(List.of(...))`: она различает подмену и настоящий ответ, а пустая таблица или скрытый индикатор загрузки — нет.
 
+   ```mermaid
+   flowchart LR
+     MS[GqlStubs из параметра] --> MC[контекст Alice]
+     SS["GqlStubs из bob.stubs()"] --> SC[контекст Bob]
+   ```
+
+   Стаб — обработчик на своем `BrowserContext`, поэтому запросы другого контекста до него не доходят.
+
 3. Пробы в `jupiter/probe/GqlStubsExtensionTest` по образцу `SessionExtensionTest`, мишени — отдельные классы верхнего уровня с `@ProbeTarget`:
 
    | Проба | Мишень | Ожидание |
@@ -166,6 +174,15 @@ public GqlStubs shouldPatchBody(String operation, String path, Object value);
       .parse(body)
       .read(path);
   ```
+
+```mermaid
+flowchart LR
+  Q[запрос /graphql] --> M{своя операция?}
+  M -- нет --> FB[fallback]
+  M -- да --> F[fetch] --> P{путь нашел значение?}
+  P -- да --> FL[fulfill с подменой]
+  P -- нет --> AB[abort, тест падает]
+```
 
 Затем доменная проверка числа лайков по правилу 23:
 
