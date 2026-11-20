@@ -4,6 +4,7 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
+import io.qameta.allure.junitplatform.AllureJunitPlatform;
 import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
@@ -12,6 +13,7 @@ import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
+import io.student.rangiffler.session.fixture.AllureSessionFixture;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
@@ -81,12 +83,14 @@ public final class SessionExtension
     boolean stubbed = parameter.getAnnotation(Session.class).useStubs();
     if (parameter.getType() == GuestSession.class && !annotated) {
       BrowserContext browser = browserContext(context, index);
-      return new GuestSessionFixture(browser, stubs(browser, stubbed));
+      return new AllureSessionFixture<>(new GuestSessionFixture(browser, stubs(browser, stubbed)), "guest",
+          AllureJunitPlatform.scopeKey(context.getUniqueId()));
     }
     if (parameter.getType() == UserSession.class && annotated) {
       TestUser user = UserExtension.user(context, index);
       BrowserContext browser = browserContext(context, index);
-      return new UserSessionFixture(browser, user, stubs(browser, stubbed));
+      return new AllureSessionFixture<>(new UserSessionFixture(browser, user, stubs(browser, stubbed)),
+          user.username(), AllureJunitPlatform.scopeKey(context.getUniqueId()));
     }
     throw new ExtensionConfigurationException(
         "@Session expects GuestSession without @User or UserSession with @User, got "
