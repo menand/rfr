@@ -30,5 +30,12 @@ export default {
         trace: /net::ERR_|ECONNREFUSED|Connection refused|CommunicationsException|CannotGetJdbcConnectionException/,
       },
     },
+    {
+      name: "data",
+      matchers: {
+        statuses: ["broken"],
+        trace: /BadSqlGrammarException|SQLSyntaxErrorException|DataIntegrityViolationException/,
+      },
+    },
   ],
 };
