@@ -4,7 +4,6 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.Notification;
-import io.student.rangiffler.domain.ServerMessage;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlErrorType;
@@ -21,13 +20,13 @@ class FriendshipActionErrorTest {
   @Test
   @DisplayName("BAD_REQUEST на Add показывает текст сервера и оставляет пользователя не другом")
   void badRequestShowsServerText(Page page, GqlStubs stubs, @User TestUser erin, @User TestUser frank) {
-    ServerMessage message = new ServerMessage("Invitation to " + frank.username() + " refused " + UUID.randomUUID());
-    stubs.error("FriendshipAction", GqlErrorType.BAD_REQUEST, message.text());
+    String text = "Invitation to " + frank.username() + " refused " + UUID.randomUUID();
+    stubs.error("FriendshipAction", GqlErrorType.BAD_REQUEST, text);
     PeoplePage people = PeopleLogin.open(page, erin)
         .openTab(PeopleTab.ALL_PEOPLE)
         .searchPeople(frank.username());
     people.table().row(frank.username()).clickAdd();
-    people.checkThatNotification(message);
+    people.checkThatNotification(text);
     people.table().row(frank.username()).checkThatStatus(FriendStatus.NOT_FRIEND);
   }
 
