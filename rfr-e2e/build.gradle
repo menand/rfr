@@ -66,6 +66,12 @@ tasks.named('allureReport') {
     inputs.file('failures-plugin.mjs')
 }
 
+tasks.named('allureServe') {
+    doFirst {
+        allure3ReportDir.get().asFile.deleteDir()
+    }
+}
+
 tasks.withType(Test).configureEach {
     systemProperty 'rfr.projectDir', rootProject.projectDir.absolutePath
     systemProperty 'rfr.commit', providers.exec {
