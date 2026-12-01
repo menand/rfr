@@ -1,0 +1,464 @@
+# Imported from the current project .claude/settings.json on 2026-11-20.
+# Non-prefix patterns and exact bash ports.sh are handled by hooks/permissions.py.
+
+prefix_rule(
+    pattern = ["docker", "compose", "up"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose up *)",
+    match = ["docker compose up"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "docker", "compose", "up"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose up *)",
+    match = ["rtk docker compose up"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "docker", "compose", "up"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose up *)",
+    match = ["rtk proxy docker compose up"],
+)
+
+prefix_rule(
+    pattern = ["docker", "compose", "start"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose start *)",
+    match = ["docker compose start"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "docker", "compose", "start"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose start *)",
+    match = ["rtk docker compose start"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "docker", "compose", "start"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose start *)",
+    match = ["rtk proxy docker compose start"],
+)
+
+prefix_rule(
+    pattern = ["docker", "compose", "stop"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose stop *)",
+    match = ["docker compose stop"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "docker", "compose", "stop"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose stop *)",
+    match = ["rtk docker compose stop"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "docker", "compose", "stop"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose stop *)",
+    match = ["rtk proxy docker compose stop"],
+)
+
+prefix_rule(
+    pattern = ["docker", "compose", "down"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose down *)",
+    match = ["docker compose down"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "docker", "compose", "down"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose down *)",
+    match = ["rtk docker compose down"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "docker", "compose", "down"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose down *)",
+    match = ["rtk proxy docker compose down"],
+)
+
+prefix_rule(
+    pattern = ["docker", "compose", "ps"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose ps *)",
+    match = ["docker compose ps"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "docker", "compose", "ps"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose ps *)",
+    match = ["rtk docker compose ps"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "docker", "compose", "ps"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(docker compose ps *)",
+    match = ["rtk proxy docker compose ps"],
+)
+
+prefix_rule(
+    pattern = ["./gradlew", "runAll"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew runAll *)",
+    match = ["./gradlew runAll"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "./gradlew", "runAll"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew runAll *)",
+    match = ["rtk ./gradlew runAll"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "./gradlew", "runAll"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew runAll *)",
+    match = ["rtk proxy ./gradlew runAll"],
+)
+
+prefix_rule(
+    pattern = ["./gradlew", ":rfr-auth:bootRun"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-auth:bootRun *)",
+    match = ["./gradlew :rfr-auth:bootRun"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "./gradlew", ":rfr-auth:bootRun"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-auth:bootRun *)",
+    match = ["rtk ./gradlew :rfr-auth:bootRun"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "./gradlew", ":rfr-auth:bootRun"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-auth:bootRun *)",
+    match = ["rtk proxy ./gradlew :rfr-auth:bootRun"],
+)
+
+prefix_rule(
+    pattern = ["./gradlew", ":rfr-api:bootRun"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-api:bootRun *)",
+    match = ["./gradlew :rfr-api:bootRun"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "./gradlew", ":rfr-api:bootRun"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-api:bootRun *)",
+    match = ["rtk ./gradlew :rfr-api:bootRun"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "./gradlew", ":rfr-api:bootRun"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-api:bootRun *)",
+    match = ["rtk proxy ./gradlew :rfr-api:bootRun"],
+)
+
+prefix_rule(
+    pattern = ["./gradlew", "e2e"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew e2e *)",
+    match = ["./gradlew e2e"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "./gradlew", "e2e"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew e2e *)",
+    match = ["rtk ./gradlew e2e"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "./gradlew", "e2e"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew e2e *)",
+    match = ["rtk proxy ./gradlew e2e"],
+)
+
+prefix_rule(
+    pattern = ["./gradlew", ":rfr-e2e:test"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-e2e:test *)",
+    match = ["./gradlew :rfr-e2e:test"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "./gradlew", ":rfr-e2e:test"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-e2e:test *)",
+    match = ["rtk ./gradlew :rfr-e2e:test"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "./gradlew", ":rfr-e2e:test"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-e2e:test *)",
+    match = ["rtk proxy ./gradlew :rfr-e2e:test"],
+)
+
+prefix_rule(
+    pattern = ["./gradlew", ":rfr-e2e:e2e"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-e2e:e2e *)",
+    match = ["./gradlew :rfr-e2e:e2e"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "./gradlew", ":rfr-e2e:e2e"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-e2e:e2e *)",
+    match = ["rtk ./gradlew :rfr-e2e:e2e"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "./gradlew", ":rfr-e2e:e2e"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(./gradlew :rfr-e2e:e2e *)",
+    match = ["rtk proxy ./gradlew :rfr-e2e:e2e"],
+)
+
+prefix_rule(
+    pattern = ["npm", "run", "dev"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(npm run dev *)",
+    match = ["npm run dev"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "npm", "run", "dev"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(npm run dev *)",
+    match = ["rtk npm run dev"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "npm", "run", "dev"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(npm run dev *)",
+    match = ["rtk proxy npm run dev"],
+)
+
+prefix_rule(
+    pattern = ["npm", "--prefix", "rfr-gql-client", "run", "dev"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(npm --prefix rfr-gql-client run dev *)",
+    match = ["npm --prefix rfr-gql-client run dev"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "npm", "--prefix", "rfr-gql-client", "run", "dev"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(npm --prefix rfr-gql-client run dev *)",
+    match = ["rtk npm --prefix rfr-gql-client run dev"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "npm", "--prefix", "rfr-gql-client", "run", "dev"],
+    decision = "allow",
+    justification = "Imported Claude allow rule: Bash(npm --prefix rfr-gql-client run dev *)",
+    match = ["rtk proxy npm --prefix rfr-gql-client run dev"],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git push *)",
+    match = ["git push"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "git", "push"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git push *)",
+    match = ["rtk git push"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "git", "push"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git push *)",
+    match = ["rtk proxy git push"],
+)
+
+prefix_rule(
+    pattern = ["git", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git rm *)",
+    match = ["git rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "git", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git rm *)",
+    match = ["rtk git rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "git", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git rm *)",
+    match = ["rtk proxy git rm"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git clean *)",
+    match = ["git clean"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "git", "clean"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git clean *)",
+    match = ["rtk git clean"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "git", "clean"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(git clean *)",
+    match = ["rtk proxy git clean"],
+)
+
+prefix_rule(
+    pattern = ["rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(rm *)",
+    match = ["rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(rm *)",
+    match = ["rtk rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(rm *)",
+    match = ["rtk proxy rm"],
+)
+
+prefix_rule(
+    pattern = ["command", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(command rm *)",
+    match = ["command rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "command", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(command rm *)",
+    match = ["rtk command rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "command", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(command rm *)",
+    match = ["rtk proxy command rm"],
+)
+
+prefix_rule(
+    pattern = ["/bin/rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(/bin/rm *)",
+    match = ["/bin/rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "/bin/rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(/bin/rm *)",
+    match = ["rtk /bin/rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "/bin/rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(/bin/rm *)",
+    match = ["rtk proxy /bin/rm"],
+)
+
+prefix_rule(
+    pattern = ["rmdir"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(rmdir *)",
+    match = ["rmdir"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "rmdir"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(rmdir *)",
+    match = ["rtk rmdir"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "rmdir"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(rmdir *)",
+    match = ["rtk proxy rmdir"],
+)
+
+prefix_rule(
+    pattern = ["unlink"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(unlink *)",
+    match = ["unlink"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "unlink"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(unlink *)",
+    match = ["rtk unlink"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "unlink"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(unlink *)",
+    match = ["rtk proxy unlink"],
+)
+
+prefix_rule(
+    pattern = ["xargs", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(xargs rm *)",
+    match = ["xargs rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "xargs", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(xargs rm *)",
+    match = ["rtk xargs rm"],
+)
+
+prefix_rule(
+    pattern = ["rtk", "proxy", "xargs", "rm"],
+    decision = "forbidden",
+    justification = "Imported Claude deny rule: Bash(xargs rm *)",
+    match = ["rtk proxy xargs rm"],
+)
