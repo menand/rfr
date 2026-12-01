@@ -35,18 +35,30 @@ def commands(command, depth=0):
         tokens = unwrapped(list(group))
         if not tokens:
             continue
-        yield " ".join(tokens)
+        yield tokens
         if Path(tokens[0]).name in {"bash", "sh", "zsh"} and len(tokens) >= 3:
             if tokens[1].startswith("-") and "c" in tokens[1][1:]:
                 yield from commands(tokens[2], depth + 1)
 
 
+def canonical(tokens):
+    # Git global options precede the subcommand, so rules compare subcommands without them.
+    if tokens[:1] != ["git"]:
+        return " ".join(tokens)
+    rest = tokens[1:]
+    while rest and rest[0].startswith("-"):
+        rest = rest[2:] if rest[0] in {
+            "-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"
+        } else rest[1:]
+    return " ".join(["git", *rest])
+
+
 def reason(command, policy):
-    for candidate in commands(command):
+    for candidate in map(canonical, commands(command)):
         for entry in policy["deny"]:
-            pattern = entry[5:-1]
+            pattern = canonical(entry[5:-1].split(" "))
             if fnmatch.fnmatchcase(candidate, pattern) or (
-                pattern.endswith(" *") and candidate == pattern[:-2]
+                pattern.endswith(" *") and fnmatch.fnmatchcase(candidate, pattern[:-2])
             ):
                 return "Command is forbidden by imported Claude rule: " + entry
     return ""
