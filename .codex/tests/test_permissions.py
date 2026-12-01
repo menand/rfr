@@ -102,6 +102,18 @@ class PermissionsTest(unittest.TestCase):
         result = response("git clean -fd build", "PermissionRequest")
         self.assertEqual("deny", result["hookSpecificOutput"]["decision"]["behavior"], "Forbidden approval request was not blocked")
 
+    def test_fast_rejects_bare_push_with_directory_option(self):
+        result = response("git -C '/srv/atlas trips' push", "PreToolUse")
+        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Bare push with -C was not blocked")
+
+    def test_fast_rejects_bare_push_with_configuration_option(self):
+        result = response("git -c http.proxy=socks5://relay:1080 push", "PreToolUse")
+        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Bare push with -c was not blocked")
+
+    def test_fast_preserves_git_commands_mentioning_push(self):
+        result = response("git -C ledger log --grep push --oneline", "PreToolUse")
+        self.assertEqual({}, result, "Log search for the word push was unexpectedly blocked")
+
 
 if __name__ == "__main__":
     unittest.main()
