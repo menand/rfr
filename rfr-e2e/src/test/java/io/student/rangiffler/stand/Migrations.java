@@ -2,13 +2,18 @@ package io.student.rangiffler.stand;
 
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.db.Databases;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationInfo;
+import org.flywaydb.core.api.MigrationVersion;
 import org.flywaydb.core.api.output.ValidateResult;
 import org.flywaydb.core.api.pattern.ValidatePattern;
 
@@ -30,10 +35,15 @@ public final class Migrations {
       throw new IllegalStateException(
           "Migrations directory " + location.toAbsolutePath() + " of schema " + database.schema() + " does not exist");
     }
-    ValidateResult result = flyway().validateWithResult();
+    Flyway flyway = flyway();
+    ValidateResult result = flyway.validateWithResult();
     return result.validationSuccessful
         ? Optional.empty()
-        : Optional.of(database.schema() + ": " + String.join("; ", problems(result)));
+        : Optional.of(String.join(
+            System.lineSeparator(),
+            database.schema() + ": " + String.join("; ", problems(result)),
+            "  local migrations: " + String.join(", ", scripts()),
+            "  diverged migrations: " + String.join(", ", diverged(result, flyway.info().all()))));
   }
 
   public String version() {
@@ -51,6 +61,28 @@ public final class Migrations {
         .baselineVersion("0")
         .ignoreMigrationPatterns(new ValidatePattern[0])
         .load();
+  }
+
+  private List<String> scripts() {
+    try (Stream<Path> files = Files.list(location)) {
+      return files.map(file -> file.getFileName().toString()).sorted().toList();
+    } catch (IOException ex) {
+      throw new UncheckedIOException("Cannot list migrations in " + location.toAbsolutePath(), ex);
+    }
+  }
+
+  private List<String> diverged(ValidateResult result, MigrationInfo[] infos) {
+    return result.invalidMigrations.stream()
+        .map(migration -> Arrays.stream(infos)
+            .filter(info -> Optional.ofNullable(info.getVersion())
+                .map(MigrationVersion::getVersion)
+                .filter(migration.version::equals)
+                .isPresent())
+            .map(MigrationInfo::getScript)
+            .findFirst()
+            .orElse("version " + migration.version + " " + migration.description))
+        .distinct()
+        .toList();
   }
 
   private List<String> problems(ValidateResult result) {
