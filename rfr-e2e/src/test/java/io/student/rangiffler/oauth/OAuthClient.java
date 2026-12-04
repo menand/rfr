@@ -59,7 +59,8 @@ public final class OAuthClient {
                 new Reply(
                     api.page(
                         loginPage.toString(),
-                        cookies)
+                        cookies
+                    )
                 ).body()
             ).value(),
             username,
