@@ -66,7 +66,7 @@ public class RangifflerAuthServiceConfig {
                       logout -> logout
                           .logoutResponseHandler(
                               new OidcClearCookiesLogoutHandler(
-                                  "XSRF-TOKEN", "JSESSIONID"
+                                  "JSESSIONID"
                               )
                           )
                   )
