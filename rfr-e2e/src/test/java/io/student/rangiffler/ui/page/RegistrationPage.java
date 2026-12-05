@@ -14,6 +14,7 @@ public final class RegistrationPage {
   private final CredentialsForm credentials;
   private final Locator confirmation;
   private final Locator signUp;
+  private final Locator error;
   private final Locator success;
   private final Locator signIn;
 
@@ -23,6 +24,7 @@ public final class RegistrationPage {
     this.confirmation = page.getByPlaceholder("Repeat your password");
     this.signUp = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName("Sign up").setExact(true));
+    this.error = page.locator(".form__error");
     this.success = page.getByText("Congratulations! You've registered!",
         new Page.GetByTextOptions().setExact(true));
     this.signIn = page.getByRole(AriaRole.LINK,
@@ -39,6 +41,17 @@ public final class RegistrationPage {
   @Step("Нажать Sign up")
   public RegistrationPage clickSignUp() {
     signUp.click();
+    return this;
+  }
+
+  @Step("Нажать Sign up с невалидными данными")
+  public RegistrationPage clickSignUpRejected() {
+    return clickSignUp();
+  }
+
+  @Step("Проверить ошибку регистрации: {text}")
+  public RegistrationPage checkThatError(String text) {
+    assertThat(error).hasText(text);
     return this;
   }
 
