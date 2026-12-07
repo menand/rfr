@@ -3,7 +3,10 @@ package io.student.rangiffler.data;
 import io.student.rangiffler.utils.RandomDataUtils;
 import java.util.List;
 
-public record TestUser(String username, String password, List<TestUser> friends, List<TestUser> incomeInvitations,
+public record TestUser(String username,
+                       String password,
+                       List<TestUser> friends,
+                       List<TestUser> incomeInvitations,
                        List<TestUser> outcomeInvitations) {
   public TestUser {
     friends = List.copyOf(friends);
