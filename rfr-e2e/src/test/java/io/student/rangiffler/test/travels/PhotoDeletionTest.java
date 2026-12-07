@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.Notification;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.AwaitedGqlOperation;
@@ -19,8 +20,8 @@ class PhotoDeletionTest {
   @Test
   @Disabled("Не реализовано в rfr-api")
   @DisplayName("После удаления и перезагрузки в ленте на одно фото меньше")
-  void deletedPhotoDisappearsAfterReload(Page page, GqlStubs stubs, @User TestUser user) {
-    MyTravelsPage travels = TravelsLogin.open(page, user)
+  void deletedPhotoDisappearsAfterReload(Page page, GqlStubs stubs, @ApiLogin @User TestUser user) {
+    MyTravelsPage travels = new MyTravelsPage(page).open()
         .checkThatCardCount(4);
     stubs.shouldReturnBody("GetFeed", "gql/get-feed-without-amsterdam.json");
     travels.card(MockPhoto.AMSTERDAM.description())

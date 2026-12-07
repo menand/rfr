@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.Notification;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlErrorType;
@@ -19,10 +20,10 @@ import org.junit.jupiter.api.Test;
 class FriendshipActionErrorTest {
   @Test
   @DisplayName("BAD_REQUEST на Add показывает текст сервера и оставляет пользователя не другом")
-  void badRequestShowsServerText(Page page, GqlStubs stubs, @User TestUser erin, @User TestUser frank) {
+  void badRequestShowsServerText(Page page, GqlStubs stubs, @ApiLogin @User TestUser erin, @User TestUser frank) {
     String text = "Invitation to " + frank.username() + " refused " + UUID.randomUUID();
     stubs.error("FriendshipAction", GqlErrorType.BAD_REQUEST, text);
-    PeoplePage people = PeopleLogin.open(page, erin)
+    PeoplePage people = new PeoplePage(page).open()
         .openTab(PeopleTab.ALL_PEOPLE)
         .searchPeople(frank.username());
     people.table().row(frank.username()).clickAdd();
@@ -32,9 +33,9 @@ class FriendshipActionErrorTest {
 
   @Test
   @DisplayName("INTERNAL_ERROR на Add показывает общий текст фронта и оставляет пользователя не другом")
-  void internalErrorShowsFrontText(Page page, GqlStubs stubs, @User TestUser grace, @User TestUser heidi) {
+  void internalErrorShowsFrontText(Page page, GqlStubs stubs, @ApiLogin @User TestUser grace, @User TestUser heidi) {
     stubs.error("FriendshipAction", GqlErrorType.INTERNAL_ERROR, "Stack overflow at " + UUID.randomUUID());
-    PeoplePage people = PeopleLogin.open(page, grace)
+    PeoplePage people = new PeoplePage(page).open()
         .openTab(PeopleTab.ALL_PEOPLE)
         .searchPeople(heidi.username());
     people.table().row(heidi.username()).clickAdd();

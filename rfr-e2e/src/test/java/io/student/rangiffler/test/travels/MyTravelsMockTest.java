@@ -3,6 +3,7 @@ package io.student.rangiffler.test.travels;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.MyTravelsPage;
@@ -16,16 +17,16 @@ import org.junit.jupiter.params.provider.EnumSource;
 class MyTravelsMockTest {
   @Test
   @DisplayName("Only my travels показывает четыре своих фото из четырёх стран")
-  void onlyMyTravelsShowsOwnPhotos(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void onlyMyTravelsShowsOwnPhotos(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .checkThatCardCount(4)
         .checkThatVisitedCountries("4 countries visited");
   }
 
   @Test
   @DisplayName("With friends добавляет три фото друзей из трёх других стран")
-  void withFriendsAddsFriendsPhotos(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void withFriendsAddsFriendsPhotos(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickWithFriends()
         .checkThatCardCount(7)
         .checkThatVisitedCountries("7 countries visited");
@@ -33,8 +34,8 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("Возврат к Only my travels убирает фото друзей")
-  void onlyMyTravelsHidesFriendsPhotosAgain(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void onlyMyTravelsHidesFriendsPhotosAgain(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickWithFriends()
         .checkThatCardCount(7)
         .clickOnlyMyTravels()
@@ -43,8 +44,8 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("Фильтр по стране оставляет одну карточку, а сброс возвращает ленту")
-  void countryFilterNarrowsFeedUntilReset(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void countryFilterNarrowsFeedUntilReset(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .filterByCountry(MockPhoto.AMSTERDAM.country())
         .checkThatCountryFilter(MockPhoto.AMSTERDAM.country())
         .checkThatCardCount(1)
@@ -55,8 +56,8 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("Меню Photo actions есть только у своих фото")
-  void ownerMenuOnlyOnOwnPhotos(Page page, @User TestUser user) {
-    MyTravelsPage travels = TravelsLogin.open(page, user)
+  void ownerMenuOnlyOnOwnPhotos(Page page, @ApiLogin @User TestUser user) {
+    MyTravelsPage travels = new MyTravelsPage(page).open()
         .clickWithFriends()
         .checkThatCardCount(7);
     for (MockPhoto photo : MockPhoto.values()) {
@@ -71,8 +72,8 @@ class MyTravelsMockTest {
   @ParameterizedTest
   @EnumSource(MockPhoto.class)
   @DisplayName("Карточка mock-ленты совпадает с ARIA-снимком")
-  void cardMatchesAriaSnapshot(MockPhoto photo, Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void cardMatchesAriaSnapshot(MockPhoto photo, Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickWithFriends()
         .card(photo.description())
         .checkThatAriaSnapshot(photo.country(), photo.own(), false, photo.likes());
@@ -80,16 +81,16 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("Карточка показывает число лайков из mock-ленты")
-  void cardShowsMockLikes(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void cardShowsMockLikes(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .card(MockPhoto.PARIS.description())
         .checkThatLikes(MockPhoto.PARIS.likes());
   }
 
   @Test
   @DisplayName("Список посещённых стран открывается диалогом и не меняет имя кнопки")
-  void visitedCountriesOpenAsNamedDialog(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void visitedCountriesOpenAsNamedDialog(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickVisitedCountries()
         .checkThatCountriesAriaSnapshot("4 countries visited");
   }

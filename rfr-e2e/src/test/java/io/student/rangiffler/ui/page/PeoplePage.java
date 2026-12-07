@@ -27,6 +27,12 @@ public final class PeoplePage {
     this.snackbar = new Snackbar(page);
   }
 
+  @Step("Открыть страницу People")
+  public PeoplePage open() {
+    page.navigate(URL);
+    return this;
+  }
+
   @Step("Открыть вкладку {tab}")
   public PeoplePage openTab(PeopleTab tab) {
     page.getByRole(AriaRole.TAB,

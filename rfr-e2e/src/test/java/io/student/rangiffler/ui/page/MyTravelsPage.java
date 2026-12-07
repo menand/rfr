@@ -46,6 +46,12 @@ public final class MyTravelsPage {
     this.snackbar = new Snackbar(page);
   }
 
+  @Step("Открыть страницу My travels")
+  public MyTravelsPage open() {
+    page.navigate(URL);
+    return this;
+  }
+
   @Step("Перезагрузить страницу My travels")
   public MyTravelsPage reload() {
     page.reload();

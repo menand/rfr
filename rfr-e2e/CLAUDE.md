@@ -6,7 +6,7 @@
 - В `utils` и новые пакеты-свалки (`helpers`, `common`) классы не добавляются.
 - Page Objects и компоненты — по skill `rfr-page-objects` (`.claude/skills/rfr-page-objects/SKILL.md`).
 - Без комментариев и Javadoc в коде `rfr-e2e` (Java, Gradle, SQL, properties): смысл передают имена и `@Step`.
-- Основной контекст теста входит через UI. Вторая сессия `@Session @User UserSession` входит через API: `UserSessionFixture` получает токены `OAuthClient` и кладёт их в localStorage фронта через `BrowserTokens`. Page Objects и тесты токены в localStorage не подставляют.
+- Вход в браузере через API: параметр `@ApiLogin @User TestUser` — `ApiLoginExtension` перед тестом входит этим пользователем в основной контекст, вторая сессия `@Session @User UserSession` входит так же. Оба используют `TokenLogin` из `session`: токены `OAuthClient` в localStorage фронта. Тест потом открывает нужную страницу (`new PeoplePage(page).open()`). Через UI входят только тесты самого входа и тесты, где основной контекст входит связанным пользователем (`alice.user().friends().getFirst()`). Page Objects и тесты токены в localStorage не подставляют.
 - Проход сценария через Playwright MCP — не запуск теста. Успех подтверждается прогоном `./gradlew :rfr-e2e:e2e --tests '<Тест>'`.
 - Тесты с браузером помечаются `@Tag("ui")`, тесты HTTP API без браузера — `@ApiTest` (тег `api`), иначе задача `e2e` их не запустит. Только API-тесты запускает `./gradlew :rfr-e2e:apiTest`.
 - Тестовые данные создаются и удаляются фикстурами (`@User` → `UserExtension` → `UserFixture`), без широких `DELETE`/`TRUNCATE`.

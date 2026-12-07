@@ -3,9 +3,11 @@ package io.student.rangiffler.test.travels;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.Theme;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,14 +21,14 @@ class MyTravelsVisualTest {
   class Light {
     @Test
     @DisplayName("Карточка фото совпадает с эталоном")
-    void cardMatchesBaseline(Page page, @User TestUser user) {
-      card(page, user, "travels-card-paris-light");
+    void cardMatchesBaseline(Page page, @ApiLogin @User TestUser user) {
+      card(page, "travels-card-paris-light");
     }
 
     @Test
     @DisplayName("Лента своих фото совпадает с эталоном")
-    void feedMatchesBaseline(Page page, @User TestUser user) {
-      feed(page, user, "travels-feed-only-mine-light");
+    void feedMatchesBaseline(Page page, @ApiLogin @User TestUser user) {
+      feed(page, "travels-feed-only-mine-light");
     }
   }
 
@@ -36,25 +38,25 @@ class MyTravelsVisualTest {
   class Dark {
     @Test
     @DisplayName("Карточка фото совпадает с эталоном")
-    void cardMatchesBaseline(Page page, @User TestUser user) {
-      card(page, user, "travels-card-paris-dark");
+    void cardMatchesBaseline(Page page, @ApiLogin @User TestUser user) {
+      card(page, "travels-card-paris-dark");
     }
 
     @Test
     @DisplayName("Лента своих фото совпадает с эталоном")
-    void feedMatchesBaseline(Page page, @User TestUser user) {
-      feed(page, user, "travels-feed-only-mine-dark");
+    void feedMatchesBaseline(Page page, @ApiLogin @User TestUser user) {
+      feed(page, "travels-feed-only-mine-dark");
     }
   }
 
-  private void card(Page page, TestUser user, String baseline) {
-    TravelsLogin.open(page, user)
+  private void card(Page page, String baseline) {
+    new MyTravelsPage(page).open()
         .card(MockPhoto.PARIS.description())
         .checkThatScreenshot(baseline);
   }
 
-  private void feed(Page page, TestUser user, String baseline) {
-    TravelsLogin.open(page, user)
+  private void feed(Page page, String baseline) {
+    new MyTravelsPage(page).open()
         .checkThatCardCount(4)
         .checkThatCardsScreenshot(baseline);
   }
