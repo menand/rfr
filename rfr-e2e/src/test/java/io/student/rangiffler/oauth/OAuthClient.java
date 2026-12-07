@@ -90,7 +90,8 @@ public final class OAuthClient {
                 redirectUri(),
                 pkce.verifier(),
                 "authorization_code",
-                CLIENT_ID)
+                CLIENT_ID
+            )
         ).body()
     );
   }
