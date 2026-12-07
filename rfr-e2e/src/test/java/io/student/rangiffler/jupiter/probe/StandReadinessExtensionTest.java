@@ -13,6 +13,7 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -134,7 +135,7 @@ class StandReadinessExtensionTest {
     public void beforeAll(ExtensionContext context) throws Exception {
       new StandReadinessExtension(
           context.getConfigurationParameter(CHECK, Boolean::parseBoolean).orElseThrow(),
-          "probe-stand",
+          Set.of("probe-stand"),
           new Stand(
               List.of(new HttpService(
                   "rfr-stub-7319",

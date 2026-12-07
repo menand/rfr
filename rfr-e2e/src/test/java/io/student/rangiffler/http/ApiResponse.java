@@ -1,5 +1,6 @@
 package io.student.rangiffler.http;
 
+import java.util.Optional;
 import okhttp3.HttpUrl;
 import okhttp3.Response;
 import org.assertj.core.api.AssertProvider;
@@ -44,5 +45,13 @@ public final class ApiResponse implements AssertProvider<ApiResponseAssert> {
 
   String content() {
     return content;
+  }
+
+  Optional<String> header(String name) {
+    return Optional.ofNullable(raw.header(name));
+  }
+
+  Optional<HttpUrl> location() {
+    return header("Location").map(location -> raw.request().url().resolve(location));
   }
 }

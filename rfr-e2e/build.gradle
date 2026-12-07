@@ -98,7 +98,7 @@ test {
     }
     doFirst {
         if (filter.commandLineIncludePatterns.empty) {
-            options { excludeTags 'ui' }
+            options { excludeTags 'ui', 'api' }
         }
     }
 }
@@ -112,7 +112,7 @@ def waitForStand = tasks.register('waitForStand', Exec) {
 
 tasks.register('e2e', Test) {
     group = 'verification'
-    description = 'Runs UI tests against a running stand'
+    description = 'Runs UI and API tests against a running stand'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     systemProperty 'rfr.migrationCheck', 'true'
@@ -124,7 +124,18 @@ tasks.register('e2e', Test) {
     systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism', threads
     systemProperty 'junit.jupiter.execution.parallel.config.fixed.max-pool-size', threads
     useJUnitPlatform {
-        includeTags 'ui'
+        includeTags 'ui', 'api'
+        excludeTags 'probe-target'
+    }
+}
+
+tasks.register('apiTest', Test) {
+    group = 'verification'
+    description = 'Runs API tests against a running rfr-auth'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'api'
         excludeTags 'probe-target'
     }
 }

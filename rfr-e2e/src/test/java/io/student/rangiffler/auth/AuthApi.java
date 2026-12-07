@@ -6,6 +6,7 @@ import retrofit2.http.Field;
 import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
+import retrofit2.http.Headers;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
 import retrofit2.http.Tag;
@@ -51,6 +52,7 @@ public interface AuthApi {
                     @Tag CookieJar cookies);
 
   @FormUrlEncoded
+  @Headers("Accept: application/json")
   @POST("oauth2/token")
   ApiResponse token(@Field("code") String code,
                     @Field("redirect_uri") String redirectUri,
@@ -58,10 +60,12 @@ public interface AuthApi {
                     @Field("grant_type") String grantType,
                     @Field("client_id") String clientId);
 
+  @Headers("Accept: application/json")
   @GET("userinfo")
   ApiResponse userinfo(@Header("Authorization") String authorization);
 
   @FormUrlEncoded
+  @Headers("Accept: application/json")
   @POST("oauth2/revoke")
   ApiResponse revoke(@Field("token") String token,
                      @Field("token_type_hint") String tokenTypeHint,

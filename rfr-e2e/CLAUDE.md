@@ -8,7 +8,7 @@
 - Без комментариев и Javadoc в коде `rfr-e2e` (Java, Gradle, SQL, properties): смысл передают имена и `@Step`.
 - Вход в тестах только через UI; токены в localStorage не подставлять.
 - Проход сценария через Playwright MCP — не запуск теста. Успех подтверждается прогоном `./gradlew :rfr-e2e:e2e --tests '<Тест>'`.
-- Тесты с браузером помечаются `@Tag("ui")`, иначе задача `e2e` их не запустит.
+- Тесты с браузером помечаются `@Tag("ui")`, тесты HTTP API без браузера — `@ApiTest` (тег `api`), иначе задача `e2e` их не запустит. Только API-тесты запускает `./gradlew :rfr-e2e:apiTest`.
 - Тестовые данные создаются и удаляются фикстурами (`@User` → `UserExtension` → `UserFixture`), без широких `DELETE`/`TRUNCATE`.
 - Второй пользователь в браузере — параметр `@Session @User UserSession` (или `@Session GuestSession` для гостя): `SessionExtension` открывает отдельный `BrowserContext`, входит через UI и закрывает контекст после теста; `@Session(useStubs = true)` даёт сессии свои `GqlStubs` в `stubs()`, а параметр `GqlStubs` теста — только стабы основного контекста, и он может быть один; пользователя создаёт `UserExtension`. Контексты в тестах не создаются.
 - Тексты уведомлений и подписи, которые тест передаёт в Page Object, — значения `enum` (`Notification`, `PeopleTab`, `PeopleAction`), а не строковые литералы; уведомления проверяет `Snackbar`.
