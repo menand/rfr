@@ -1,9 +1,12 @@
 package io.student.rangiffler.session.fixture;
 
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Page;
+import io.student.rangiffler.auth.client.OAuthClient;
 import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.network.GqlStubs;
+import io.student.rangiffler.session.BrowserTokens;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.ui.page.LandingPage;
 import io.student.rangiffler.ui.page.MainPage;
@@ -33,10 +36,10 @@ public final class UserSessionFixture implements SessionFixture<UserSession> {
 
   @Override
   public void create() {
-    signedIn.add(new LandingPage(context.newPage()).open()
-        .clickLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn());
+    Page page = context.newPage();
+    new LandingPage(page).open();
+    new BrowserTokens(new OAuthClient().login(user.username(), user.password())).store(page);
+    signedIn.add(new MainPage(page).open());
   }
 
   @Override
