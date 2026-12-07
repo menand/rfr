@@ -1,4 +1,4 @@
-package io.student.rangiffler.oauth;
+package io.student.rangiffler.auth;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -6,7 +6,7 @@ import tools.jackson.databind.json.JsonMapper;
 public final class Tokens {
   private final JsonNode json;
 
-  Tokens(String json) {
+  public Tokens(String json) {
     this(JsonMapper.shared().readTree(json));
   }
 

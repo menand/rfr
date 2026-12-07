@@ -1,4 +1,4 @@
-package io.student.rangiffler.oauth;
+package io.student.rangiffler.auth;
 
 import io.student.rangiffler.http.ApiResponse;
 import okhttp3.CookieJar;
@@ -11,7 +11,7 @@ import retrofit2.http.Query;
 import retrofit2.http.Tag;
 import retrofit2.http.Url;
 
-interface AuthApi {
+public interface AuthApi {
   @GET(".well-known/openid-configuration")
   ApiResponse openidConfiguration();
 

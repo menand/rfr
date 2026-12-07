@@ -1,4 +1,4 @@
-package io.student.rangiffler.oauth;
+package io.student.rangiffler.auth;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -6,10 +6,10 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-final class Pkce {
+public final class Pkce {
   private final String verifier;
 
-  Pkce() {
+  public Pkce() {
     this(verifier(new SecureRandom()));
   }
 
@@ -17,11 +17,11 @@ final class Pkce {
     this.verifier = verifier;
   }
 
-  String verifier() {
+  public String verifier() {
     return verifier;
   }
 
-  String challenge() {
+  public String challenge() {
     try {
       return Base64.getUrlEncoder().withoutPadding().encodeToString(
           MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII))
