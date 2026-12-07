@@ -2,6 +2,7 @@ package io.student.rangiffler.http;
 
 import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.JsonPathException;
+import java.util.List;
 import java.util.Objects;
 import okhttp3.HttpUrl;
 import org.assertj.core.api.AbstractAssert;
@@ -60,6 +61,15 @@ public final class ApiResponseAssert extends AbstractAssert<ApiResponseAssert, A
     isNotNull();
     if (!actual.content().contains(fragment)) {
       failWithMessage("Expected %s to have body containing %s, body: %s", actual, fragment, actual.content());
+    }
+    return this;
+  }
+
+  public ApiResponseAssert matchesSpec(OpenApiSpec spec) {
+    isNotNull();
+    List<String> violations = actual.violations(spec);
+    if (!violations.isEmpty()) {
+      failWithMessage("Expected %s to match OpenAPI spec %s but: %s, body: %s", actual, spec, String.join("; ", violations), actual.content());
     }
     return this;
   }

@@ -8,6 +8,7 @@ import io.student.rangiffler.auth.Pkce;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.http.HttpClients;
+import io.student.rangiffler.http.OpenApiSpec;
 import io.student.rangiffler.http.TaggedCookies;
 import io.student.rangiffler.jupiter.annotation.ApiTest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -23,13 +24,17 @@ import org.junit.jupiter.api.Test;
 @DisplayName("API rfr-auth: ошибки /oauth2/token")
 class TokenErrorsTest {
   private final AuthApi api = new HttpClients(TestConfig.authUrl() + "/", false, new TaggedCookies()).api(AuthApi.class);
+  private final OpenApiSpec spec = new OpenApiSpec("openapi/rfr-auth.yaml");
 
   @Test
   @DisplayName("Неизвестный код авторизации отклоняется с invalid_grant")
   void rejectsUnknownCode() {
     assertThat(
         api.token("rfr-unknown-code-91c2", TestConfig.frontUrl() + "/authorized", new Pkce().verifier(), "authorization_code", "client")
-    ).hasStatus(400).hasJsonPath("$.error", "invalid_grant");
+    )
+        .hasStatus(400)
+        .hasJsonPath("$.error", "invalid_grant")
+        .matchesSpec(spec);
   }
 
   @Test
@@ -38,7 +43,10 @@ class TokenErrorsTest {
     CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
     assertThat(
         api.token(code(user, new Pkce(), cookies), TestConfig.frontUrl() + "/authorized", new Pkce().verifier(), "authorization_code", "client")
-    ).hasStatus(400).hasJsonPath("$.error", "invalid_grant");
+    )
+        .hasStatus(400)
+        .hasJsonPath("$.error", "invalid_grant")
+        .matchesSpec(spec);
   }
 
   @Test
@@ -48,7 +56,10 @@ class TokenErrorsTest {
     CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
     assertThat(
         api.token(code(user, pkce, cookies), TestConfig.frontUrl() + "/elsewhere-58", pkce.verifier(), "authorization_code", "client")
-    ).hasStatus(400).hasJsonPath("$.error", "invalid_grant");
+    )
+        .hasStatus(400)
+        .hasJsonPath("$.error", "invalid_grant")
+        .matchesSpec(spec);
   }
 
   @Test
@@ -59,7 +70,10 @@ class TokenErrorsTest {
     api.token(code, TestConfig.frontUrl() + "/authorized", pkce.verifier(), "authorization_code", "client").body();
     assertThat(
         api.token(code, TestConfig.frontUrl() + "/authorized", pkce.verifier(), "authorization_code", "client")
-    ).hasStatus(400).hasJsonPath("$.error", "invalid_grant");
+    )
+        .hasStatus(400)
+        .hasJsonPath("$.error", "invalid_grant")
+        .matchesSpec(spec);
   }
 
   @Test
@@ -67,7 +81,10 @@ class TokenErrorsTest {
   void rejectsUnknownClient() {
     assertThat(
         api.token("rfr-unknown-code-3a77", TestConfig.frontUrl() + "/authorized", new Pkce().verifier(), "authorization_code", "rfr-unknown-client-4d1e")
-    ).hasStatus(401).hasJsonPath("$.error", "invalid_client");
+    )
+        .hasStatus(401)
+        .hasJsonPath("$.error", "invalid_client")
+        .matchesSpec(spec);
   }
 
   @Test
@@ -75,7 +92,10 @@ class TokenErrorsTest {
   void rejectsMissingClientId() {
     assertThat(
         api.token("rfr-unknown-code-0c5b", TestConfig.frontUrl() + "/authorized", new Pkce().verifier(), "authorization_code", null)
-    ).hasStatus(400).hasJsonPath("$.error", "invalid_request");
+    )
+        .hasStatus(400)
+        .hasJsonPath("$.error", "invalid_request")
+        .matchesSpec(spec);
   }
 
   @Test
@@ -83,11 +103,13 @@ class TokenErrorsTest {
   void rejectsMissingVerifier() {
     assertThat(
         api.token("rfr-unknown-code-e604", TestConfig.frontUrl() + "/authorized", null, "authorization_code", "client")
-    ).hasStatus(401);
+    )
+        .hasStatus(401)
+        .matchesSpec(spec);
   }
 
   private String code(TestUser user, Pkce pkce, CookieJar cookies) {
-    HttpUrl login = api.authorize("code", "client", "openid", TestConfig.frontUrl() + "/authorized", pkce.challenge(), "S256", cookies)
+    HttpUrl login = api.authorize("code", "client", "openid", TestConfig.frontUrl() + "/authorized", pkce.challenge(), "S256", null, cookies)
         .redirect();
     HttpUrl authorization = api.login(
         new CsrfToken(api.page(login.toString(), cookies).body()).value(),

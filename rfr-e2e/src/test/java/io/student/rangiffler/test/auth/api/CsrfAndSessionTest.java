@@ -7,6 +7,7 @@ import io.student.rangiffler.auth.CsrfToken;
 import io.student.rangiffler.auth.Pkce;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.http.HttpClients;
+import io.student.rangiffler.http.OpenApiSpec;
 import io.student.rangiffler.http.TaggedCookies;
 import io.student.rangiffler.jupiter.annotation.ApiTest;
 import java.net.CookieManager;
@@ -23,13 +24,16 @@ import org.junit.jupiter.api.Test;
 @DisplayName("API rfr-auth: CSRF и сессия в цепочках фильтров")
 class CsrfAndSessionTest {
   private final AuthApi api = new HttpClients(TestConfig.authUrl() + "/", false, new TaggedCookies()).api(AuthApi.class);
+  private final OpenApiSpec spec = new OpenApiSpec("openapi/rfr-auth.yaml");
 
   @Test
   @DisplayName("Вход без _csrf запрещён с 403")
   void forbidsLoginWithoutCsrf() {
     CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
     loginCsrf(cookies);
-    assertThat(api.login(null, "rfr_nocsrf_1e7b", "rfr-pw-4c2a", cookies)).hasStatus(403);
+    assertThat(api.login(null, "rfr_nocsrf_1e7b", "rfr-pw-4c2a", cookies))
+        .hasStatus(403)
+        .matchesSpec(spec);
   }
 
   @Test
@@ -37,7 +41,9 @@ class CsrfAndSessionTest {
   void forbidsLoginWithForgedCsrf() {
     CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
     loginCsrf(cookies);
-    assertThat(api.login("rfr-forged-csrf-2f6a", "rfr_forged_9b31", "rfr-pw-8e05", cookies)).hasStatus(403);
+    assertThat(api.login("rfr-forged-csrf-2f6a", "rfr_forged_9b31", "rfr-pw-8e05", cookies))
+        .hasStatus(403)
+        .matchesSpec(spec);
   }
 
   @Test
@@ -50,7 +56,9 @@ class CsrfAndSessionTest {
             "rfr-pw-0a3f",
             new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
         )
-    ).hasStatus(403);
+    )
+        .hasStatus(403)
+        .matchesSpec(spec);
   }
 
   @Test
@@ -58,7 +66,9 @@ class CsrfAndSessionTest {
   void forbidsRegistrationWithoutCsrf() {
     CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
     api.registerPage(cookies).body();
-    assertThat(api.register(null, "rfr_nocsrf_5f2c", "p1", "p1", cookies)).hasStatus(403);
+    assertThat(api.register(null, "rfr_nocsrf_5f2c", "p1", "p1", cookies))
+        .hasStatus(403)
+        .matchesSpec(spec);
   }
 
   @Test
@@ -72,7 +82,9 @@ class CsrfAndSessionTest {
             "p2",
             new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
         )
-    ).hasStatus(403);
+    )
+        .hasStatus(403)
+        .matchesSpec(spec);
   }
 
   @Test
@@ -84,14 +96,16 @@ class CsrfAndSessionTest {
         List.of(new Cookie.Builder().name("JSESSIONID").value("RFRSTALESESSION7C1B").hostOnlyDomain(HttpUrl.get(TestConfig.authUrl()).host()).path("/").build())
     );
     assertThat(
-        api.authorize("code", "client", "openid", TestConfig.frontUrl() + "/authorized", new Pkce().challenge(), "S256", cookies)
-    ).redirectsTo(TestConfig.authUrl() + "/login");
+        api.authorize("code", "client", "openid", TestConfig.frontUrl() + "/authorized", new Pkce().challenge(), "S256", null, cookies)
+    )
+        .redirectsTo(TestConfig.authUrl() + "/login")
+        .matchesSpec(spec);
   }
 
   private String loginCsrf(CookieJar cookies) {
     return new CsrfToken(
         api.page(
-            api.authorize("code", "client", "openid", TestConfig.frontUrl() + "/authorized", new Pkce().challenge(), "S256", cookies)
+            api.authorize("code", "client", "openid", TestConfig.frontUrl() + "/authorized", new Pkce().challenge(), "S256", null, cookies)
                 .redirect()
                 .toString(),
             cookies

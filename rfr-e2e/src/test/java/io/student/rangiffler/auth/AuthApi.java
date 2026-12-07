@@ -29,6 +29,7 @@ public interface AuthApi {
                         @Query("redirect_uri") String redirectUri,
                         @Query("code_challenge") String codeChallenge,
                         @Query("code_challenge_method") String codeChallengeMethod,
+                        @Query("state") String state,
                         @Tag CookieJar cookies);
 
   @FormUrlEncoded
@@ -74,6 +75,7 @@ public interface AuthApi {
   @GET("connect/logout")
   ApiResponse logout(@Query("id_token_hint") String idTokenHint,
                      @Query("post_logout_redirect_uri") String postLogoutRedirectUri,
+                     @Query("state") String state,
                      @Tag CookieJar cookies);
 
   @GET("register")

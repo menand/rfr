@@ -6,6 +6,7 @@ import io.student.rangiffler.auth.AuthApi;
 import io.student.rangiffler.auth.Pkce;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.http.HttpClients;
+import io.student.rangiffler.http.OpenApiSpec;
 import io.student.rangiffler.http.TaggedCookies;
 import io.student.rangiffler.jupiter.annotation.ApiTest;
 import java.net.CookieManager;
@@ -21,6 +22,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 @DisplayName("API rfr-auth: ошибки /oauth2/authorize")
 class AuthorizeErrorsTest {
   private final AuthApi api = new HttpClients(TestConfig.authUrl() + "/", false, new TaggedCookies()).api(AuthApi.class);
+  private final OpenApiSpec spec = new OpenApiSpec("openapi/rfr-auth.yaml");
 
   static Stream<Arguments> rejectedClients() {
     return Stream.of(
@@ -51,9 +53,13 @@ class AuthorizeErrorsTest {
             redirectUri,
             new Pkce().challenge(),
             "S256",
+            null,
             new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
         )
-    ).hasStatus(400).hasBodyContaining("Error | Rangiffler");
+    )
+        .hasStatus(400)
+        .hasBodyContaining("Error | Rangiffler")
+        .matchesSpec(spec);
   }
 
   @ParameterizedTest(name = "{0}")
@@ -68,8 +74,12 @@ class AuthorizeErrorsTest {
             TestConfig.frontUrl() + "/authorized",
             challenge,
             method,
+            null,
             new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
         )
-    ).hasStatus(302).hasLocationParameter("error", error);
+    )
+        .hasStatus(302)
+        .hasLocationParameter("error", error)
+        .matchesSpec(spec);
   }
 }

@@ -1,5 +1,6 @@
 package io.student.rangiffler.http;
 
+import java.util.List;
 import java.util.Optional;
 import okhttp3.HttpUrl;
 import okhttp3.Response;
@@ -45,6 +46,10 @@ public final class ApiResponse implements AssertProvider<ApiResponseAssert> {
 
   String content() {
     return content;
+  }
+
+  List<String> violations(OpenApiSpec spec) {
+    return spec.violations(raw, content);
   }
 
   Optional<String> header(String name) {
