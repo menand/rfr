@@ -1,38 +1,85 @@
 package io.student.rangiffler.oauth;
 
+import io.student.rangiffler.http.ApiResponse;
 import okhttp3.CookieJar;
-import okhttp3.ResponseBody;
-import retrofit2.Call;
 import retrofit2.http.Field;
 import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
 import retrofit2.http.Tag;
 import retrofit2.http.Url;
 
 interface AuthApi {
-  @GET("oauth2/authorize?response_type=code&scope=openid&code_challenge_method=S256")
-  Call<ResponseBody> authorize(@Query("client_id") String clientId,
-                               @Query("redirect_uri") String redirectUri,
-                               @Query("code_challenge") String codeChallenge,
-                               @Tag CookieJar cookies);
+  @GET(".well-known/openid-configuration")
+  ApiResponse openidConfiguration();
+
+  @GET(".well-known/oauth-authorization-server")
+  ApiResponse authorizationServerMetadata();
+
+  @GET("oauth2/jwks")
+  ApiResponse jwks();
+
+  @GET("oauth2/authorize")
+  ApiResponse authorize(@Query("response_type") String responseType,
+                        @Query("client_id") String clientId,
+                        @Query("scope") String scope,
+                        @Query("redirect_uri") String redirectUri,
+                        @Query("code_challenge") String codeChallenge,
+                        @Query("code_challenge_method") String codeChallengeMethod,
+                        @Tag CookieJar cookies);
+
+  @FormUrlEncoded
+  @POST("oauth2/authorize")
+  ApiResponse consent(@Field("client_id") String clientId,
+                      @Field("state") String state,
+                      @Field("scope") String scope,
+                      @Tag CookieJar cookies);
 
   @GET
-  Call<ResponseBody> page(@Url String url, @Tag CookieJar cookies);
+  ApiResponse page(@Url String url, @Tag CookieJar cookies);
+
+  @GET("login")
+  ApiResponse loginPage(@Tag CookieJar cookies);
 
   @FormUrlEncoded
   @POST("login")
-  Call<ResponseBody> login(@Field("_csrf") String csrf,
-                           @Field("username") String username,
-                           @Field("password") String password,
-                           @Tag CookieJar cookies);
+  ApiResponse login(@Field("_csrf") String csrf,
+                    @Field("username") String username,
+                    @Field("password") String password,
+                    @Tag CookieJar cookies);
 
   @FormUrlEncoded
   @POST("oauth2/token")
-  Call<ResponseBody> token(@Field("code") String code,
-                           @Field("redirect_uri") String redirectUri,
-                           @Field("code_verifier") String codeVerifier,
-                           @Field("grant_type") String grantType,
-                           @Field("client_id") String clientId);
+  ApiResponse token(@Field("code") String code,
+                    @Field("redirect_uri") String redirectUri,
+                    @Field("code_verifier") String codeVerifier,
+                    @Field("grant_type") String grantType,
+                    @Field("client_id") String clientId);
+
+  @GET("userinfo")
+  ApiResponse userinfo(@Header("Authorization") String authorization);
+
+  @FormUrlEncoded
+  @POST("oauth2/revoke")
+  ApiResponse revoke(@Field("token") String token,
+                     @Field("token_type_hint") String tokenTypeHint,
+                     @Field("client_id") String clientId);
+
+  @GET("connect/logout")
+  ApiResponse logout(@Query("id_token_hint") String idTokenHint,
+                     @Query("post_logout_redirect_uri") String postLogoutRedirectUri,
+                     @Tag CookieJar cookies);
+
+  @GET("register")
+  ApiResponse registerPage(@Tag CookieJar cookies);
+
+  @FormUrlEncoded
+  @POST("register")
+  ApiResponse register(@Field("_csrf") String csrf,
+                       @Field("username") String username,
+                       @Field("password") String password,
+                       @Field("passwordSubmit") String passwordSubmit,
+                       @Tag CookieJar cookies);
 }
