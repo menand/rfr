@@ -6,7 +6,6 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import java.nio.file.Path;
-import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public final class ProfilePage {
@@ -117,9 +116,9 @@ public final class ProfilePage {
     return this;
   }
 
-  @Step("Проверить, что аватар загружен")
-  public ProfilePage checkThatAvatarUploaded() {
-    assertThat(avatar).hasAttribute("src", Pattern.compile("^data:image/"));
+  @Step("Проверить аватар: {dataUrl}")
+  public ProfilePage checkThatAvatar(String dataUrl) {
+    assertThat(avatar).hasAttribute("src", dataUrl);
     return this;
   }
 }
