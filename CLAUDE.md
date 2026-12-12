@@ -16,5 +16,6 @@ MySQL — порт 3306, пользователь `root`, пароль `secret`.
 ## Окружение
 
 - Поднимай MySQL (`docker compose up -d`), сервисы (`./gradlew runAll` — `rfr-auth` и `rfr-api` параллельно) и фронт.
-- E2E-тесты: `./gradlew e2e --rerun-tasks` — все тесты `rfr-e2e`; без `--rerun-tasks` Gradle пропускает неизменившийся прогон.
+- `./gradlew :rfr-e2e:test` запускает тесты без тега `ui`. Для них не нужны стенд и браузер.
+- `./gradlew e2e` при каждом вызове запускает тесты с тегом `ui` на поднятом стенде.
 - Нужны JDK 25, Node 22+, Docker.
