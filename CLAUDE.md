@@ -1,21 +1,5 @@
-# Rangiffler (rfr)
+# Rangiffler
 
-Монолит с моками: часть функций настоящая (регистрация, вход, профиль, дружба), часть возвращается из JSON-моков (фото, лайки, лента, статистика).
+Запуск из корня: `bash localenv.sh` (MySQL), `./gradlew runAll` (оба бэкенда) и `npm --prefix rfr-gql-client ci`, затем `npm --prefix rfr-gql-client run dev` (фронтенд). Перед первым UI-прогоном выполни `./gradlew :rfr-e2e:installPlaywright`. `./gradlew e2e` ждёт готовности стенда и запускает UI-тесты. `./gradlew :rfr-e2e:test` исключает UI. Порты и требования есть в [README](README.md#запуск-стенда).
 
-## Модули и порты
-
-| Модуль | Что это | Порт | Инструкции |
-|---|---|---|---|
-| `rfr-auth` | Spring Authorization Server, схема `rangiffler-auth` | 9001 | [rfr-auth/CLAUDE.md](rfr-auth/CLAUDE.md) |
-| `rfr-api` | GraphQL API `/graphql`, схема `rangiffler-api`; фото и лента — моки из `src/main/resources/mock/*.json` | 8081 | [rfr-api/CLAUDE.md](rfr-api/CLAUDE.md) |
-| `rfr-gql-client` | React + Apollo, собирается отдельно от Gradle (`npm run dev`) | 3001 | [rfr-gql-client/CLAUDE.md](rfr-gql-client/CLAUDE.md) |
-| `rfr-e2e` | E2E-тесты: JUnit 6, Playwright Java, Allure 3 | — | [rfr-e2e/CLAUDE.md](rfr-e2e/CLAUDE.md) |
-
-MySQL — порт 3306, пользователь `root`, пароль `secret`.
-
-## Окружение
-
-- Поднимай MySQL (`docker compose up -d`), сервисы (`./gradlew runAll` — `rfr-auth` и `rfr-api` параллельно) и фронт.
-- `./gradlew :rfr-e2e:test` запускает тесты без тега `ui`. Для них не нужны стенд и браузер.
-- `./gradlew e2e` при каждом вызове запускает тесты с тегом `ui` на поднятом стенде.
-- Нужны JDK 25, Node 22+, Docker.
+Инструкции модуля: [auth](rfr-auth/CLAUDE.md), [API](rfr-api/CLAUDE.md), [фронтенд](rfr-gql-client/CLAUDE.md), [тесты](rfr-e2e/CLAUDE.md).

@@ -1,16 +1,7 @@
-## Конфигурация
+# rfr-e2e
 
-Настройки тестов — `TestConfig`: `-Drfr.<ключ>=…` или переменная `RFR_<КЛЮЧ>`, иначе значение по умолчанию. Подробности — `rfr-e2e/README.md`.
-
-## Создание Page Objects
-
-Используй скилл `rfr-page-objects` (`.claude/skills/rfr-page-objects/SKILL.md`).
-
-## Архитектура проекта 
-
-- Структура пакетов — `rfr-e2e/README.md`, раздел «Архитектура»: `config`, `jupiter`, `data`, `api`, `ui`, `assertions`, `test`. Новые классы кладутся в существующие пакеты.
-- Page Objects и компоненты — по skill `rfr-page-objects` (`.claude/skills/rfr-page-objects/SKILL.md`).
-- Без комментариев и Javadoc в коде `rfr-e2e` (Java, Gradle, SQL, properties): смысл передают имена и `@Step`.
-- Вход в тестах только через UI; токены в localStorage не подставлять.
-- Проход сценария через Playwright MCP — не запуск теста. Успех подтверждается JUnit-прогоном через Gradle.
-- Тестовые данные создаются и удаляются фикстурами (`@User` → `UserExtension` → `UserFixture`), без широких `DELETE`/`TRUNCATE`.
+- Для страниц и компонентов используй [rfr-page-objects](../.claude/skills/rfr-page-objects/SKILL.md). Тесты, фикстуры и расширения держи в пакетах по [README](README.md#архитектура).
+- Вход в тестах выполняй через UI. Токены в localStorage не подставляй.
+- Создавай и удаляй данные через `@User` → `UserExtension` → `UserFixture`. Избегай широких `DELETE` и `TRUNCATE`.
+- Без комментариев и Javadoc в Java, Gradle, SQL и properties. Смысл передают имена и `@Step`.
+- Подтверждай сценарий прогоном Gradle. Для одного UI-класса используй `./gradlew :rfr-e2e:e2e --tests '*ИмяТеста'`.
