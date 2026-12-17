@@ -95,7 +95,18 @@ def check_patch(patch, cwd):
 
 if __name__ == "__main__":
     event = json.load(sys.stdin)
-    command = event["tool_input"]["command"]
+    tool_input = event.get("tool_input", {})
+    if not isinstance(tool_input, dict):
+        print("Поле tool_input должно быть объектом.", file=sys.stderr)
+        sys.exit(2)
+    if "command" not in tool_input:
+        print("В событии отсутствует поле tool_input.command.", file=sys.stderr)
+        sys.exit(2)
+    command = tool_input.get("command")
+    if not isinstance(command, str):
+        print("Поле tool_input.command должно быть строкой.", file=sys.stderr)
+        sys.exit(2)
+
     if event["hook_event_name"] == "PreToolUse":
         sys.exit(check_command(command))
     sys.exit(check_patch(command, Path(event["cwd"])))
