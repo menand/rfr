@@ -1,25 +1,19 @@
 # Rangiffler
 
-> **Приватный репозиторий.** Здесь доступен исходный код из видеоуроков курса
-> **QA.GURU Java Advanced (Playwright)**.
->
-> Исходно репозиторий является копией [qa-guru/rfr](https://github.com/qa-guru/rfr).
+Учебный проект курса **QA.GURU Java Advanced (Playwright)** на основе [qa-guru/rfr](https://github.com/qa-guru/rfr).
 
-
-# Текущая структура проекта
+## Модули
 
 ```
 rfr/
-├── rfr-auth/              # OAuth 2.0 Authorization Server (готов)
-├── rfr-api/               # GraphQL API Backend (базовая реализация)
-│   ├── Mock контроллеры для фотографий
-│   ├── Реальные контроллеры для пользователей и стран
-│   └── Flyway миграции БД
-├── rfr-gql-client/        # React + TypeScript Frontend (готов)
-└── rfr-e2e/               # E2E тесты: JUnit 6 + Playwright + Allure 3 (заготовка)
+├── rfr-auth/              # Регистрация и вход через OAuth 2.0 / OIDC
+├── rfr-api/               # GraphQL API, профиль, дружба и моки ленты
+├── rfr-gql-client/        # Фронтенд на React и TypeScript
+└── rfr-e2e/               # UI-тесты на JUnit 6, Playwright и Allure 3
 ```
 
 **Порты:**
+- MySQL: 3306
 - rfr-auth: 9001
 - rfr-api: 8081
 - rfr-gql-client: 3001
@@ -33,47 +27,41 @@ rfr/
 - E2E: JUnit 6, Playwright Java 1.63, Allure 3
 
 
-#### 1. Запусти зависимости (БД):
+## Запуск стенда
+
+Нужны JDK 25, Node.js 22.13+ в ветке 22.x и Docker Compose. Выполняй команды из корня проекта.
+
+1. Запусти MySQL и дождись готовности контейнера.
 
 ```bash
 bash localenv.sh
 ```
 
-Скрипт запустит MySQL в Docker контейнере.
+Скрипт выполняет `docker compose up -d mysql --wait`. Данные MySQL хранятся в томе `mysql-volume`.
 
-#### 2. Запусти rfr-auth:
-
-```bash
-cd rfr-auth
-../gradlew bootRun
-```
-
-Или запусти класс с методом main руками. Auth будет доступен на порту 9001: http://localhost:9001
-
-#### 3. Запусти rfr-api:
+2. Запусти оба бэкенда в одном терминале.
 
 ```bash
-cd rfr-api
-../gradlew bootRun
+./gradlew runAll
 ```
 
-rfr-api стартанет на порту 8081: http://localhost:8081/graphql
-
-GraphiQL интерфейс доступен по адресу: http://localhost:8081/graphiql
-
-#### 4. Обнови зависимости и запускай фронт:
+3. В другом терминале запусти фронтенд.
 
 ```bash
-cd rfr-gql-client
-npm i
-npm run dev
+npm --prefix rfr-gql-client ci
+npm --prefix rfr-gql-client run dev
 ```
 
-Фронт стартанет в твоем браузере на порту 3001: http://localhost:3001/
+Открой [Rangiffler](http://localhost:3001/). Кнопка Login начинает вход через `rfr-auth`. Подробности API есть в [README модуля](rfr-api/README.md).
 
-#### 5. Проверь работоспособность
+## Запуск тестов
 
-Кнопка "Login" работает через сервис auth. После успешной авторизации ты попадешь на главную страницу Rangiffler.
+- `./gradlew :rfr-e2e:test` запускает тесты без тега `ui` и работает без стенда и браузера.
+- Перед первым прогоном UI-тестов установи Chromium командой `./gradlew :rfr-e2e:installPlaywright`. На Ubuntu задача `installPlaywrightWithDeps` также устанавливает системные библиотеки.
+- `./gradlew e2e` ждёт готовности MySQL, обоих бэкендов и фронта, затем запускает UI-тесты. Общий таймаут по умолчанию составляет 180 секунд. Его можно задать переменной `WAIT_TIMEOUT`. Запуск отдельных классов описан в [README модуля rfr-e2e](rfr-e2e/README.md).
 
-Mock контроллеры в rfr-api будут возвращать статические данные из JSON файлов для ленты фотографий.
-Реальная работа с пользователями и странами уже реализована через базу данных.
+## Codex
+
+В доверенном проекте открой `/hooks` в CLI или **Settings → Hooks** в приложении Codex и проверь определения в [`.codex/hooks.json`](.codex/hooks.json). Хукам нужны Python 3 и `jq`. После подтверждения `PreToolUse` проверяет команды удаления и push, а `PostToolUse` запускает проверки Java, TypeScript и ESLint после правок через `apply_patch`. Для резервной копии используй `mv файл .файл.<время>.bak`. Правила для команд вне песочницы находятся в [`.codex/rules/rfr.rules`](.codex/rules/rfr.rules).
+
+Проверка команд охватывает явные команды задания и простые цепочки. Вызовы с подстановками, произвольные скрипты и действия через другие инструменты остаются за пределами этой проверки. Правки через shell или IDE проверяй соответствующей командой сборки.

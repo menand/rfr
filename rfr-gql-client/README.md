@@ -11,7 +11,7 @@
 ## Технологический стек
 
 - **React 19**, **TypeScript 6**
-- **Vite 8** - сборщик и dev-сервер (Node.js `^20.19.0` или `>=22.12.0`)
+- **Vite 8** - сборщик и dev-сервер. Для запуска и lint используй Node.js 22.13+ в ветке 22.x, как в CI.
 - **Apollo Client 4** - GraphQL клиент (`@apollo/client/react` для хуков)
 - **MUI 9** - компоненты, светлая и темная тема (CSS variables)
 - **React Router 8** - маршрутизация
@@ -40,7 +40,7 @@ rfr-gql-client/src/
 │   ├── PhotoContainer/     # Сетка фото, скелетоны, бесконечная прокрутка, пустые состояния
 │   ├── PhotoCard/          # Карточка: фото 4:3, страна, лайк, меню владельца (Edit / Delete)
 │   ├── AddPhotoFab/        # Плавающая кнопка "Add photo"
-│   ├── PhotoModal/         # Только formValidate.ts - начальное состояние и валидация формы фото
+│   ├── PhotoModal/         # Форма добавления и редактирования фото, начальные значения и валидация
 │   ├── ImageUpload/, CountrySelect/
 │   ├── ProfileForm/        # Форма профиля
 │   ├── PeopleTable/        # All / Friends / Income / Outcome, карточки на узких экранах
@@ -83,7 +83,7 @@ rfr-gql-client/src/
 6. Logout (`MenuAppBar`): `POST /oauth2/revoke` для access token -> очистка Apollo store ->
    `/connect/logout?id_token_hint=<id_token>&post_logout_redirect_uri=.../logout` -> `/logout` очищает localStorage.
 
-Access token живет 10 минут, refresh token публичному клиенту не выдается: после истечения пользователь входит заново
+Access token живёт 30 минут, refresh token публичному клиенту не выдаётся: после истечения пользователь входит заново
 (пока жива сессия `rfr-auth`, без ввода пароля).
 
 ### localStorage
@@ -140,7 +140,7 @@ Dev-сервер слушает `VITE_FRONT_HOST:3001` (`vite.config.ts`). По�
 
 ```bash
 cd rfr-gql-client
-npm ci          # или npm install
+npm ci
 npm run dev     # http://localhost:3001
 ```
 
