@@ -13,8 +13,10 @@ import java.nio.file.Path;
 import java.util.Base64;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("ui")
 @UsePlaywright
 @DisplayName("Профиль пользователя")
 class ProfileTest {

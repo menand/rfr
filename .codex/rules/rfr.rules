@@ -1,0 +1,13 @@
+prefix_rule(
+    pattern = [["rm", "/bin/rm", "rmdir", "unlink"]],
+    decision = "forbidden",
+    justification = "Move the file to a timestamped .bak instead.",
+    match = ["rm example.txt", "/bin/rm example.txt", "unlink example.txt"],
+    not_match = ["mv example.txt .example.txt.20261212.bak"],
+)
+
+prefix_rule(
+    pattern = ["git", ["push", "rm", "clean"]],
+    decision = "forbidden",
+    match = ["git push", "git rm example.txt", "git clean -n"],
+)
