@@ -56,11 +56,13 @@ npm --prefix rfr-gql-client run dev
 
 ## Запуск тестов
 
-- `./gradlew :rfr-e2e:test` запускает тесты без тега `ui` и работает без стенда и браузера.
+- `./gradlew :rfr-e2e:test` запускает тесты без тега `ui`. Для проверок `UserExtension` нужна MySQL со схемами обоих сервисов. На новой базе один раз запусти `./gradlew runAll` и дождись завершения миграций. Браузер и фронтенд для этих проверок не нужны.
 - Перед первым прогоном UI-тестов установи Chromium командой `./gradlew :rfr-e2e:installPlaywright`. На Ubuntu задача `installPlaywrightWithDeps` также устанавливает системные библиотеки.
 - `./gradlew e2e` ждёт готовности MySQL, обоих бэкендов и фронта, затем запускает UI-тесты. Общий таймаут по умолчанию составляет 180 секунд. Его можно задать переменной `WAIT_TIMEOUT`. Запуск отдельных классов описан в [README модуля rfr-e2e](rfr-e2e/README.md).
 
 ## Codex
+
+Инструкции для Codex находятся в [AGENTS.md](AGENTS.md). В [.agents/skills](.agents/skills) подключены общие с Claude Code навыки `rfr-page-objects` и `rfr-test-review`. Для отдельного ревью можно попросить Codex «Запусти субагента [test-reviewer](.codex/agents/test-reviewer.toml) и проверь изменения в rfr-e2e относительно master без правок».
 
 В доверенном проекте открой `/hooks` в CLI или **Settings → Hooks** в приложении Codex и проверь определения в [`.codex/hooks.json`](.codex/hooks.json). Хукам нужны Python 3 и `jq`. После подтверждения `PreToolUse` проверяет команды удаления и push, а `PostToolUse` запускает проверки Java, TypeScript и ESLint после правок через `apply_patch`. Для резервной копии используй `mv файл .файл.<время>.bak`. Правила для команд вне песочницы находятся в [`.codex/rules/rfr.rules`](.codex/rules/rfr.rules).
 
