@@ -31,6 +31,7 @@ jobs:
               - gradle.properties
               - gradlew
               - gradle/**
+              - scripts/**
             auth:
               - rfr-auth/**
             api:
@@ -88,15 +89,14 @@ jobs:
   e2e:
     needs: changes
     if: >-
-      github.event_name == 'pull_request' &&
-      (needs.changes.outputs.workflow == 'true' ||
+      needs.changes.outputs.workflow == 'true' ||
       needs.changes.outputs.shared == 'true' ||
       needs.changes.outputs.auth == 'true' ||
       needs.changes.outputs.api == 'true' ||
       needs.changes.outputs.e2e == 'true' ||
-      needs.changes.outputs.frontend == 'true')
+      needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     services:
       mysql:
         image: mysql:8.4.7
@@ -134,6 +134,16 @@ jobs:
         run: nohup npm run dev -- --strictPort > "$RUNNER_TEMP/rfr-frontend.log" 2>&1 < /dev/null &
       - name: Run UI tests
         run: ./gradlew e2e
+        env:
+          WAIT_TIMEOUT: 300
+      - name: Run JUnit probes against the migrated databases
+        run: ./gradlew :rfr-e2e:test
+      - name: Upload JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-results
+          path: rfr-e2e/build/test-results/*/TEST-*.xml
       - name: Upload Allure results
         if: always()
         uses: actions/upload-artifact@v7

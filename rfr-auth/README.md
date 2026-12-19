@@ -188,8 +188,8 @@ OAuth-авторизации, consent и ключи в БД не хранятс�
 Требования: JDK 25 (Gradle toolchain), Docker для MySQL.
 
 ```bash
-# из корня проекта: запустить MySQL и дождаться готовности
-bash localenv.sh
+# из корня проекта: MySQL из compose.yaml, ждём healthy
+docker compose up -d --wait
 
 ./gradlew :rfr-auth:bootRun
 # или main class io.student.rangiffler.RangifflerAuthApplication из IDE
@@ -205,6 +205,6 @@ curl http://localhost:9001/.well-known/openid-configuration
 
 - **Токены перестали проходить после перезапуска `rfr-auth`.** Ключ подписи генерируется при старте - войдите заново.
 - **`rfr-api` отвечает 401 на валидный на вид токен.** Проверьте, что в Bearer передается access token, а не id_token
-  (у id_token `aud` = `client`), и проверьте срок действия в claim `exp`.
+  (у id_token `aud` = `client`), и проверь срок действия в `exp`. Access token выдаётся на 30 минут.
 - **CORS-ошибки.** Фронтенд должен работать на `rangiffler-front.base-uri` (`http://localhost:3001`); origins задает `CorsCustomizer`.
 - **`GET /login` сразу уводит на фронтенд.** Это ожидаемо без сохраненного OAuth-запроса - начинайте с `/oauth2/authorize`.

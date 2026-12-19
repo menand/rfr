@@ -7,13 +7,16 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 ```bash
 ./gradlew :rfr-e2e:installPlaywright                      # один раз: браузер Chromium
 ./gradlew :rfr-e2e:test                                   # тесты без тега ui
+./gradlew :rfr-e2e:test --tests '*UserExtensionTest'      # проверки JUnit без браузера
 ./gradlew e2e
 ./gradlew :rfr-e2e:e2e --tests '*RegistrationTest'
 ./gradlew :rfr-e2e:e2e --tests '*MainPageTest'
 ./gradlew :rfr-e2e:allureReport                           # rfr-e2e/build/reports/allure-report/allureReport/index.html
 ```
 
-UI-тесты ждут MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001`. Настройка ожидания и запуск сервисов описаны в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
+Для `UserExtensionTest` нужна MySQL с миграциями `rangiffler-auth` и `rangiffler-api`. Их применяют бэкенды при запуске. Задача `test` без фильтра исключает `ui`. С явным `--tests` она может запустить и выбранный UI-тест из IDE, если стенд уже работает.
+
+Задача `e2e` ждёт MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001`. Настройка ожидания и запуск сервисов описаны в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
 
 ## Конфигурация
 
@@ -35,16 +38,15 @@ UI-тесты ждут MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фр�
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
-| `jupiter` | аннотация `@User` и расширение JUnit `UserExtension` |
-| `data` | тестовые данные и их владельцы: `TestUser`, `UserFixture`; `db` — `Databases`, `Jdbc` |
+| `jupiter` | `UserExtension` обрабатывает `@User`. `ProbeTargetCondition` разрешает запуск мишеней `@ProbeTarget` только внутри EngineTestKit в `UserExtensionTest`. |
+| `data` | `UserRequest.fixture()` оборачивает `SingleUserFixture` декораторами `UserWithFriendsFixture` и `UserWithIncomeInvitationsFixture`. JUnit Store хранит и закрывает корневую фикстуру. |
+| `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. |
 | `utils` | `RandomDataUtils` генерирует случайные имена пользователей и пароли |
 | `ui` | `page` — Page Objects, `component` — общие части страниц |
-| `test` | сценарии по функциям: `auth`, `profile` |
+| `test` | сценарии по функциям: `auth`, `profile`, `people` |
 
 Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
 
 ## Агент
 
-Page Objects пишет Claude Code по skill `rfr-page-objects`; UI исследуется через Playwright MCP (`.mcp.json`).
-
-Доказательство корректности теста - запуск gradle таски.
+Для Page Objects используй `rfr-page-objects`, для проверки владения ресурсами — `rfr-test-review`. В Codex и Claude Code ревью можно поручить субагенту `test-reviewer`. Проверяй роли и доступные имена через Playwright MCP и подтверждай результат запуском теста в Gradle.
