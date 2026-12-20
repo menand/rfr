@@ -24,7 +24,7 @@ public final class Stand {
     List<Service> pending = new ArrayList<>(services);
     long deadline = System.nanoTime() + timeout.toNanos();
     try {
-      while (!pending.isEmpty() && deadline - System.nanoTime() > 0) {
+      if (!pending.isEmpty() && deadline - System.nanoTime() > 0) {
         var iterator = pending.iterator();
         while (iterator.hasNext() && deadline - System.nanoTime() > 0) {
           if (responds(iterator.next(), deadline)) {
