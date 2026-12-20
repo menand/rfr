@@ -12,9 +12,8 @@ public final class StandSchemaExtension implements SuiteExtension {
   @Override
   public void beforeSuite(ExtensionContext context) {
     if (TestConfig.migrationCheck()) {
-      List<String> mismatches = Stream.of(
-              new Migrations(Databases.AUTH, TestConfig.authMigrations()),
-              new Migrations(Databases.API, TestConfig.apiMigrations()))
+      List<String> mismatches = Stream.of(Databases.values())
+          .map(Migrations::new)
           .map(Migrations::mismatch)
           .flatMap(Optional::stream)
           .toList();

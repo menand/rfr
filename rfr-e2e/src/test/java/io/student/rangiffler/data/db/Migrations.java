@@ -1,5 +1,6 @@
 package io.student.rangiffler.data.db;
 
+import io.student.rangiffler.config.TestConfig;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -7,12 +8,21 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.FlywayException;
+import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.output.ValidateResult;
 import org.flywaydb.core.api.pattern.ValidatePattern;
 
 public final class Migrations {
   private final Databases database;
   private final Path location;
+
+  public Migrations(Databases database) {
+    this(database, switch (database) {
+      case AUTH -> TestConfig.authMigrations();
+      case API -> TestConfig.apiMigrations();
+    });
+  }
 
   public Migrations(Databases database, String location) {
     this(database, Path.of(location));
@@ -23,20 +33,34 @@ public final class Migrations {
     this.location = location;
   }
 
-  public Optional<String> mismatch() {
-    if (!Files.isDirectory(location)) {
-      throw new IllegalStateException(
-          "Migrations directory " + location.toAbsolutePath() + " of schema " + database.schema() + " does not exist");
-    }
-    ValidateResult result = Flyway.configure()
+  private Flyway flyway() {
+    return Flyway.configure()
         .dataSource(database.dataSource())
         .schemas(database.schema())
         .locations("filesystem:" + location.toAbsolutePath())
         .baselineOnMigrate(true)
         .baselineVersion("0")
         .ignoreMigrationPatterns(new ValidatePattern[0])
-        .load()
-        .validateWithResult();
+        .load();
+  }
+
+  public String version() {
+    try {
+      MigrationInfo current = flyway().info().current();
+      return current == null ? "unavailable" : current.getVersion().toString();
+    } catch (FlywayException failure) {
+      System.getLogger(Migrations.class.getName()).log(System.Logger.Level.WARNING,
+          "Cannot read migration version for " + database.schema() + ": " + failure.getMessage());
+      return "unavailable";
+    }
+  }
+
+  public Optional<String> mismatch() {
+    if (!Files.isDirectory(location)) {
+      throw new IllegalStateException(
+          "Migrations directory " + location.toAbsolutePath() + " of schema " + database.schema() + " does not exist");
+    }
+    ValidateResult result = flyway().validateWithResult();
     return result.validationSuccessful
         ? Optional.empty()
         : Optional.of(database.schema() + ": " + String.join("; ", problems(result)));

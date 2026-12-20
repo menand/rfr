@@ -6,6 +6,10 @@ public final class TestConfig {
   private TestConfig() {
   }
 
+  public static String commit() {
+    return value("commit", "unknown");
+  }
+
   public static String frontUrl() {
     return value("frontUrl", "http://localhost:3001");
   }
