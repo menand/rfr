@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @Tag("engine-probe")
+@Tag("db")
 @DisplayName("UserExtension")
 class UserExtensionTest {
   @Test

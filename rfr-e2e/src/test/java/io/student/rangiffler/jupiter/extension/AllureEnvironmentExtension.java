@@ -11,6 +11,17 @@ import java.util.Properties;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 public final class AllureEnvironmentExtension implements SuiteExtension {
+  private static final ExtensionContext.Namespace NAMESPACE =
+      ExtensionContext.Namespace.create(AllureEnvironmentExtension.class);
+
+  @Override
+  public void beforeAll(ExtensionContext context) throws Exception {
+    if (context.getTags().contains("ui")) {
+      context.getRoot().getStore(NAMESPACE).put("ui", true);
+    }
+    SuiteExtension.super.beforeAll(context);
+  }
+
   @Override
   public void afterSuite(ExtensionContext context) {
     Path directory = Path.of(context.getConfigurationParameter("allure.results.directory")
@@ -22,8 +33,9 @@ public final class AllureEnvironmentExtension implements SuiteExtension {
     environment.setProperty("browser", TestConfig.browser());
     environment.setProperty("headless", Boolean.toString(TestConfig.headless()));
     environment.setProperty("commit", TestConfig.commit());
+    boolean ui = Boolean.TRUE.equals(context.getStore(NAMESPACE).get("ui", Boolean.class));
     for (Databases database : Databases.values()) {
-      environment.setProperty(database.schema(), new Migrations(database).version());
+      environment.setProperty(database.schema(), ui ? new Migrations(database).version() : "unavailable");
     }
     try {
       Files.createDirectories(directory);

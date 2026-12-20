@@ -6,7 +6,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 
 ```bash
 ./gradlew :rfr-e2e:installPlaywright                      # один раз: браузер Chromium
-./gradlew :rfr-e2e:test                                   # тесты без тега ui
+./gradlew :rfr-e2e:test                                   # автономные тесты без стенда
+./gradlew :rfr-e2e:dbTest                                 # проверки с тегом db на MySQL
 ./gradlew :rfr-e2e:test --tests '*UserExtensionTest'      # проверки JUnit без браузера
 ./gradlew :rfr-e2e:test --tests '*UsersQueueExtensionTest' # пул без БД и браузера
 ./gradlew :rfr-e2e:test --tests '*SuiteExtensionTest'     # жизненный цикл запуска JUnit
@@ -19,11 +20,13 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 ./gradlew :rfr-e2e:allureServe                            # открыть отчёт с блоком Environment
 ```
 
-Для `UserExtensionTest` нужна MySQL с миграциями `rangiffler-auth` и `rangiffler-api`. Их применяют бэкенды при запуске. Задача `test` без фильтра исключает `ui`. С явным `--tests` она может запустить и выбранный UI-тест из IDE, если стенд уже работает.
+Для `UserExtensionTest` нужна MySQL с миграциями `rangiffler-auth` и `rangiffler-api`. Их применяют бэкенды при запуске. Задача `test` без фильтра исключает теги `ui` и `db`. С явным `--tests` можно запустить выбранный класс любой группы.
 
 Перед первым классом с тегом `ui` расширение `StandReadinessExtension` ждёт MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001`. При запуске из IDE работает та же проверка. Для быстрой диагностики запусти `./gradlew e2e -Drfr.standTimeout=10`. Запуск сервисов описан в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
 
-Задачи `test` и `e2e` выполняют тесты при каждом вызове без `--rerun-tasks`. Перед первым классом `e2e` расширение `StandSchemaExtension` сверяет обе схемы с миграциями текущей ветки через Flyway. Миграции применяют сами бэкенды.
+Задачи `test`, `dbTest` и `e2e` выполняют тесты при каждом вызове без `--rerun-tasks`. Перед первым классом `e2e` расширение `StandSchemaExtension` сверяет обе схемы с миграциями текущей ветки через Flyway. Миграции применяют сами бэкенды.
+
+Отчёт `allureServe` собирается из результатов `e2e` в `build/allure-results`. Задачи `test` и `dbTest` пишут в `build/allure-results-test` и `build/allure-results-dbTest`, поэтому сохраняют окружение предыдущего UI-прогона.
 
 ## Конфигурация
 
@@ -61,7 +64,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 
 Реализации `SuiteExtension` подключаются через ServiceLoader в `src/test/resources/META-INF/services/org.junit.jupiter.api.extension.Extension`. Автообнаружение включено в `junit-platform.properties`. Корневой Store JUnit хранит один `SuiteRun` на каждую реализацию и вызывает `afterSuite` при закрытии.
 
-JUnit вызывает `beforeAll` в порядке регистрации. Первым идёт `AllureEnvironmentExtension`, чтобы даже при сбое следующей проверки записать `environment.properties` в `allure.results.directory` (обычно `build/allure-results`). При недоступной БД версии схем получают значение `unavailable`. Затем `StandReadinessExtension` ждёт сервисы, и только после этого `StandSchemaExtension` сверяет миграции с MySQL.
+JUnit вызывает `beforeAll` в порядке регистрации. Первым идёт `AllureEnvironmentExtension`, чтобы даже при сбое следующей проверки записать `environment.properties` в `allure.results.directory`. Расширение читает версии схем через Flyway только в прогонах с классами `ui`. Без таких классов или при недоступной БД обе версии получают значение `unavailable`. Затем `StandReadinessExtension` ждёт сервисы, и только после этого `StandSchemaExtension` сверяет миграции с MySQL.
 
 Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
 

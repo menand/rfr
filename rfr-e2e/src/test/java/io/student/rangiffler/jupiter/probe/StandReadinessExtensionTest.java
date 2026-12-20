@@ -5,6 +5,7 @@ import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
 import io.student.rangiffler.jupiter.extension.StandReadinessExtension;
 import io.student.rangiffler.stand.HttpService;
+import io.student.rangiffler.stand.Service;
 import io.student.rangiffler.stand.Stand;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -12,6 +13,8 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
@@ -25,6 +28,7 @@ import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
@@ -84,6 +88,36 @@ class StandReadinessExtensionTest {
     assertEquals(0, requests.get());
   }
 
+  @Test
+  void deadlineStopsPollingBeforeNextService() throws InterruptedException {
+    record Stub(String name, String hint, BooleanSupplier response) implements Service {
+      @Override
+      public boolean responds() {
+        return response.getAsBoolean();
+      }
+    }
+
+    CountDownLatch interrupted = new CountDownLatch(1);
+    Service slow = new Stub("slow", "start slow", () -> {
+      try {
+        Thread.sleep(Duration.ofSeconds(2));
+      } catch (InterruptedException cancelled) {
+        interrupted.countDown();
+        Thread.currentThread().interrupt();
+      }
+      return true;
+    });
+    Service next = new Stub("next", "start next", () -> {
+      requests.incrementAndGet();
+      return true;
+    });
+    Stand stand = new Stand(List.of(slow, next), Duration.ofMillis(700), Duration.ofMillis(100));
+    var failure = assertThrows(IllegalStateException.class, stand::await);
+    assertTrue(interrupted.await(1, TimeUnit.SECONDS), "The slow request was not cancelled");
+    assertTrue(failure.getMessage().contains("slow"));
+    assertEquals(0, requests.get(), "A service was polled after the deadline");
+  }
+
   private EngineExecutionResults run(Class<?> target, boolean check, Duration timeout, BooleanSupplier ready)
       throws IOException {
     server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
@@ -95,6 +129,7 @@ class StandReadinessExtensionTest {
     });
     server.start();
     return EngineTestKit.engine("junit-jupiter")
+        .configurationParameter("junit.jupiter.extensions.autodetection.enabled", "false")
         .configurationParameter(ProbeTargetCondition.PARAMETER, "true")
         .configurationParameter("stub.port", Integer.toString(server.getAddress().getPort()))
         .configurationParameter("stub.check", Boolean.toString(check))

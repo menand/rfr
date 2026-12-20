@@ -47,11 +47,11 @@ public final class Stand {
   }
 
   private boolean responds(Service service, long deadline) throws InterruptedException {
-    FutureTask<Boolean> call = new FutureTask<>(service::responds);
+    FutureTask<Boolean> call = new FutureTask<>(() -> deadline - System.nanoTime() > 0 && service.responds());
     Thread.startVirtualThread(call);
     try {
       long remaining = Math.min(TimeUnit.SECONDS.toNanos(5), deadline - System.nanoTime());
-      return call.get(remaining, TimeUnit.NANOSECONDS);
+      return call.get(remaining, TimeUnit.NANOSECONDS) && deadline - System.nanoTime() > 0;
     } catch (TimeoutException timeout) {
       return false;
     } catch (ExecutionException failure) {
