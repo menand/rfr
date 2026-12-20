@@ -13,6 +13,7 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
@@ -41,8 +42,12 @@ class StandReadinessExtensionTest {
 
   @Test
   void testsRunWhenServiceRespondsLater() throws IOException {
-    long readyAt = System.nanoTime() + Duration.ofSeconds(2).toNanos();
-    var results = run(Guarded.class, true, Duration.ofSeconds(10), () -> System.nanoTime() >= readyAt);
+    AtomicLong firstRequest = new AtomicLong();
+    var results = run(Guarded.class, true, Duration.ofSeconds(10), () -> {
+      long now = System.nanoTime();
+      firstRequest.compareAndSet(0, now);
+      return now - firstRequest.get() >= Duration.ofSeconds(2).toNanos();
+    });
     assertEquals(1, results.testEvents().succeeded().count());
     assertTrue(requests.get() > 1);
   }
