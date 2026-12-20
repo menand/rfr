@@ -16,11 +16,12 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 ./gradlew :rfr-e2e:e2e --tests '*RegistrationTest'
 ./gradlew :rfr-e2e:e2e --tests '*MainPageTest'
 ./gradlew :rfr-e2e:allureReport                           # rfr-e2e/build/reports/allure-report/allureReport/index.html
+./gradlew :rfr-e2e:allureServe                            # открыть отчёт с блоком Environment
 ```
 
 Для `UserExtensionTest` нужна MySQL с миграциями `rangiffler-auth` и `rangiffler-api`. Их применяют бэкенды при запуске. Задача `test` без фильтра исключает `ui`. С явным `--tests` она может запустить и выбранный UI-тест из IDE, если стенд уже работает.
 
-Перед запуском `e2e` задача `waitForStand` ждёт MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001` до `WAIT_TIMEOUT` секунд (по умолчанию 180). Запуск сервисов описан в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
+Перед первым классом с тегом `ui` расширение `StandReadinessExtension` ждёт MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001`. При запуске из IDE работает та же проверка. Для быстрой диагностики запусти `./gradlew e2e -Drfr.standTimeout=10`. Запуск сервисов описан в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
 
 Задачи `test` и `e2e` выполняют тесты при каждом вызове без `--rerun-tasks`. Перед первым классом `e2e` расширение `StandSchemaExtension` сверяет обе схемы с миграциями текущей ветки через Flyway. Миграции применяют сами бэкенды.
 
@@ -35,6 +36,9 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | `rfr.apiUrl` | `http://localhost:8081` |
 | `rfr.dbUrl` | `jdbc:mysql://localhost:3306` (схема добавляется кодом) |
 | `rfr.dbUser` / `rfr.dbPassword` | `root` / `secret` |
+| `rfr.commit` | короткий хеш HEAD из Gradle или `unknown` |
+| `rfr.standCheck` | `true` для классов с тегом `ui` |
+| `rfr.standTimeout` | 180 секунд, в CI 300 |
 | `rfr.migrationCheck` | `true` для `e2e`, иначе `false` |
 | `rfr.authMigrations` | `rfr-auth/src/main/resources/db/migration/rangiffler-auth` от корня проекта в Gradle |
 | `rfr.apiMigrations` | `rfr-api/src/main/resources/db/migration/rangiffler-api` от корня проекта в Gradle |
@@ -47,6 +51,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
+| `stand` | `Stand` повторяет TCP- и HTTP-проверки только для ещё недоступных сервисов. |
 | `jupiter` | `UserExtension` обрабатывает `@User`, а `UsersQueueExtension` — `@StaticUser`. Мишени `@ProbeTarget` запускаются через EngineTestKit в тестах этих расширений. |
 | `data` | `UserRequest.fixture()` оборачивает `SingleUserFixture` в `UserWithRelationsFixture` для каждого запрошенного типа связи из `Relation`. JUnit Store хранит и закрывает корневую фикстуру. |
 | `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. `Migrations` вызывает валидацию Flyway. |
@@ -55,6 +60,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | `test` | сценарии по функциям в `auth`, `profile`, `people` и примеры регистрации `@ExtendWith` в `demo` |
 
 Реализации `SuiteExtension` подключаются через ServiceLoader в `src/test/resources/META-INF/services/org.junit.jupiter.api.extension.Extension`. Автообнаружение включено в `junit-platform.properties`. Корневой Store JUnit хранит один `SuiteRun` на каждую реализацию и вызывает `afterSuite` при закрытии.
+
+JUnit вызывает `beforeAll` в порядке регистрации. Первым идёт `AllureEnvironmentExtension`, чтобы даже при сбое следующей проверки записать `environment.properties` в `allure.results.directory` (обычно `build/allure-results`). При недоступной БД версии схем получают значение `unavailable`. Затем `StandReadinessExtension` ждёт сервисы, и только после этого `StandSchemaExtension` сверяет миграции с MySQL.
 
 Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
 

@@ -1,5 +1,7 @@
 package io.student.rangiffler.config;
 
+import java.net.URI;
+import java.time.Duration;
 import java.util.Locale;
 
 public final class TestConfig {
@@ -22,8 +24,24 @@ public final class TestConfig {
     return value("apiUrl", "http://localhost:8081");
   }
 
+  private static String dbUrl() {
+    return value("dbUrl", "jdbc:mysql://localhost:3306");
+  }
+
   public static String dbUrl(String schema) {
-    return value("dbUrl", "jdbc:mysql://localhost:3306") + "/" + schema + "?serverTimezone=UTC";
+    return dbUrl() + "/" + schema + "?serverTimezone=UTC";
+  }
+
+  public static URI dbAddress() {
+    return URI.create(dbUrl().replaceFirst("^jdbc:", ""));
+  }
+
+  public static boolean standCheck() {
+    return Boolean.parseBoolean(value("standCheck", "true"));
+  }
+
+  public static Duration standTimeout() {
+    return Duration.ofSeconds(Long.parseLong(value("standTimeout", "180")));
   }
 
   public static String dbUser() {
