@@ -9,6 +9,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 ./gradlew :rfr-e2e:test                                   # тесты без тега ui
 ./gradlew :rfr-e2e:test --tests '*UserExtensionTest'      # проверки JUnit без браузера
 ./gradlew :rfr-e2e:test --tests '*UsersQueueExtensionTest' # пул без БД и браузера
+./gradlew :rfr-e2e:test --tests '*SuiteExtensionTest'     # жизненный цикл запуска JUnit
+./gradlew :rfr-e2e:test --tests '*ExtendWithPlacesTest*'  # примеры регистрации расширений
 ./gradlew :rfr-e2e:e2e --tests '*TabTest'                # вкладки People
 ./gradlew e2e
 ./gradlew :rfr-e2e:e2e --tests '*RegistrationTest'
@@ -18,7 +20,9 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 
 Для `UserExtensionTest` нужна MySQL с миграциями `rangiffler-auth` и `rangiffler-api`. Их применяют бэкенды при запуске. Задача `test` без фильтра исключает `ui`. С явным `--tests` она может запустить и выбранный UI-тест из IDE, если стенд уже работает.
 
-Задача `e2e` ждёт MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001`. Настройка ожидания и запуск сервисов описаны в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
+Перед запуском `e2e` задача `waitForStand` ждёт MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001` до `WAIT_TIMEOUT` секунд (по умолчанию 180). Запуск сервисов описан в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
+
+Задачи `test` и `e2e` выполняют тесты при каждом вызове без `--rerun-tasks`. Перед первым классом `e2e` расширение `StandSchemaExtension` сверяет обе схемы с миграциями текущей ветки через Flyway. Миграции применяют сами бэкенды.
 
 ## Конфигурация
 
@@ -31,6 +35,9 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | `rfr.apiUrl` | `http://localhost:8081` |
 | `rfr.dbUrl` | `jdbc:mysql://localhost:3306` (схема добавляется кодом) |
 | `rfr.dbUser` / `rfr.dbPassword` | `root` / `secret` |
+| `rfr.migrationCheck` | `true` для `e2e`, иначе `false` |
+| `rfr.authMigrations` | `rfr-auth/src/main/resources/db/migration/rangiffler-auth` от корня проекта в Gradle |
+| `rfr.apiMigrations` | `rfr-api/src/main/resources/db/migration/rangiffler-api` от корня проекта в Gradle |
 | `rfr.browser` / `rfr.headless` | `chromium` / `true` |
 
 ## Архитектура
@@ -42,10 +49,12 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | `config` | `TestConfig` — единственная точка чтения настроек |
 | `jupiter` | `UserExtension` обрабатывает `@User`, а `UsersQueueExtension` — `@StaticUser`. Мишени `@ProbeTarget` запускаются через EngineTestKit в тестах этих расширений. |
 | `data` | `UserRequest.fixture()` оборачивает `SingleUserFixture` в `UserWithRelationsFixture` для каждого запрошенного типа связи из `Relation`. JUnit Store хранит и закрывает корневую фикстуру. |
-| `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. |
+| `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. `Migrations` вызывает валидацию Flyway. |
 | `utils` | `RandomDataUtils` генерирует случайные имена пользователей и пароли |
 | `ui` | `page` — Page Objects, `component` — общие части страниц |
-| `test` | сценарии по функциям: `auth`, `profile`, `people` |
+| `test` | сценарии по функциям в `auth`, `profile`, `people` и примеры регистрации `@ExtendWith` в `demo` |
+
+Реализации `SuiteExtension` подключаются через ServiceLoader в `src/test/resources/META-INF/services/org.junit.jupiter.api.extension.Extension`. Автообнаружение включено в `junit-platform.properties`. Корневой Store JUnit хранит один `SuiteRun` на каждую реализацию и вызывает `afterSuite` при закрытии.
 
 Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
 

@@ -1,5 +1,6 @@
 package io.student.rangiffler.data;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
@@ -9,7 +10,18 @@ public final class StaticUserFixture implements UserFixture {
   private static final BlockingQueue<TestUser> USERS = new ArrayBlockingQueue<>(3, true,
       List.of(TestUser.unique(), TestUser.unique(), TestUser.unique()));
 
+  private final BlockingQueue<TestUser> queue;
+  private final Duration timeout;
   private TestUser user;
+
+  public StaticUserFixture() {
+    this(USERS, Duration.ofSeconds(2));
+  }
+
+  public StaticUserFixture(BlockingQueue<TestUser> queue, Duration timeout) {
+    this.queue = queue;
+    this.timeout = timeout;
+  }
 
   @Override
   public TestUser user() {
@@ -25,20 +37,20 @@ public final class StaticUserFixture implements UserFixture {
       throw new IllegalStateException("Static user already acquired");
     }
     try {
-      user = USERS.poll(2, TimeUnit.SECONDS);
+      user = queue.poll(timeout.toMillis(), TimeUnit.MILLISECONDS);
     } catch (InterruptedException interrupted) {
       Thread.currentThread().interrupt();
       throw new IllegalStateException("Interrupted while waiting for a static user", interrupted);
     }
     if (user == null) {
-      throw new IllegalStateException("No static user available after 2 seconds");
+      throw new IllegalStateException("No static user available after " + timeout);
     }
   }
 
   @Override
   public void close() {
     if (user != null) {
-      USERS.add(user);
+      queue.add(user);
       user = null;
     }
   }

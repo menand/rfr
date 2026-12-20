@@ -13,6 +13,7 @@ import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import static io.student.rangiffler.jupiter.probe.Probes.entries;
 import static io.student.rangiffler.jupiter.probe.Probes.failure;
@@ -36,7 +37,11 @@ class UsersQueueExtensionTest {
   @DisplayName("После падения теста его пользователь снова доступен вместе с двумя остальными")
   void failedTestReturnsUser() {
     EngineExecutionResults failure = run(Failing.class);
-    assertEquals(1, failure.testEvents().failed().count());
+    assertEquals(4, failure.testEvents().failed().stream()
+        .map(event -> event.getRequiredPayload(TestExecutionResult.class))
+        .flatMap(result -> result.getThrowable().stream())
+        .filter(error -> "Probe target fails on purpose".equals(error.getMessage()))
+        .count());
     String username = entries(failure).get("username");
 
     EngineExecutionResults next = run(WholePool.class);
@@ -50,7 +55,7 @@ class UsersQueueExtensionTest {
   @Timeout(10)
   @DisplayName("Четвёртый одновременный запрос завершается по таймауту и освобождает пул")
   void exhaustedPoolTimesOutAndRecovers() {
-    Throwable cause = failure(ExhaustedPool.class).getCause();
+    Throwable cause = failure(ExhaustedPool.class);
     assertInstanceOf(IllegalStateException.class, cause);
     assertTrue(cause.getMessage().contains("No static user available"));
     assertEquals(1, run(WholePool.class).testEvents().succeeded().count());
@@ -67,7 +72,7 @@ class UsersQueueExtensionTest {
 
   @ProbeTarget
   static final class Failing {
-    @Test
+    @RepeatedTest(4)
     void fail(TestReporter reporter, @StaticUser TestUser user) {
       reporter.publishEntry("username", user.username());
       throw new IllegalStateException("Probe target fails on purpose");
