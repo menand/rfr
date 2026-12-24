@@ -127,6 +127,8 @@ jobs:
         run: npm ci
       - name: Install Chromium and system dependencies
         run: ./gradlew :rfr-e2e:installPlaywrightWithDeps
+      - name: Run JUnit tests without the stand
+        run: ./gradlew :rfr-e2e:test
       - name: Start backends
         run: nohup ./gradlew runAll > "$RUNNER_TEMP/rfr-backends.log" 2>&1 < /dev/null &
       - name: Start frontend
@@ -135,9 +137,9 @@ jobs:
       - name: Run UI tests
         run: ./gradlew e2e
         env:
-          WAIT_TIMEOUT: 300
+          RFR_STAND_TIMEOUT: 300
       - name: Run JUnit probes against the migrated databases
-        run: ./gradlew :rfr-e2e:test
+        run: ./gradlew :rfr-e2e:dbTest
       - name: Upload JUnit reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -149,7 +151,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: allure-results
-          path: rfr-e2e/build/allure-results
+          path: rfr-e2e/build/allure-results*/**
       - name: Upload stand logs
         if: failure()
         uses: actions/upload-artifact@v7

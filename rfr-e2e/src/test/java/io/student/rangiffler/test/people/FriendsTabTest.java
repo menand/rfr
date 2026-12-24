@@ -15,7 +15,8 @@ import org.junit.jupiter.api.Test;
 class FriendsTabTest {
   @Test
   @DisplayName("В списке только друг основного пользователя")
-  void listsOnlyFriends(Page page, @User(friends = 1) TestUser user,
+  void listsOnlyFriends(Page page,
+                        @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user,
                         @User(friends = 1) TestUser outsider) {
     PeopleLogin.open(page, user).clickFriends()
         .checkThatPeople(List.of(user.friends().getFirst().username()));

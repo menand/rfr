@@ -7,12 +7,14 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import static io.student.rangiffler.jupiter.probe.Probes.entries;
 import static io.student.rangiffler.jupiter.probe.Probes.failure;
@@ -38,8 +40,14 @@ class UsersQueueExtensionTest {
     Set<String> before = poolUsernames();
 
     EngineExecutionResults failure = run(Failing.class);
-    assertEquals(1, failure.testEvents().failed().count());
-    assertTrue(before.contains(entries(failure).get("username")));
+    assertEquals(4, failure.testEvents().failed().stream()
+        .map(event -> event.getRequiredPayload(TestExecutionResult.class))
+        .flatMap(result -> result.getThrowable().stream())
+        .filter(error -> "Probe target fails on purpose".equals(error.getMessage()))
+        .count());
+    var usernames = entries(failure).values();
+    assertEquals(4, usernames.size());
+    assertTrue(before.containsAll(usernames));
 
     assertEquals(before, poolUsernames());
   }
@@ -50,7 +58,7 @@ class UsersQueueExtensionTest {
   void exhaustedPoolTimesOutAndRecovers() {
     Set<String> before = poolUsernames();
 
-    Throwable cause = failure(ExhaustedPool.class).getCause();
+    Throwable cause = failure(ExhaustedPool.class);
     assertInstanceOf(IllegalStateException.class, cause);
     assertTrue(cause.getMessage().contains("No static user available"));
 
@@ -76,9 +84,9 @@ class UsersQueueExtensionTest {
 
   @ProbeTarget
   static final class Failing {
-    @Test
-    void fail(TestReporter reporter, @StaticUser TestUser user) {
-      reporter.publishEntry("username", user.username());
+    @RepeatedTest(4)
+    void fail(TestReporter reporter, RepetitionInfo repetition, @StaticUser TestUser user) {
+      reporter.publishEntry("username" + repetition.getCurrentRepetition(), user.username());
       throw new IllegalStateException("Probe target fails on purpose");
     }
   }

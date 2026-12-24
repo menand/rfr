@@ -109,7 +109,7 @@ public final class PeoplePage {
   @Step("Проверить кнопки {actions} в строке пользователя {username}")
   public PeoplePage checkThatActionsOf(String username, String... actions) {
     Locator person = row(username);
-    assertThat(person.getByRole(AriaRole.BUTTON)).hasCount(actions.length);
+    assertThat(person.getByRole(AriaRole.BUTTON)).hasText(actions);
     for (String action : actions) {
       assertThat(person.getByRole(AriaRole.BUTTON,
           new Locator.GetByRoleOptions().setName(action).setExact(true))).isVisible();
