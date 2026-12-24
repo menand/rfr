@@ -1,5 +1,6 @@
 package io.student.rangiffler.jupiter.probe;
 
+import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
@@ -24,6 +25,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
@@ -47,7 +50,7 @@ class StandReadinessExtensionTest {
   @Test
   void testsRunWhenServiceRespondsLater() throws IOException {
     AtomicLong firstRequest = new AtomicLong();
-    var results = run(Guarded.class, true, Duration.ofSeconds(10), () -> {
+    var results = run(GraphQl.class, true, Duration.ofSeconds(10), () -> {
       long now = System.nanoTime();
       firstRequest.compareAndSet(0, now);
       return now - firstRequest.get() >= Duration.ofSeconds(2).toNanos();
@@ -67,11 +70,31 @@ class StandReadinessExtensionTest {
   @Test
   void failureNamesSilentService() throws IOException {
     var results = run(Guarded.class, true, Duration.ofMillis(700), () -> false);
+    assertFailureNamesService(results, "rfr-stub-7319", "start the stub");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {503, 204})
+  void testsDontRunWhenGraphQlIsNotReady(int status) throws IOException {
+    var results = run(GraphQl.class, true, Duration.ofSeconds(1), exchange -> {
+      try (exchange) {
+        if ("POST".equals(exchange.getRequestMethod()) && "/graphql".equals(exchange.getRequestURI().getPath())) {
+          requests.incrementAndGet();
+        }
+        exchange.sendResponseHeaders(status, -1);
+      }
+    });
+    assertEquals(0, results.testEvents().started().count());
+    assertTrue(requests.get() > 1);
+    assertFailureNamesService(results, "rfr-api", "./gradlew runAll");
+  }
+
+  private void assertFailureNamesService(EngineExecutionResults results, String name, String hint) {
     assertTrue(results.containerEvents().failed().stream()
         .map(event -> event.getRequiredPayload(TestExecutionResult.class))
         .flatMap(result -> result.getThrowable().stream())
         .anyMatch(error -> error instanceof IllegalStateException
-            && error.getMessage().contains("rfr-stub-7319") && error.getMessage().contains("start the stub")));
+            && error.getMessage().contains(name) && error.getMessage().contains(hint)));
   }
 
   @Test
@@ -120,13 +143,18 @@ class StandReadinessExtensionTest {
 
   private EngineExecutionResults run(Class<?> target, boolean check, Duration timeout, BooleanSupplier ready)
       throws IOException {
-    server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-    server.createContext("/", exchange -> {
+    return run(target, check, timeout, exchange -> {
       try (exchange) {
         requests.incrementAndGet();
         exchange.sendResponseHeaders(ready.getAsBoolean() ? 200 : 503, -1);
       }
     });
+  }
+
+  private EngineExecutionResults run(Class<?> target, boolean check, Duration timeout, HttpHandler handler)
+      throws IOException {
+    server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext("/", handler);
     server.start();
     return EngineTestKit.engine("junit-jupiter")
         .configurationParameter("junit.jupiter.extensions.autodetection.enabled", "false")
@@ -144,10 +172,21 @@ class StandReadinessExtensionTest {
       String port = context.getConfigurationParameter("stub.port").orElseThrow();
       boolean check = context.getConfigurationParameter("stub.check", Boolean::parseBoolean).orElseThrow();
       Duration timeout = context.getConfigurationParameter("stub.timeout", Duration::parse).orElseThrow();
-      URI uri = URI.create("http://localhost:" + port);
-      HttpService stub = new HttpService("rfr-stub-7319", "start the stub", uri);
+      String url = "http://localhost:" + port;
+      HttpService stub = context.getRequiredTestClass() == GraphQl.class
+          ? StandReadinessExtension.graphQlService(url)
+          : new HttpService("rfr-stub-7319", "start the stub", URI.create(url));
       Stand stand = new Stand(List.of(stub), timeout, Duration.ofMillis(100));
       new StandReadinessExtension(check, "probe-stand", stand).beforeAll(context);
+    }
+  }
+
+  @ProbeTarget
+  @Tag("probe-stand")
+  @ExtendWith(StubbedStand.class)
+  static final class GraphQl {
+    @Test
+    void observe() {
     }
   }
 

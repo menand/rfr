@@ -20,10 +20,7 @@ public final class StandReadinessExtension implements SuiteExtension {
         new TcpService("MySQL", "docker compose up -d --wait", TestConfig.dbAddress()),
         new HttpService("rfr-auth", "./gradlew runAll",
             URI.create(TestConfig.authUrl() + "/.well-known/openid-configuration")),
-        new HttpService("rfr-api", "./gradlew runAll", HttpRequest.newBuilder(URI.create(TestConfig.apiUrl() + "/graphql"))
-            .header("Content-Type", "application/json")
-            .POST(HttpRequest.BodyPublishers.ofString("{\"query\":\"{__typename}\"}"))
-            .build(), status -> true),
+        graphQlService(TestConfig.apiUrl()),
         new HttpService("rfr-gql-client", "npm run dev", URI.create(TestConfig.frontUrl()))
     ), TestConfig.standTimeout(), Duration.ofSeconds(2)));
   }
@@ -32,6 +29,13 @@ public final class StandReadinessExtension implements SuiteExtension {
     this.enabled = enabled;
     this.tag = tag;
     this.stand = stand;
+  }
+
+  public static HttpService graphQlService(String apiUrl) {
+    return new HttpService("rfr-api", "./gradlew runAll", HttpRequest.newBuilder(URI.create(apiUrl + "/graphql"))
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString("{\"query\":\"{__typename}\"}"))
+        .build());
   }
 
   @Override

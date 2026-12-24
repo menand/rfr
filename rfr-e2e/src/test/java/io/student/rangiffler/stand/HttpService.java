@@ -8,7 +8,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.function.IntPredicate;
 
 public final class HttpService implements Service {
   private static final Duration TIMEOUT = Duration.ofSeconds(5);
@@ -20,17 +19,15 @@ public final class HttpService implements Service {
   private final String name;
   private final String hint;
   private final HttpRequest request;
-  private final IntPredicate accepted;
 
   public HttpService(String name, String hint, URI uri) {
-    this(name, hint, HttpRequest.newBuilder(uri).GET().build(), status -> status >= 200 && status < 300);
+    this(name, hint, HttpRequest.newBuilder(uri).GET().build());
   }
 
-  public HttpService(String name, String hint, HttpRequest request, IntPredicate accepted) {
+  public HttpService(String name, String hint, HttpRequest request) {
     this.name = name;
     this.hint = hint;
     this.request = HttpRequest.newBuilder(request, (key, value) -> true).timeout(TIMEOUT).build();
-    this.accepted = accepted;
   }
 
   @Override
@@ -68,7 +65,7 @@ public final class HttpService implements Service {
 
   private boolean send(HttpRequest probe) {
     try {
-      return accepted.test(CLIENT.send(probe, HttpResponse.BodyHandlers.discarding()).statusCode());
+      return CLIENT.send(probe, HttpResponse.BodyHandlers.discarding()).statusCode() == 200;
     } catch (IOException failure) {
       return false;
     } catch (InterruptedException interrupted) {
