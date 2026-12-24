@@ -33,27 +33,36 @@ class UsersQueueExtensionTest {
   }
 
   @Test
-  @DisplayName("После падения теста его пользователь снова доступен вместе с двумя остальными")
+  @DisplayName("После падения теста сохраняется исходный состав пула")
   void failedTestReturnsUser() {
+    Set<String> before = poolUsernames();
+
     EngineExecutionResults failure = run(Failing.class);
     assertEquals(1, failure.testEvents().failed().count());
-    String username = entries(failure).get("username");
+    assertTrue(before.contains(entries(failure).get("username")));
 
-    EngineExecutionResults next = run(WholePool.class);
-    assertEquals(1, next.testEvents().succeeded().count());
-    Set<String> users = Set.copyOf(entries(next).values());
-    assertEquals(3, users.size());
-    assertTrue(users.contains(username));
+    assertEquals(before, poolUsernames());
   }
 
   @Test
   @Timeout(10)
-  @DisplayName("Четвёртый одновременный запрос завершается по таймауту и освобождает пул")
+  @DisplayName("После таймаута четвёртого одновременного запроса сохраняется исходный состав пула")
   void exhaustedPoolTimesOutAndRecovers() {
+    Set<String> before = poolUsernames();
+
     Throwable cause = failure(ExhaustedPool.class).getCause();
     assertInstanceOf(IllegalStateException.class, cause);
     assertTrue(cause.getMessage().contains("No static user available"));
-    assertEquals(1, run(WholePool.class).testEvents().succeeded().count());
+
+    assertEquals(before, poolUsernames());
+  }
+
+  private static Set<String> poolUsernames() {
+    EngineExecutionResults results = run(WholePool.class);
+    assertEquals(1, results.testEvents().succeeded().count());
+    Set<String> usernames = Set.copyOf(entries(results).values());
+    assertEquals(3, usernames.size());
+    return usernames;
   }
 
   @ProbeTarget
