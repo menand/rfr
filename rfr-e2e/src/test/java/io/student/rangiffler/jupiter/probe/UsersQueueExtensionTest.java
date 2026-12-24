@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
@@ -34,31 +35,42 @@ class UsersQueueExtensionTest {
   }
 
   @Test
-  @DisplayName("После падения теста его пользователь снова доступен вместе с двумя остальными")
+  @DisplayName("После падения теста сохраняется исходный состав пула")
   void failedTestReturnsUser() {
+    Set<String> before = poolUsernames();
+
     EngineExecutionResults failure = run(Failing.class);
     assertEquals(4, failure.testEvents().failed().stream()
         .map(event -> event.getRequiredPayload(TestExecutionResult.class))
         .flatMap(result -> result.getThrowable().stream())
         .filter(error -> "Probe target fails on purpose".equals(error.getMessage()))
         .count());
-    String username = entries(failure).get("username");
+    var usernames = entries(failure).values();
+    assertEquals(4, usernames.size());
+    assertTrue(before.containsAll(usernames));
 
-    EngineExecutionResults next = run(WholePool.class);
-    assertEquals(1, next.testEvents().succeeded().count());
-    Set<String> users = Set.copyOf(entries(next).values());
-    assertEquals(3, users.size());
-    assertTrue(users.contains(username));
+    assertEquals(before, poolUsernames());
   }
 
   @Test
   @Timeout(10)
-  @DisplayName("Четвёртый одновременный запрос завершается по таймауту и освобождает пул")
+  @DisplayName("После таймаута четвёртого одновременного запроса сохраняется исходный состав пула")
   void exhaustedPoolTimesOutAndRecovers() {
+    Set<String> before = poolUsernames();
+
     Throwable cause = failure(ExhaustedPool.class);
     assertInstanceOf(IllegalStateException.class, cause);
     assertTrue(cause.getMessage().contains("No static user available"));
-    assertEquals(1, run(WholePool.class).testEvents().succeeded().count());
+
+    assertEquals(before, poolUsernames());
+  }
+
+  private static Set<String> poolUsernames() {
+    EngineExecutionResults results = run(WholePool.class);
+    assertEquals(1, results.testEvents().succeeded().count());
+    Set<String> usernames = Set.copyOf(entries(results).values());
+    assertEquals(3, usernames.size());
+    return usernames;
   }
 
   @ProbeTarget
@@ -73,8 +85,8 @@ class UsersQueueExtensionTest {
   @ProbeTarget
   static final class Failing {
     @RepeatedTest(4)
-    void fail(TestReporter reporter, @StaticUser TestUser user) {
-      reporter.publishEntry("username", user.username());
+    void fail(TestReporter reporter, RepetitionInfo repetition, @StaticUser TestUser user) {
+      reporter.publishEntry("username" + repetition.getCurrentRepetition(), user.username());
       throw new IllegalStateException("Probe target fails on purpose");
     }
   }
