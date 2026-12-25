@@ -18,8 +18,8 @@ public final class PhotoCard {
     this.description = description;
     this.ownerMenu = card.getByRole(AriaRole.BUTTON,
         new Locator.GetByRoleOptions().setName("Photo actions").setExact(true));
-    this.like = card.page().getByRole(AriaRole.BUTTON,
-        new com.microsoft.playwright.Page.GetByRoleOptions().setName("like").setExact(true));
+    this.like = card.getByRole(AriaRole.BUTTON,
+        new Locator.GetByRoleOptions().setName("like").setExact(true));
     this.likesText = card.getByRole(AriaRole.PARAGRAPH)
         .filter(new Locator.FilterOptions().setHasText(Pattern.compile("^\\d+ likes?$")));
   }
