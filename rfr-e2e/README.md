@@ -14,7 +14,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 ./gradlew :rfr-e2e:test --tests '*ExtendWithPlacesTest*'  # примеры регистрации расширений
 ./gradlew :rfr-e2e:e2e --tests '*TabTest'                # вкладки People
 ./gradlew e2e --tests '*SessionExtensionTest'             # проверки сессий на стенде
-./gradlew e2e --tests '*FriendshipActionsTest'            # пять действий на двух сессиях
+./gradlew e2e --tests '*FriendshipActionsTest'            # шесть действий на двух сессиях
 ./gradlew e2e --tests '*MyTravelsMockTest'               # UI на mock-ленте
 ./gradlew e2e --tests '*TabTest' --tests '*MyTravelsMockTest' -Drfr.viewportWidth=390 -Drfr.viewportHeight=844
 ./gradlew e2e
@@ -32,7 +32,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 
 Отчёт `allureServe` собирается из результатов `e2e` в `build/allure-results`. Задачи `test` и `dbTest` пишут в `build/allure-results-test` и `build/allure-results-dbTest`, поэтому сохраняют окружение предыдущего UI-прогона.
 
-Если UI-тест упал, скачай вложение **Playwright trace** из Allure и открой его через `./gradlew :rfr-e2e:showTrace -Ptrace=путь/к/trace.zip`. Относительный путь отсчитывается от каталога запуска команды. Trace содержит снимки страницы, сетевые запросы и исходники, поэтому для PR используй скриншот нужного шага без данных входа.
+Если UI-тест упал, скачай из Allure **Playwright trace** для основного окна или **Playwright trace (session N)** для дополнительного. N — индекс параметра метода с нуля. Выбери нужный архив и открой его через `./gradlew :rfr-e2e:showTrace -Ptrace=путь/к/trace.zip`. Относительный путь отсчитывается от каталога запуска команды. Trace содержит снимки страницы, сетевые запросы и исходники, поэтому для PR используй скриншот нужного шага без данных входа.
 
 ## Конфигурация
 
@@ -57,7 +57,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 
 `@UiTest` объединяет тег `ui`, `@UsePlaywright(BrowserOptions.class)`, `BrowserTimeoutExtension` и `BrowserTraceExtension`. Фабрика `BrowserOptions` задаёт браузер, режим запуска, размер окна, локаль `en-US` и атрибут `data-test-id`. Расширение `BrowserTimeoutExtension` применяет таймауты к контексту Playwright перед каждым тестом.
 
-`BrowserTraceExtension` записывает действия от начала `@BeforeEach` до завершения `@AfterEach`. При успехе и прерывании через JUnit Assumptions запись отбрасывается. Для вкладки Source в Trace Viewer Gradle задаёт `PLAYWRIGHT_JAVA_SRC` по умолчанию равным абсолютному пути к `rfr-e2e/src/test/java`. При прямом запуске из IDE укажи этот путь в переменной окружения конфигурации запуска.
+`BrowserTraceExtension` начинает запись основного окна перед `@BeforeEach`. При падении в теле теста она завершается в `afterTestExecution`. В остальных случаях `afterEach` завершает оставшуюся запись, включая ошибки подготовки или очистки. При успехе и прерывании через JUnit Assumptions запись отбрасывается. Для вкладки Source в Trace Viewer Gradle задаёт `PLAYWRIGHT_JAVA_SRC` по умолчанию равным абсолютному пути к `rfr-e2e/src/test/java`. При прямом запуске из IDE укажи этот путь в переменной окружения конфигурации запуска.
 
 ## Архитектура
 
@@ -84,9 +84,9 @@ JUnit вызывает `beforeAll` в порядке регистрации. П�
 
 Для `@User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1)` тест получает друга, отправителя входящей заявки и получателя исходящей. Каждый доступен в соответствующем списке `TestUser`.
 
-Для второго окна используй `@Session GuestSession guest` или `@Session @User UserSession bob`. В `beforeEach` расширение `UserExtension` создаёт пользователя для каждого `@User`. В `beforeTestExecution` расширение `SessionExtension` получает его через `UserExtension.user(context, parameterIndex)` и регистрирует отдельную фикстуру контекста в Store до входа через UI. У гостя доступна `landingPage()`, у пользователя — `user()` и `mainPage()`. Trace пока записывается только для основного контекста.
+Для второго окна используй `@Session GuestSession guest` или `@Session @User UserSession bob`. В `beforeEach` расширение `UserExtension` создаёт пользователя для каждого `@User`. В `beforeTestExecution` расширение `SessionExtension` получает его через `UserExtension.user(context, parameterIndex)` и регистрирует отдельную фикстуру контекста в Store до входа через UI. У гостя доступна `landingPage()`, у пользователя — `user()` и `mainPage()`. Для каждой сессии `SessionExtension` начинает запись до входа и завершает её в `afterTestExecution`. При ошибке только в `@AfterEach` останется основной trace, поскольку записи сессий к этому моменту уже отброшены.
 
-В [FriendshipActionsTest](src/test/java/io/student/rangiffler/test/people/FriendshipActionsTest.java) один участник выполняет действие и ждёт уведомление. Второй впервые открывает People после действия и проверяет результат. Это гарантирует свежий запрос без перезагрузки. Задание следующего этапа есть в [ДЗ 06](../docs/lessons/06/homework/README.md).
+В [FriendshipActionsTest](src/test/java/io/student/rangiffler/test/people/FriendshipActionsTest.java) один участник выполняет действие и ждёт уведомление. Второй впервые открывает People после действия и проверяет результат. Это гарантирует свежий запрос без перезагрузки. Условия и дополнительные задачи описаны в [ДЗ 06](../docs/lessons/06/homework/README.md).
 
 Для сценариев без создания данных `@StaticUser` берёт одного из трёх пользователей общей очереди на срок теста. В учебном пуле пары сгенерированы в памяти и не зарегистрированы на стенде. Если за две секунды никто не освободился, тест завершается с ошибкой.
 
