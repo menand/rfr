@@ -56,6 +56,11 @@ public final class MainPage {
     return header.clickProfile();
   }
 
+  @Step("Нажать Logout")
+  public LandingPage clickLogout() {
+    return header.clickLogout();
+  }
+
   @Step("Открыть People")
   public PeoplePage clickPeople() {
     people.click();
