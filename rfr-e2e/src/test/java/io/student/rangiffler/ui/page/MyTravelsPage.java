@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.PhotoCard;
+import java.util.List;
 import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -63,6 +64,15 @@ public final class MyTravelsPage {
   @Step("Проверить количество карточек в ленте ({count})")
   public MyTravelsPage checkThatCardCount(int count) {
     assertThat(cards).hasCount(count);
+    return this;
+  }
+
+  @Step("Проверить состав ленты по описаниям фото {descriptions}")
+  public MyTravelsPage checkThatPhotos(List<String> descriptions) {
+    checkThatCardCount(descriptions.size());
+    for (String description : descriptions) {
+      assertThat(cards.getByText(description, new Locator.GetByTextOptions().setExact(true))).isVisible();
+    }
     return this;
   }
 

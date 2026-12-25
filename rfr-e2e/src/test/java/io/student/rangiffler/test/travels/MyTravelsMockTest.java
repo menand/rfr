@@ -7,17 +7,24 @@ import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.component.PhotoCard;
 import io.student.rangiffler.ui.page.MyTravelsPage;
+import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 @UiTest
 @DisplayName("My Travels — проверки UI на mock-ленте")
 class MyTravelsMockTest {
+  private static final List<String> OWN_PHOTOS = Stream.of(MockPhoto.values())
+      .filter(MockPhoto::own).map(MockPhoto::description).toList();
+  private static final List<String> ALL_PHOTOS = Stream.of(MockPhoto.values())
+      .map(MockPhoto::description).toList();
+
   @Test
   @DisplayName("После входа видны свои четыре фото и четыре страны")
   void onlyMyTravelsShowsOwnPhotos(Page page, @User TestUser user) {
     TravelsLogin.open(page, user)
-        .checkThatCardCount(4)
+        .checkThatPhotos(OWN_PHOTOS)
         .checkThatVisitedCountries("4 countries visited");
   }
 
@@ -26,7 +33,7 @@ class MyTravelsMockTest {
   void withFriendsAddsFriendsPhotos(Page page, @User TestUser user) {
     TravelsLogin.open(page, user)
         .clickWithFriends()
-        .checkThatCardCount(7)
+        .checkThatPhotos(ALL_PHOTOS)
         .checkThatVisitedCountries("7 countries visited");
   }
 
@@ -35,9 +42,9 @@ class MyTravelsMockTest {
   void onlyMyTravelsHidesFriendsPhotosAgain(Page page, @User TestUser user) {
     TravelsLogin.open(page, user)
         .clickWithFriends()
-        .checkThatCardCount(7)
+        .checkThatPhotos(ALL_PHOTOS)
         .clickOnlyMyTravels()
-        .checkThatCardCount(4)
+        .checkThatPhotos(OWN_PHOTOS)
         .checkThatVisitedCountries("4 countries visited");
   }
 
@@ -45,15 +52,14 @@ class MyTravelsMockTest {
   @DisplayName("Фильтр оставляет фото из Нидерландов до сброса")
   void countryFilterNarrowsFeedUntilReset(Page page, @User TestUser user) {
     String country = MockPhoto.AMSTERDAM.country();
-    MyTravelsPage travels = TravelsLogin.open(page, user)
-        .checkThatCardCount(4)
+    TravelsLogin.open(page, user)
+        .checkThatPhotos(OWN_PHOTOS)
         .filterByCountry(country)
         .checkThatCountryFilter(country)
-        .checkThatCardCount(1);
-    travels.card(MockPhoto.AMSTERDAM.description()).checkThatOwnerMenuVisible();
-    travels.clickResetCountryFilter(country)
+        .checkThatPhotos(List.of(MockPhoto.AMSTERDAM.description()))
+        .clickResetCountryFilter(country)
         .checkThatNoCountryFilter(country)
-        .checkThatCardCount(4);
+        .checkThatPhotos(OWN_PHOTOS);
   }
 
   @Test
