@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
+import io.student.rangiffler.ui.page.LandingPage;
 import io.student.rangiffler.ui.page.ProfilePage;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -37,5 +38,11 @@ public final class HeaderComponent {
   public ProfilePage clickProfile() {
     profile.click();
     return new ProfilePage(page);
+  }
+
+  @Step("Нажать Logout")
+  public LandingPage clickLogout() {
+    logout.click();
+    return new LandingPage(page);
   }
 }

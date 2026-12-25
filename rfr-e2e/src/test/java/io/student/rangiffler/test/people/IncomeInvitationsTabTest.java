@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.component.PeopleAction;
 import io.student.rangiffler.ui.page.PeopleTab;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -26,7 +27,7 @@ class IncomeInvitationsTabTest {
   void invitationOffersAcceptAndDecline(Page page, @User(incomeInvitations = 1) TestUser user) {
     String username = user.incomeInvitations().getFirst().username();
     PeopleLogin.open(page, user).openTab(PeopleTab.INCOME_INVITATIONS).table()
-        .row(username).checkThatActions("Accept", "Decline");
+        .row(username).checkThatActions(PeopleAction.ACCEPT, PeopleAction.DECLINE);
   }
 
   @Test

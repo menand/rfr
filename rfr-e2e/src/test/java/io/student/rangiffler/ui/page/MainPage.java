@@ -56,9 +56,14 @@ public final class MainPage {
     return header.clickProfile();
   }
 
+  @Step("Нажать Logout")
+  public LandingPage clickLogout() {
+    return header.clickLogout();
+  }
+
   @Step("Открыть People")
   public PeoplePage clickPeople() {
-    PeoplePage.loadTab(page, PeopleTab.FRIENDS, people::click);
+    people.click();
     return new PeoplePage(page);
   }
 

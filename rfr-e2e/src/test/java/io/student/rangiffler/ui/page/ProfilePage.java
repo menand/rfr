@@ -5,6 +5,8 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.ui.component.Notification;
+import io.student.rangiffler.ui.component.Snackbar;
 import java.nio.file.Path;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -20,9 +22,11 @@ public final class ProfilePage {
   private final Locator avatar;
   private final Locator save;
   private final Locator reset;
+  private final Snackbar snackbar;
 
   public ProfilePage(Page page) {
     this.page = page;
+    this.snackbar = new Snackbar(page);
     this.usernameInput = page.getByLabel("Username", new Page.GetByLabelOptions().setExact(true));
     this.firstNameInput = page.getByLabel("First Name", new Page.GetByLabelOptions().setExact(true));
     this.surnameInput = page.getByLabel("Surname", new Page.GetByLabelOptions().setExact(true));
@@ -76,13 +80,15 @@ public final class ProfilePage {
     return this;
   }
 
-  @Step("Нажать Save и дождаться ответа UpdateUser")
+  @Step("Нажать Save")
   public ProfilePage clickSave() {
-    page.waitForResponse(
-        response -> response.url().endsWith("/graphql")
-            && response.request().postData() != null
-            && response.request().postData().contains("\"operationName\":\"UpdateUser\""),
-        save::click);
+    save.click();
+    return this;
+  }
+
+  @Step("Проверить, что профиль обновлён")
+  public ProfilePage checkThatProfileUpdated() {
+    snackbar.checkThatShown(Notification.PROFILE_UPDATED);
     return this;
   }
 

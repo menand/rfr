@@ -8,6 +8,7 @@ import io.student.rangiffler.data.db.FriendshipStatus;
 import io.student.rangiffler.data.db.Friendships;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.jupiter.extension.UserExtension;
 import java.util.EnumSet;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,15 +16,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
+import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import static io.student.rangiffler.jupiter.probe.Probes.entries;
 import static io.student.rangiffler.jupiter.probe.Probes.failure;
+import static io.student.rangiffler.jupiter.probe.Probes.requiredEntry;
 import static io.student.rangiffler.jupiter.probe.Probes.run;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @Tag("engine-probe")
 @Tag("db")
@@ -159,11 +163,14 @@ class UserExtensionTest {
         "@User in @BeforeEach parameter was resolved");
   }
 
-  private String requiredEntry(Map<String, String> entries, String key) {
-    String value = entries.get(key);
-    assertNotNull(value, "Missing probe entry: " + key);
-    assertFalse(value.isBlank(), "Blank probe entry: " + key);
-    return value;
+  @Test
+  @DisplayName("Другое расширение получает пользователя по индексу, а после ошибки разрешения параметра он удаляется")
+  void unresolvedUserIsAvailableByIndexAndRemovedAfterFailure() {
+    var results = run(UnresolvedType.class);
+    assertInstanceOf(ParameterResolutionException.class, failure(results));
+    var entries = entries(results);
+    assertEquals("true", entries.get("account"));
+    assertFalse(new AuthAccount(requiredEntry(entries, "username"), requiredEntry(entries, "password")).exists());
   }
 
   private Map<String, String> runAndReturnEntries(Class<?> target) {
@@ -255,6 +262,25 @@ class UserExtensionTest {
 
     @Test
     void observe() {
+    }
+  }
+
+  static final class UserTakenByIndex implements BeforeTestExecutionCallback {
+    @Override
+    public void beforeTestExecution(ExtensionContext context) {
+      TestUser user = UserExtension.user(context, 0);
+      context.publishReportEntry(Map.of(
+          "username", user.username(),
+          "password", user.password(),
+          "account", String.valueOf(new AuthAccount(user.username(), user.password()).exists())));
+    }
+  }
+
+  @ProbeTarget
+  @ExtendWith(UserTakenByIndex.class)
+  static final class UnresolvedType {
+    @Test
+    void observe(@User String user) {
     }
   }
 }

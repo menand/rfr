@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.component.PeopleAction;
 import io.student.rangiffler.ui.page.PeopleTab;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +28,7 @@ class OutcomeInvitationsTabTest {
     String username = user.outcomeInvitations().getFirst().username();
     PeopleLogin.open(page, user).openTab(PeopleTab.OUTCOME_INVITATIONS).table()
         .row(username).checkThatWaiting()
-        .checkThatActions("Cancel");
+        .checkThatActions(PeopleAction.CANCEL);
   }
 
   @Test

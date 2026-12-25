@@ -10,7 +10,7 @@ description: Готовит и ревьюит тестовые данные и �
 ## Правила
 
 1. **Данные уникальны.** `TestUser.unique()` генерирует username из `rfr_` и 8 hex (`RandomDataUtils.randomUsername()`), пароль генерируется. Общих имён и «пользователя на все тесты» нет.
-2. **Предусловия декларативны:** `@User(friends, incomeInvitations, outcomeInvitations)` на параметре `TestUser`. Связи не готовятся в теле теста и не вызываются из страниц.
+2. **Предусловия декларативны:** `@User(friends, incomeInvitations, outcomeInvitations)` на параметре `TestUser` или `@Session UserSession`. Связи не готовятся в теле теста и не вызываются из страниц.
 3. **Владелец — дерево декораторов.** `UserRequest.fixture()` собирает `SingleUserFixture` → `UserWithRelationsFixture`; каждый декоратор удаляет своих пользователей, потом `origin` (`TearDown`). Тест не удаляет данные, которые не создавал.
 4. **Новое предусловие — новый декоратор** над `origin` в `UserRequest.fixture()`, не флаг в `SingleUserFixture` и не ветка в `UserExtension`. Для нового типа связи расширяй `Relation` и переиспользуй `UserWithRelationsFixture`. Связанные пользователи — `SingleUserFixture`, связь — `new Friendship(requester, addressee, status).create()`.
 5. **SQL только в объектах строк `data/db`** (`AuthAccount`, `ApiProfile`, `Friendship`, `Friendships`): `create`/`delete`/`exists`, текст в `resources/sql/{auth,api}`. Вставка требует ровно одну строку (`Jdbc.requireOneRow`).
