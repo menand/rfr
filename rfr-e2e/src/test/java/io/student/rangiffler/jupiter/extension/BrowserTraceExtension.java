@@ -7,21 +7,30 @@ import io.qameta.allure.AttachmentOptions;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
+import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.opentest4j.TestAbortedException;
 
-public final class BrowserTraceExtension implements BeforeEachCallback, AfterTestExecutionCallback {
+public final class BrowserTraceExtension implements BeforeEachCallback, AfterEachCallback {
+  private static final ExtensionContext.Namespace NAMESPACE =
+      ExtensionContext.Namespace.create(BrowserTraceExtension.class);
+
   @Override
   public void beforeEach(ExtensionContext context) {
-    BrowserContextExtension.getOrCreateBrowserContext(context).tracing()
-        .start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));
+    Tracing tracing = BrowserContextExtension.getOrCreateBrowserContext(context).tracing();
+    tracing.start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
+    context.getStore(NAMESPACE).put(Tracing.class, tracing);
   }
 
   @Override
-  public void afterTestExecution(ExtensionContext context) throws IOException {
-    Tracing tracing = BrowserContextExtension.getOrCreateBrowserContext(context).tracing();
-    if (context.getExecutionException().isEmpty()) {
+  public void afterEach(ExtensionContext context) throws IOException {
+    Tracing tracing = context.getStore(NAMESPACE).remove(Tracing.class, Tracing.class);
+    if (tracing == null) {
+      return;
+    }
+    Throwable failure = context.getExecutionException().orElse(null);
+    if (failure == null || failure instanceof TestAbortedException) {
       tracing.stop();
       return;
     }

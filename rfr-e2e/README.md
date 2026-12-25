@@ -30,7 +30,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 
 Отчёт `allureServe` собирается из результатов `e2e` в `build/allure-results`. Задачи `test` и `dbTest` пишут в `build/allure-results-test` и `build/allure-results-dbTest`, поэтому сохраняют окружение предыдущего UI-прогона.
 
-Если UI-тест упал, скачай вложение **Playwright trace** из Allure и открой его через `./gradlew :rfr-e2e:showTrace -Ptrace=путь/к/trace.zip`. Относительный путь отсчитывается от каталога запуска команды. Trace содержит снимки страницы и сетевые запросы, поэтому для PR используй скриншот нужного шага без данных входа.
+Если UI-тест упал, скачай вложение **Playwright trace** из Allure и открой его через `./gradlew :rfr-e2e:showTrace -Ptrace=путь/к/trace.zip`. Относительный путь отсчитывается от каталога запуска команды. Trace содержит снимки страницы, сетевые запросы и исходники, поэтому для PR используй скриншот нужного шага без данных входа.
 
 ## Конфигурация
 
@@ -53,7 +53,9 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 | `rfr.viewportWidth` / `rfr.viewportHeight` | 1920 × 1080 пикселей |
 | `rfr.actionTimeout` / `rfr.navigationTimeout` | 5 и 30 секунд соответственно |
 
-`@UiTest` объединяет тег `ui`, `@UsePlaywright(BrowserOptions.class)` и `BrowserTimeoutExtension`. Фабрика `BrowserOptions` задаёт браузер, режим запуска, размер окна, локаль `en-US` и атрибут `data-test-id`. Расширение применяет таймауты к контексту Playwright перед каждым тестом.
+`@UiTest` объединяет тег `ui`, `@UsePlaywright(BrowserOptions.class)`, `BrowserTimeoutExtension` и `BrowserTraceExtension`. Фабрика `BrowserOptions` задаёт браузер, режим запуска, размер окна, локаль `en-US` и атрибут `data-test-id`. Расширение `BrowserTimeoutExtension` применяет таймауты к контексту Playwright перед каждым тестом.
+
+`BrowserTraceExtension` записывает действия от начала `@BeforeEach` до завершения `@AfterEach`. При успехе и прерывании через JUnit Assumptions запись отбрасывается. Для вкладки Source в Trace Viewer Gradle задаёт `PLAYWRIGHT_JAVA_SRC` по умолчанию равным абсолютному пути к `rfr-e2e/src/test/java`. При прямом запуске из IDE укажи этот путь в переменной окружения конфигурации запуска.
 
 ## Архитектура
 

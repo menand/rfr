@@ -52,6 +52,7 @@ allure {
 }
 
 tasks.withType(Test).configureEach {
+    environment 'PLAYWRIGHT_JAVA_SRC', System.getenv('PLAYWRIGHT_JAVA_SRC') ?: file('src/test/java').absolutePath
     if (name != 'e2e') {
         def results = layout.buildDirectory.dir("allure-results-${name}")
         outputs.dir(results)
