@@ -30,6 +30,6 @@ class LogoutIsolationTest {
     bob.mainPage().clickPeople()
         .openTab(PeopleTab.FRIENDS)
         .table()
-        .checkThatPeople(List.of(friend.username() + "_missing"));
+        .checkThatPeople(List.of(friend.username()));
   }
 }
