@@ -18,6 +18,7 @@ public final class MainPage {
   private final Locator withFriends;
   private final Locator addPhoto;
   private final Locator people;
+  private final Locator myMap;
 
   public MainPage(Page page) {
     this.page = page;
@@ -34,6 +35,8 @@ public final class MainPage {
         new Page.GetByRoleOptions().setName("Add photo").setExact(true));
     this.people = page.getByRole(AriaRole.LINK,
         new Page.GetByRoleOptions().setName("People").setExact(true));
+    this.myMap = page.getByRole(AriaRole.LINK,
+        new Page.GetByRoleOptions().setName("My map").setExact(true));
   }
 
   @Step("Проверить основные элементы главной страницы")
@@ -57,5 +60,11 @@ public final class MainPage {
   public PeoplePage clickPeople() {
     PeoplePage.loadTab(page, PeopleTab.FRIENDS, people::click);
     return new PeoplePage(page);
+  }
+
+  @Step("Открыть My map")
+  public MyTravelsPage clickMyMap() {
+    myMap.click();
+    return new MyTravelsPage(page);
   }
 }
