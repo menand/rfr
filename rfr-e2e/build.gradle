@@ -101,6 +101,14 @@ def e2e = tasks.register('e2e', Test) {
 
 allure.adapter.gatherResultsFrom(e2e)
 
+tasks.register('showTrace', JavaExec) {
+    description = 'Opens a Playwright trace in TraceViewer: -Ptrace=<path to trace.zip>'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.microsoft.playwright.CLI'
+    argumentProviders.add({ ['show-trace', gradle.startParameter.currentDir.toPath()
+        .resolve(providers.gradleProperty('trace').get()).toString()] } as CommandLineArgumentProvider)
+}
+
 tasks.register('installPlaywright', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.microsoft.playwright.CLI'
