@@ -72,6 +72,22 @@ public final class TestConfig {
     return Boolean.parseBoolean(value("headless", "true"));
   }
 
+  public static int viewportWidth() {
+    return Integer.parseInt(value("viewportWidth", "1920"));
+  }
+
+  public static int viewportHeight() {
+    return Integer.parseInt(value("viewportHeight", "1080"));
+  }
+
+  public static Duration actionTimeout() {
+    return Duration.ofSeconds(Long.parseLong(value("actionTimeout", "5")));
+  }
+
+  public static Duration navigationTimeout() {
+    return Duration.ofSeconds(Long.parseLong(value("navigationTimeout", "30")));
+  }
+
   static String value(String key, String fallback) {
     String property = System.getProperty("rfr." + key);
     if (property != null && !property.isBlank()) {

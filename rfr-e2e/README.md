@@ -1,11 +1,11 @@
 # rfr-e2e
 
-E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`), Allure 3, `JdbcClient` для фикстур.
+E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure 3, `JdbcClient` для фикстур.
 
 ## Запуск
 
 ```bash
-./gradlew :rfr-e2e:installPlaywright                      # один раз: браузер Chromium
+./gradlew :rfr-e2e:installPlaywright                      # браузер из rfr.browser, по умолчанию Chromium
 ./gradlew :rfr-e2e:test                                   # автономные тесты без стенда
 ./gradlew :rfr-e2e:dbTest                                 # проверки с тегом db на MySQL
 ./gradlew :rfr-e2e:test --tests '*UserExtensionTest'      # проверки JUnit без браузера
@@ -46,6 +46,10 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | `rfr.authMigrations` | `rfr-auth/src/main/resources/db/migration/rangiffler-auth` от корня проекта в Gradle |
 | `rfr.apiMigrations` | `rfr-api/src/main/resources/db/migration/rangiffler-api` от корня проекта в Gradle |
 | `rfr.browser` / `rfr.headless` | `chromium` / `true` |
+| `rfr.viewportWidth` / `rfr.viewportHeight` | 1920 × 1080 пикселей |
+| `rfr.actionTimeout` / `rfr.navigationTimeout` | 5 и 30 секунд соответственно |
+
+`@UiTest` объединяет тег `ui`, `@UsePlaywright(BrowserOptions.class)` и `BrowserTimeoutExtension`. Фабрика `BrowserOptions` задаёт браузер, режим запуска, размер окна, локаль `en-US` и атрибут `data-test-id`. Расширение применяет таймауты к контексту Playwright перед каждым тестом.
 
 ## Архитектура
 

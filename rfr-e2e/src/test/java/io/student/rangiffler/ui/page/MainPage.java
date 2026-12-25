@@ -55,7 +55,7 @@ public final class MainPage {
 
   @Step("Открыть People")
   public PeoplePage clickPeople() {
-    PeoplePage.loadTab(page, "GetFriends", people::click);
+    PeoplePage.loadTab(page, PeopleTab.FRIENDS, people::click);
     return new PeoplePage(page);
   }
 }

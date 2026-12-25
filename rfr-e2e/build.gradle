@@ -14,6 +14,7 @@ def aspectJVersion = '1.9.25.1'
 def flywayVersion = rootProject.project(':rfr-api').flywayVersion
 def junitVersion = '6.1.3'
 def playwrightVersion = '1.63.0'
+def browser = System.getProperty('rfr.browser') ?: System.getenv('RFR_BROWSER') ?: 'chromium'
 
 configurations {
     agent {
@@ -103,11 +104,11 @@ allure.adapter.gatherResultsFrom(e2e)
 tasks.register('installPlaywright', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.microsoft.playwright.CLI'
-    args 'install', 'chromium'
+    args 'install', browser
 }
 
 tasks.register('installPlaywrightWithDeps', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.microsoft.playwright.CLI'
-    args 'install', '--with-deps', 'chromium'
+    args 'install', '--with-deps', browser
 }
