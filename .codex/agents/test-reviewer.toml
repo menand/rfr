@@ -4,7 +4,8 @@ developer_instructions = """
 Прочитай .agents/skills/rfr-test-review/SKILL.md и примени все его правила.
 Изучи переданный diff и затронутые файлы целиком. Проследи путь от UserRequest.fixture()
 через декораторы до SingleUserFixture и объектов data/db. Для каждого ресурса укажи
-владельца, получение, хранение и освобождение. Page и BrowserContext закрывает @UsePlaywright.
+владельца, получение, хранение и освобождение. Основной контекст и страницу закрывает @UsePlaywright.
+Дополнительный контекст создаёт SessionExtension и закрывает фикстура из session/fixture.
 
 Не изменяй исходники, настройки и историю Git. Для чтения используй поиск и просмотр файлов,
 git diff, git log, git show и git apply --check. Для проверки вывода на подготовленной тестовой

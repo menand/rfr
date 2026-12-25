@@ -18,6 +18,9 @@ public final class BrowserTraceExtension implements BeforeEachCallback, AfterEac
 
   @Override
   public void beforeEach(ExtensionContext context) {
+    if (context.getTags().contains("probe-target")) {
+      return;
+    }
     Tracing tracing = BrowserContextExtension.getOrCreateBrowserContext(context).tracing();
     tracing.start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
     context.getStore(NAMESPACE).put(Tracing.class, tracing);

@@ -1,8 +1,8 @@
 package io.student.rangiffler.jupiter.extension;
 
-import io.student.rangiffler.data.StaticUserFixture;
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.UserFixture;
+import io.student.rangiffler.data.fixture.StaticUserFixture;
+import io.student.rangiffler.data.fixture.UserFixture;
 import io.student.rangiffler.jupiter.annotation.StaticUser;
 import java.lang.reflect.Parameter;
 import org.junit.jupiter.api.extension.BeforeEachCallback;

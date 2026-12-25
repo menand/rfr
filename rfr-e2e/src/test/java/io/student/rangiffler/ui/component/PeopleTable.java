@@ -34,6 +34,7 @@ public final class PeopleTable {
   public PeopleTable checkThatEmpty() {
     assertThat(panel.getByText("There are no users yet",
         new Locator.GetByTextOptions().setExact(true))).isVisible();
+    assertThat(panel.getByRole(AriaRole.ALERT)).hasCount(0);
     assertThat(rows).hasCount(0);
     return this;
   }
