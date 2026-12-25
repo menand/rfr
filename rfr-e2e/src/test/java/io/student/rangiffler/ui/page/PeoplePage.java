@@ -36,7 +36,7 @@ public final class PeoplePage {
   @Step("Открыть вкладку {tab.title}")
   public PeoplePage openTab(PeopleTab tab) {
     Locator button = page.getByRole(AriaRole.TAB,
-        new Page.GetByRoleOptions().setName(tab.title() + " BROKEN").setExact(true));
+        new Page.GetByRoleOptions().setName(tab.title()).setExact(true));
     if ("true".equals(button.getAttribute("aria-selected"))) {
       button.click();
     } else {
