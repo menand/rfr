@@ -1,0 +1,90 @@
+package io.student.rangiffler.test.travels;
+
+import com.microsoft.playwright.Page;
+import io.student.rangiffler.data.MockPhoto;
+import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.UiTest;
+import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.page.MyTravelsPage;
+import java.util.List;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+@UiTest
+@DisplayName("My Travels — проверки UI на mock-ленте")
+class MyTravelsMockTest {
+  private static final List<String> OWN_PHOTOS = Stream.of(MockPhoto.values())
+      .filter(MockPhoto::own).map(MockPhoto::description).toList();
+  private static final List<String> ALL_PHOTOS = Stream.of(MockPhoto.values())
+      .map(MockPhoto::description).toList();
+
+  @Test
+  @DisplayName("После входа видны свои четыре фото и четыре страны")
+  void onlyMyTravelsShowsOwnPhotos(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .checkThatPhotos(OWN_PHOTOS)
+        .checkThatVisitedCountries("4 countries visited");
+  }
+
+  @Test
+  @DisplayName("With friends добавляет фото и страны друзей")
+  void withFriendsAddsFriendsPhotos(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .checkThatPhotos(ALL_PHOTOS)
+        .checkThatVisitedCountries("7 countries visited");
+  }
+
+  @Test
+  @DisplayName("Only my travels снова скрывает фото друзей")
+  void onlyMyTravelsHidesFriendsPhotosAgain(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .checkThatPhotos(ALL_PHOTOS)
+        .clickOnlyMyTravels()
+        .checkThatPhotos(OWN_PHOTOS)
+        .checkThatVisitedCountries("4 countries visited");
+  }
+
+  @Test
+  @DisplayName("Фильтр оставляет фото из Нидерландов до сброса")
+  void countryFilterNarrowsFeedUntilReset(Page page, @User TestUser user) {
+    String country = MockPhoto.AMSTERDAM.country();
+    TravelsLogin.open(page, user)
+        .checkThatPhotos(OWN_PHOTOS)
+        .filterByCountry(country)
+        .checkThatCountryFilter(country)
+        .checkThatPhotos(List.of(MockPhoto.AMSTERDAM.description()))
+        .clickResetCountryFilter(country)
+        .checkThatNoCountryFilter(country)
+        .checkThatPhotos(OWN_PHOTOS);
+  }
+
+  @Test
+  @DisplayName("Меню Photo actions доступно только у своих фото")
+  void ownerMenuOnlyOnOwnPhotos(Page page, @User TestUser user) {
+    MyTravelsPage travels = TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .checkThatCardCount(7);
+    for (MockPhoto photo : MockPhoto.values()) {
+      PhotoCard card = travels.card(photo.description());
+      if (photo.own()) {
+        card.checkThatOwnerMenuVisible();
+      } else {
+        card.checkThatOwnerMenuAbsent();
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("У фото Парижа отображаются два лайка из мока")
+  void cardShowsMockLikes(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickWithFriends()
+        .checkThatCardCount(7)
+        .card(MockPhoto.PARIS.description())
+        .checkThatLikes("2 likes");
+  }
+}
