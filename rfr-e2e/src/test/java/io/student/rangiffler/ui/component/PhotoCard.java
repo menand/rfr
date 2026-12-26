@@ -1,10 +1,12 @@
 package io.student.rangiffler.ui.component;
 
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class PhotoCard {
   private final Locator card;
@@ -30,17 +32,27 @@ public final class PhotoCard {
     return this;
   }
 
-  @Step("Проверить отсутствие меню владельца у фото «{this.description}»")
+  @Step("Удалить фото {this.description} через меню Photo actions")
+  public PhotoCard clickDelete() {
+    ownerMenu.click();
+    card.page().getByRole(AriaRole.MENUITEM,
+        new Page.GetByRoleOptions().setName("Delete").setExact(true)).click();
+    return this;
+  }
+
+  @Step("Проверить, что у фото {this.description} нет меню Photo actions")
   public PhotoCard checkThatOwnerMenuAbsent() {
-    assertThat(card).isVisible();
-    assertThat(ownerMenu).hasCount(0);
+    assertAll("Фото " + description + " не найдено в ленте или показывает меню владельца Photo actions",
+        () -> assertThat(card).isVisible(),
+        () -> assertThat(ownerMenu).hasCount(0));
     return this;
   }
 
   @Step("Проверить лайки у фото «{this.description}» ({likes})")
   public PhotoCard checkThatLikes(String likes) {
-    assertThat(like).isVisible();
-    assertThat(likesText).hasText(likes);
+    assertAll("Фото " + description + " не показывает кнопку лайка с числом лайков " + likes,
+        () -> assertThat(like).isVisible(),
+        () -> assertThat(likesText).hasText(likes));
     return this;
   }
 }

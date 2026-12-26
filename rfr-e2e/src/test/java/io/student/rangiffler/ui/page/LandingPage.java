@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class LandingPage {
   public static final String URL = TestConfig.frontUrl() + "/";
@@ -29,8 +30,9 @@ public final class LandingPage {
 
   @Step("Проверить, что гостю доступны вход и регистрация")
   public LandingPage checkThatLoginAvailable() {
-    assertThat(login).isVisible();
-    assertThat(register).isVisible();
+    assertAll("Гостевая страница не предлагает гостю вход и регистрацию",
+        () -> assertThat(login).isVisible(),
+        () -> assertThat(register).isVisible());
     return this;
   }
 
