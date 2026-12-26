@@ -5,3 +5,4 @@
 - Для проверки JWT нужен JWKS от `rfr-auth`. Перед удалением тестового профиля удали его связи в `friendship`, каскадного удаления нет.
 - GraphQL-модели генерирует DGS. Схема находится в `src/main/resources/graphql/query.graphqls`.
 - Ошибки GraphQL передаются в `errors[].extensions.classification`. У access token нужны `read` для запросов и `write` для мутаций. Невалидный Bearer даёт HTTP 401 до GraphQL.
+- Любое изменение модуля поднимает минорную версию в `build.gradle` один раз на pull request, относительно точки ответвления от `master` (`version = 'X.Y.Z'` → `'X.(Y+1).0'`). Это проверяет хук `Stop` `.claude/hooks/version-bump.sh`, подробности — раздел «Версия» в `README.md`.
