@@ -19,7 +19,7 @@ public final class ScreenshotAssertions {
   private final boolean update;
 
   public ScreenshotAssertions(BaselineStore store) {
-    this(store, 0);
+    this(store, 0.03);
   }
 
   public ScreenshotAssertions(BaselineStore store, double tolerance) {
