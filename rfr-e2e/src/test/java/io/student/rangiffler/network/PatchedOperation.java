@@ -27,13 +27,11 @@ public final class PatchedOperation implements GqlOperation {
         return;
       }
       APIResponse response = route.fetch();
-      try {
+      try (AutoCloseable cleanup = response::dispose) {
         String patched = patch(response.body());
         route.fulfill(new Route.FulfillOptions().setResponse(response).setBody(patched));
-      } finally {
-        response.dispose();
       }
-    } catch (RuntimeException failure) {
+    } catch (Exception failure) {
       try {
         route.abort();
       } catch (RuntimeException abortFailure) {
