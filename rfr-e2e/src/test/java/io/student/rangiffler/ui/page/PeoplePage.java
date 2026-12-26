@@ -37,6 +37,12 @@ public final class PeoplePage {
     return this;
   }
 
+  @Step("Проверить уведомление на странице People с текстом сервера: {text}")
+  public PeoplePage checkThatNotification(String text) {
+    snackbar.checkThatShown(text);
+    return this;
+  }
+
   @Step("Найти пользователя {username}")
   public PeoplePage searchPeople(String username) {
     search.fill(username);

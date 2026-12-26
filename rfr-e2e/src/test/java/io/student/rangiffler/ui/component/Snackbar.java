@@ -16,7 +16,16 @@ public final class Snackbar {
 
   @Step("Проверить уведомление: {notification}")
   public Snackbar checkThatShown(Notification notification) {
-    assertThat(alert.getByText(notification.text(), new Locator.GetByTextOptions().setExact(true))).isVisible();
+    return checkText(notification.text());
+  }
+
+  @Step("Проверить уведомление с текстом сервера: {text}")
+  public Snackbar checkThatShown(String text) {
+    return checkText(text);
+  }
+
+  private Snackbar checkText(String text) {
+    assertThat(alert.getByText(text, new Locator.GetByTextOptions().setExact(true))).isVisible();
     return this;
   }
 }

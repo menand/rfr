@@ -3,6 +3,7 @@ package io.student.rangiffler.domain;
 public enum Notification {
   PROFILE_UPDATED("Your profile is successfully updated"),
   INVITATION_SENT("Invitation sent"),
+  INVITATION_NOT_SENT("Can not send invitation"),
   INVITATION_ACCEPTED("Invitation accepted"),
   INVITATION_DECLINED("Invitation declined"),
   INVITATION_CANCELLED("Invitation cancelled"),
