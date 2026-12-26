@@ -3,6 +3,7 @@ package io.student.rangiffler.jupiter.extension;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
+import io.qameta.allure.junitplatform.AllureJunitPlatform;
 import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
@@ -10,6 +11,7 @@ import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
+import io.student.rangiffler.session.fixture.AllureSessionFixture;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
@@ -91,9 +93,11 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
         .newContext(new BrowserOptions().getOptions().contextOptions);
     Optional<GqlStubs> stubs = parameter.getAnnotation(Session.class).useStubs()
         ? Optional.of(new GqlStubs(browser)) : Optional.empty();
-    SessionFixture<?> fixture = annotated
+    SessionFixture<?> origin = annotated
         ? new UserSessionFixture(browser, user, stubs)
         : new GuestSessionFixture(browser, stubs);
+    SessionFixture<?> fixture = new AllureSessionFixture<>(origin, annotated ? user.username() : "guest",
+        AllureJunitPlatform.scopeKey(context.getUniqueId()));
     context.getStore(NAMESPACE).put(key(index), fixture);
     BrowserTimeoutExtension.apply(browser);
     ThemeExtension.mode(context).ifPresent(mode -> ThemeExtension.apply(browser, mode));
