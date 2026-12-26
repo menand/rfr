@@ -29,7 +29,6 @@ class MyTravelsVisualTest {
     private final Theme.Mode theme = getClass().getAnnotation(Theme.class).value();
 
     @Test
-    @Theme(DARK)
     @DisplayName("Карточка фото совпадает с эталоном")
     void cardMatchesBaseline(Page page, @User TestUser user) {
       TravelsLogin.open(page, user)
