@@ -49,7 +49,21 @@ public final class GqlStubs implements AutoCloseable {
 
   @Override
   public void close() {
-    operations.forEach(operation -> context.unroute(graphql(), operation));
+    RuntimeException first = null;
+    for (GqlOperation operation : operations) {
+      try {
+        context.unroute(graphql(), operation);
+      } catch (RuntimeException failure) {
+        if (first == null) {
+          first = failure;
+        } else if (first != failure) {
+          first.addSuppressed(failure);
+        }
+      }
+    }
+    if (first != null) {
+      throw first;
+    }
   }
 
   private static String graphql() {
