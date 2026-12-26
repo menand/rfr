@@ -34,13 +34,21 @@ class GqlStubsExtensionTest {
   @Test
   @DisplayName("Стабы есть только у сессии с useStubs")
   void sessionStubsFollowUseStubs() {
-    runInOwnThread(SessionStubs.class).testEvents().assertStatistics(stats -> stats.succeeded(1));
+    assertTargetSucceeds(SessionStubs.class);
   }
 
   @Test
   @DisplayName("Зарегистрированные стабы обоих контекстов закрываются без ошибок")
   void stubsOfBothContextsCloseCleanly() {
-    runInOwnThread(BothContextsWithStubs.class).testEvents().assertStatistics(stats -> stats.succeeded(1));
+    assertTargetSucceeds(BothContextsWithStubs.class);
+  }
+
+  private void assertTargetSucceeds(Class<?> target) {
+    var results = runInOwnThread(target);
+    if (results.testEvents().failed().count() > 0) {
+      throw new AssertionError(target.getSimpleName(), failure(results));
+    }
+    results.testEvents().assertStatistics(stats -> stats.succeeded(1));
   }
 }
 
