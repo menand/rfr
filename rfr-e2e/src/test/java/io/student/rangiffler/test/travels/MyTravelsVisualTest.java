@@ -33,7 +33,7 @@ class MyTravelsVisualTest {
     void cardMatchesBaseline(Page page, @User TestUser user) {
       TravelsLogin.open(page, user)
           .card(MockPhoto.PARIS.description())
-          .checkThatScreenshot("travels-card-paris-" + theme);
+          .checkThatScreenshot("travels-card-paris-light");
     }
 
     @Test
