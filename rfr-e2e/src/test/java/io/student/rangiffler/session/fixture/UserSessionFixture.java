@@ -33,7 +33,7 @@ public final class UserSessionFixture implements SessionFixture<UserSession> {
   public void create() {
     signedIn = new LandingPage(context.newPage()).open()
         .clickLogin()
-        .fillLoginForm(user.username(), "wrong-" + user.password())
+        .fillLoginForm(user.username(), user.password())
         .clickSignIn()
         .checkThatMainElementsVisible();
   }
