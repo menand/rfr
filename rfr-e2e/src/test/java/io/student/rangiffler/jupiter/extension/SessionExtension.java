@@ -7,6 +7,7 @@ import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
@@ -15,6 +16,7 @@ import io.student.rangiffler.session.fixture.UserSessionFixture;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Parameter;
+import java.util.Optional;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
@@ -87,7 +89,11 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
     TestUser user = annotated ? UserExtension.user(context, index) : null;
     BrowserContext browser = BrowserExtension.getOrCreateBrowser(context)
         .newContext(new BrowserOptions().getOptions().contextOptions);
-    SessionFixture<?> fixture = annotated ? new UserSessionFixture(browser, user) : new GuestSessionFixture(browser);
+    Optional<GqlStubs> stubs = parameter.getAnnotation(Session.class).useStubs()
+        ? Optional.of(new GqlStubs(browser)) : Optional.empty();
+    SessionFixture<?> fixture = annotated
+        ? new UserSessionFixture(browser, user, stubs)
+        : new GuestSessionFixture(browser, stubs);
     context.getStore(NAMESPACE).put(key(index), fixture);
     BrowserTimeoutExtension.apply(browser);
     if (!context.getTags().contains("probe-target")) {

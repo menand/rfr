@@ -5,5 +5,7 @@
 - Создавай и удаляй данные через `@User` → `UserExtension` → `UserRequest.fixture()`. Избегай широких `DELETE` и `TRUNCATE`. Для ревью владения ресурсами используй [rfr-test-review](../.claude/skills/rfr-test-review/SKILL.md) и `test-reviewer`.
 - Без комментариев и Javadoc в Java, Gradle, SQL и properties. Смысл передают имена и `@Step`.
 - Помечай браузерные классы `@UiTest`. Аннотация задаёт тег `ui`, настройки Playwright и таймауты. Подтверждай сценарий прогоном Gradle. Для одного UI-класса используй `./gradlew :rfr-e2e:e2e --tests '*ИмяТеста'`.
-- Второй пользователь в браузере — параметр `@Session @User UserSession` (или `@Session GuestSession` для гостя): `SessionExtension` открывает отдельный `BrowserContext`, входит через UI и закрывает контекст после теста; пользователя создаёт `UserExtension`. Контексты в тестах не создаются.
+- Расширения в `jupiter` связывают JUnit и Playwright с `config`, `stand`, `data`, `session` и `network`. В расширениях нет сокетов, HTTP, SQL и локаторов.
+- Второй пользователь в браузере — параметр `@Session @User UserSession` (или `@Session GuestSession` для гостя): `SessionExtension` открывает отдельный `BrowserContext`, входит через UI и передаёт контекст фикстуре для закрытия после теста. Пользователя создаёт `UserExtension`. Контексты в тестах не создаются.
+- Единственный параметр `GqlStubs` теста управляет основным контекстом. Для дополнительного используй `@Session(useStubs = true)` и `stubs()` сессии.
 - Тексты уведомлений и подписи, которые тест передаёт в Page Object, — значения `enum` (`Notification`, `PeopleTab`, `PeopleAction`), а не строковые литералы; уведомления проверяет `Snackbar`.

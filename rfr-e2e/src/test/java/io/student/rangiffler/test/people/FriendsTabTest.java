@@ -2,9 +2,9 @@ package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.ui.component.PeopleAction;
 import io.student.rangiffler.ui.page.PeopleTab;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +27,7 @@ class FriendsTabTest {
   void friendOffersOnlyRemove(Page page, @User(friends = 1) TestUser user) {
     String username = user.friends().getFirst().username();
     PeopleLogin.open(page, user).openTab(PeopleTab.FRIENDS).table()
-        .row(username).checkThatActions(PeopleAction.REMOVE);
+        .row(username).checkThatStatus(FriendStatus.FRIEND);
   }
 
   @Test

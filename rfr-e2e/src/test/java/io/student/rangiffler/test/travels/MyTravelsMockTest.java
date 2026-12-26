@@ -5,6 +5,8 @@ import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.network.GqlStubs;
+import io.student.rangiffler.network.HeldOperation;
 import io.student.rangiffler.ui.component.PhotoCard;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 import java.util.List;
@@ -19,6 +21,20 @@ class MyTravelsMockTest {
       .filter(MockPhoto::own).map(MockPhoto::description).toList();
   private static final List<String> ALL_PHOTOS = Stream.of(MockPhoto.values())
       .map(MockPhoto::description).toList();
+
+  @Test
+  @DisplayName("Пока GetFeed удержан, видны заглушки, после ответа — свои фотографии")
+  void feedShowsLoaderUntilPhotosArrive(Page page, GqlStubs stubs, @User TestUser user) {
+    HeldOperation held = stubs.hold("GetFeed");
+    MyTravelsPage travels;
+    try {
+      travels = TravelsLogin.open(page, user);
+      travels.checkThatLoaderShown().checkThatCardCount(0);
+    } finally {
+      held.release();
+    }
+    travels.checkThatLoaderHidden().checkThatPhotos(OWN_PHOTOS);
+  }
 
   @Test
   @DisplayName("После входа видны свои четыре фото и четыре страны")
@@ -85,6 +101,6 @@ class MyTravelsMockTest {
         .clickWithFriends()
         .checkThatCardCount(7)
         .card(MockPhoto.PARIS.description())
-        .checkThatLikes("2 likes");
+        .checkThatLikes(MockPhoto.PARIS.likes());
   }
 }

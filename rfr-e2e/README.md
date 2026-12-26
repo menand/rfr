@@ -55,7 +55,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 | `rfr.viewportWidth` / `rfr.viewportHeight` | 1920 × 1080 пикселей |
 | `rfr.actionTimeout` / `rfr.navigationTimeout` | 5 и 30 секунд соответственно |
 
-`@UiTest` объединяет тег `ui`, `@UsePlaywright(BrowserOptions.class)`, `BrowserTimeoutExtension` и `BrowserTraceExtension`. Фабрика `BrowserOptions` задаёт браузер, режим запуска, размер окна, локаль `en-US` и атрибут `data-test-id`. Расширение `BrowserTimeoutExtension` применяет таймауты к контексту Playwright перед каждым тестом.
+`@UiTest` объединяет тег `ui`, `@UsePlaywright(BrowserOptions.class)`, `BrowserTimeoutExtension`, `BrowserTraceExtension` и `GqlStubsExtension`. Фабрика `BrowserOptions` задаёт браузер, режим запуска, размер окна, локаль `en-US` и атрибут `data-test-id`. Расширение `BrowserTimeoutExtension` применяет таймауты к контексту Playwright перед каждым тестом.
 
 `BrowserTraceExtension` начинает запись основного окна перед `@BeforeEach`. При падении в теле теста она завершается в `afterTestExecution`. В остальных случаях `afterEach` завершает оставшуюся запись, включая ошибки подготовки или очистки. При успехе и прерывании через JUnit Assumptions запись отбрасывается. Для вкладки Source в Trace Viewer Gradle задаёт `PLAYWRIGHT_JAVA_SRC` по умолчанию равным абсолютному пути к `rfr-e2e/src/test/java`. При прямом запуске из IDE укажи этот путь в переменной окружения конфигурации запуска.
 
@@ -67,20 +67,22 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
 | `stand` | `Stand` повторяет TCP- и HTTP-проверки только для ещё недоступных сервисов. |
-| `jupiter` | `UserExtension` обрабатывает `@User`, а `UsersQueueExtension` — `@StaticUser`. `SessionExtension` создаёт контекст для каждого `@Session`. Мишени `@ProbeTarget` запускает только EngineTestKit. Gradle исключает тег `probe-target` из всех трёх задач. Для намеренно падающих мишеней trace не пишется. |
+| `jupiter` | `UserExtension` обрабатывает `@User`, а `UsersQueueExtension` — `@StaticUser`. `SessionExtension` создаёт контекст для каждого `@Session`. `GqlStubsExtension` разрешает один параметр `GqlStubs` для основного контекста и регистрирует его в Store. Мишени `@ProbeTarget` запускает только EngineTestKit. Gradle исключает тег `probe-target` из всех трёх задач. Для намеренно падающих мишеней trace не пишется. |
 | `data` | `TestUser`, `UserRequest`, `TearDown` и ожидаемые данные ленты `MockPhoto` |
 | `data/fixture` | `UserRequest.fixture()` оборачивает `SingleUserFixture` в `UserWithRelationsFixture` для каждого запрошенного типа связи из `Relation`. JUnit Store хранит и закрывает корневую фикстуру. |
-| `session` | `GuestSession` и `UserSession`. Фикстуры в `session/fixture` открывают страницу и закрывают дополнительный контекст. |
+| `session` | `GuestSession` и `UserSession`. При `@Session(useStubs = true)` метод `stubs()` возвращает `Optional` со стабами дополнительного контекста. Фикстуры в `session/fixture` открывают страницу, а после теста снимают стабы и закрывают контекст через `TearDown`. |
 | `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. `Migrations` вызывает валидацию Flyway. |
 | `utils` | `RandomDataUtils` генерирует случайные имена пользователей и пароли |
-| `ui` | `page` — Page Objects, `component` — общие части страниц, включая `Snackbar`, и перечисления `Notification` и `PeopleAction` |
+| `domain` | `Notification` задаёт тексты уведомлений, `PeopleAction` — кнопки строки People, `FriendStatus` — набор кнопок и наличие плашки `Waiting...`. |
+| `network` | `GqlRequest` разбирает запросы GraphQL через Jackson 3. `AwaitedGqlOperation` ждёт ответ по имени операции. `GqlStubs.add` регистрирует обработчик `GqlOperation` в одном контексте, `close()` снимает его. `hold` удерживает запросы до `HeldOperation.release()`. `StubbedOperation` подменяет ответ файлом из ресурсов через `shouldReturnBody` или возвращает ошибку `GqlErrorType` через `error`. `shouldPatchBody` регистрирует `PatchedOperation`, который меняет значения настоящего ответа по JSON Path, сохраняя статус и заголовки. При ошибке или отсутствии совпадений обработчик отменяет запрос и сообщает имя операции и путь. Остальные операции проходят через `fallback()`. |
+| `ui` | `page` — Page Objects, `component` — общие части страниц, включая `Snackbar` |
 | `test` | сценарии по функциям в `auth`, `profile`, `people`, `travels` и примеры регистрации `@ExtendWith` в `demo` |
 
 Реализации `SuiteExtension` подключаются через ServiceLoader в `src/test/resources/META-INF/services/org.junit.jupiter.api.extension.Extension`. Автообнаружение включено в `junit-platform.properties`. Корневой Store JUnit хранит один `SuiteRun` на каждую реализацию и вызывает `afterSuite` при закрытии.
 
 JUnit вызывает `beforeAll` в порядке регистрации. Первым идёт `AllureEnvironmentExtension`, чтобы даже при сбое следующей проверки записать `environment.properties` в `allure.results.directory`. Расширение читает версии схем через Flyway только в прогонах с классами `ui`. Без таких классов или при недоступной БД обе версии получают значение `unavailable`. Затем `StandReadinessExtension` ждёт сервисы, и только после этого `StandSchemaExtension` сверяет миграции с MySQL.
 
-Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
+Расширения в `jupiter` связывают JUnit и Playwright с остальными пакетами без SQL, сетевых запросов и локаторов. В `data` нет JUnit, в `test` нет локаторов и SQL. Состояние теста хранится в Store расширения. Из пакетов проекта `network` зависит только от `config`. Стабы и ожидания запросов используются в тестах и сессиях, в `ui` их нет.
 
 Для `@User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1)` тест получает друга, отправителя входящей заявки и получателя исходящей. Каждый доступен в соответствующем списке `TestUser`.
 

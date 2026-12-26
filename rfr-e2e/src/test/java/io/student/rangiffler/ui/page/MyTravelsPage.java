@@ -5,10 +5,15 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.Snackbar;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.function.Executable;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class MyTravelsPage {
   public static final String URL = TestConfig.frontUrl() + "/my-travels";
@@ -18,6 +23,8 @@ public final class MyTravelsPage {
   private final Locator visitedCountries;
   private final Locator countryList;
   private final Locator cards;
+  private final Locator loader;
+  private final Snackbar snackbar;
 
   public MyTravelsPage(Page page) {
     this.page = page;
@@ -27,6 +34,21 @@ public final class MyTravelsPage {
         new Page.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(?:y|ies) visited$")));
     this.countryList = page.getByRole(AriaRole.TOOLTIP);
     this.cards = page.getByRole(AriaRole.ARTICLE);
+    this.loader = page.getByRole(AriaRole.PROGRESSBAR,
+        new Page.GetByRoleOptions().setName("Loading photos").setExact(true));
+    this.snackbar = new Snackbar(page);
+  }
+
+  @Step("Перезагрузить страницу My travels")
+  public MyTravelsPage reload() {
+    page.reload();
+    return new MyTravelsPage(page);
+  }
+
+  @Step("Проверить уведомление на странице My travels: {notification}")
+  public MyTravelsPage checkThatNotification(Notification notification) {
+    snackbar.checkThatShown(notification);
+    return this;
   }
 
   @Step("Показать только свои путешествия")
@@ -61,6 +83,18 @@ public final class MyTravelsPage {
     return new PhotoCard(cards.filter(new Locator.FilterOptions().setHasText(description)), description);
   }
 
+  @Step("Проверить индикатор загрузки фотографий")
+  public MyTravelsPage checkThatLoaderShown() {
+    assertThat(loader).isVisible();
+    return this;
+  }
+
+  @Step("Проверить, что индикатор загрузки фотографий исчез")
+  public MyTravelsPage checkThatLoaderHidden() {
+    assertThat(loader).hasCount(0);
+    return this;
+  }
+
   @Step("Проверить количество карточек в ленте ({count})")
   public MyTravelsPage checkThatCardCount(int count) {
     assertThat(cards).hasCount(count);
@@ -69,10 +103,12 @@ public final class MyTravelsPage {
 
   @Step("Проверить состав ленты по описаниям фото {descriptions}")
   public MyTravelsPage checkThatPhotos(List<String> descriptions) {
-    checkThatCardCount(descriptions.size());
-    for (String description : descriptions) {
-      assertThat(cards.getByText(description, new Locator.GetByTextOptions().setExact(true))).isVisible();
-    }
+    assertAll("Состав ленты не соответствует описаниям " + descriptions,
+        Stream.concat(
+            Stream.<Executable>of(() -> checkThatCardCount(descriptions.size())),
+            descriptions.stream().map(description -> () ->
+                assertThat(cards.getByText(description, new Locator.GetByTextOptions().setExact(true))).isVisible())
+        ));
     return this;
   }
 
