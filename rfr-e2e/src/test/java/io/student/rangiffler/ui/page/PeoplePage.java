@@ -9,6 +9,10 @@ import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.domain.ServerMessage;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
+import java.util.Arrays;
+import java.util.stream.Collectors;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class PeoplePage {
   public static final String URL = TestConfig.frontUrl() + "/people";
@@ -29,6 +33,28 @@ public final class PeoplePage {
   public PeoplePage openTab(PeopleTab tab) {
     page.getByRole(AriaRole.TAB,
         new Page.GetByRoleOptions().setName(tab.title()).setExact(true)).click();
+    return this;
+  }
+
+  @Step("Проверить ARIA-снимок вкладок People и панели {selected}")
+  public PeoplePage checkThatTabsAriaSnapshot(PeopleTab selected) {
+    String tabs = Arrays.stream(PeopleTab.values())
+        .map(tab -> "  - tab \"" + tab.title() + "\"" + (tab == selected ? " [selected]" : ""))
+        .collect(Collectors.joining("\n"));
+    assertAll("Вкладки People не соответствуют открытой панели " + selected,
+        () -> assertThat(page.getByRole(AriaRole.TABLIST)).matchesAriaSnapshot("""
+            - tablist "People tabs":
+              - /children: deep-equal
+            %s
+            """.formatted(tabs)),
+        () -> assertThat(page.getByRole(AriaRole.TABPANEL)).matchesAriaSnapshot("""
+            - tabpanel "%s":
+              - /children: deep-equal
+              - textbox "search people":
+                - /placeholder: Search people
+              - button "search"
+              - paragraph: There are no users yet
+            """.formatted(selected.title())));
     return this;
   }
 

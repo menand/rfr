@@ -14,6 +14,14 @@ import org.junit.jupiter.api.Test;
 @DisplayName("People — Income invitations")
 class IncomeInvitationsTabTest {
   @Test
+  @DisplayName("Выбранная вкладка задаёт имя открытой панели")
+  void tabsNameOpenPanel(Page page, @User TestUser user) {
+    PeopleLogin.open(page, user)
+        .openTab(PeopleTab.INCOME_INVITATIONS)
+        .checkThatTabsAriaSnapshot(PeopleTab.INCOME_INVITATIONS);
+  }
+
+  @Test
   @DisplayName("В списке только отправитель заявки основному пользователю")
   void listsOnlyInviters(Page page,
                          @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user,

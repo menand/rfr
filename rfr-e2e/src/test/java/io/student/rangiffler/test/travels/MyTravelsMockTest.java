@@ -67,6 +67,14 @@ class MyTravelsMockTest {
   }
 
   @Test
+  @DisplayName("Счётчик посещённых стран открывает именованный диалог")
+  void visitedCountriesOpenAsNamedDialog(Page page, @User TestUser user) {
+    TravelsLogin.open(page, user)
+        .clickVisitedCountries()
+        .checkThatCountriesAriaSnapshot("4 countries visited");
+  }
+
+  @Test
   @DisplayName("Фильтр оставляет фото из Нидерландов до сброса")
   void countryFilterNarrowsFeedUntilReset(Page page, @User TestUser user) {
     String country = MockPhoto.AMSTERDAM.country();

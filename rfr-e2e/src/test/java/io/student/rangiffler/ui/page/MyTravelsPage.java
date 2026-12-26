@@ -9,6 +9,7 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.PhotoDialog;
 import io.student.rangiffler.ui.component.Snackbar;
 import io.student.rangiffler.visual.BaselineStore;
 import io.student.rangiffler.visual.ScreenshotAssertions;
@@ -37,7 +38,8 @@ public final class MyTravelsPage {
     this.withFriends = button("With friends");
     this.visitedCountries = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(?:y|ies) visited$")));
-    this.countryList = page.getByRole(AriaRole.TOOLTIP);
+    this.countryList = page.getByRole(AriaRole.DIALOG,
+        new Page.GetByRoleOptions().setName("Photos per country").setExact(true));
     this.cards = page.getByRole(AriaRole.ARTICLE);
     this.feed = page.getByTestId("photo-feed");
     this.loader = page.getByRole(AriaRole.PROGRESSBAR,
@@ -69,9 +71,50 @@ public final class MyTravelsPage {
     return this;
   }
 
+  @Step("Открыть диалог добавления фото")
+  public PhotoDialog clickAddPhoto() {
+    button("Add photo").click();
+    return new PhotoDialog(page);
+  }
+
+  @Step("Открыть список посещённых стран")
+  public MyTravelsPage clickVisitedCountries() {
+    visitedCountries.click();
+    return this;
+  }
+
+  @Step("Проверить ARIA-снимок списка стран у счётчика «{label}»")
+  public MyTravelsPage checkThatCountriesAriaSnapshot(String label) {
+    Locator counter = button("Photos per country");
+    assertAll("Счётчик «" + label + "» не открыл диалог со списком стран",
+        () -> assertThat(counter).hasAttribute("aria-haspopup", "dialog"),
+        () -> assertThat(counter).matchesAriaSnapshot("""
+            - button "Photos per country" [expanded]: %s
+            """.formatted(label)),
+        () -> assertThat(countryList).matchesAriaSnapshot("""
+            - dialog "Photos per country":
+              - /children: deep-equal
+              - heading "Photos per country" [level=6]
+              - list:
+                - listitem:
+                  - button "United States"
+                  - text: "1"
+                - listitem:
+                  - button "Netherlands"
+                  - text: "1"
+                - listitem:
+                  - button "France"
+                  - text: "1"
+                - listitem:
+                  - button "Russian Federation"
+                  - text: "1"
+            """));
+    return this;
+  }
+
   @Step("Выбрать страну {country} из списка посещённых стран")
   public MyTravelsPage filterByCountry(String country) {
-    visitedCountries.click();
+    clickVisitedCountries();
     countryList.getByRole(AriaRole.BUTTON,
         new Locator.GetByRoleOptions().setName(country).setExact(true)).click();
     return this;
