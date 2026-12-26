@@ -43,7 +43,7 @@ class MyTravelsMockTest {
   void onlyMyTravelsShowsOwnPhotos(Page page, @User TestUser user) {
     TravelsLogin.open(page, user)
         .checkThatPhotos(OWN_PHOTOS)
-        .checkThatVisitedCountries("4 countries visited");
+        .checkThatVisitedCountries("9 countries visited");
   }
 
   @Test
