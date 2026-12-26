@@ -24,12 +24,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Tag("ui")
 @DisplayName("ThemeExtension")
 class ThemeExtensionTest {
-  private static final Map<String, String> DARK_PAGE = Map.of("theme", "dark", "background", "rgb(15, 21, 19)");
-  private static final Map<String, String> LIGHT_PAGE = Map.of("theme", "light", "background", "rgb(244, 246, 245)");
+  private static final Map<String, String> DARK_PAGE = Map.of(
+      "theme", "dark", "background", "rgb(15, 21, 19)", "prefersDark", "true");
+  private static final Map<String, String> LIGHT_PAGE = Map.of(
+      "theme", "light", "background", "rgb(244, 246, 245)", "prefersDark", "false");
 
   @Test
   void darkThemeOnMethodRendersDarkPage() {
-    assertEquals(DARK_PAGE, render(MethodTheme.class));
+    var page = render(MethodTheme.class);
+    assertEquals("dark rgb(15, 21, 19)", page.remove("firstFrame"));
+    assertEquals(DARK_PAGE, page);
   }
 
   @Test
@@ -52,6 +56,16 @@ class ThemeExtensionTest {
     assertEquals(DARK_PAGE, render(SessionTheme.class));
   }
 
+  @Test
+  void themeReachesNewPageOfMainContext() {
+    assertEquals(DARK_PAGE, render(NewPageTheme.class));
+  }
+
+  @Test
+  void sessionOnlyTestDoesNotOpenMainPage() {
+    assertEquals("0", render(SessionOnlyTheme.class).get("mainPages"));
+  }
+
   private Map<String, String> render(Class<?> target) {
     var results = runInOwnThread(target);
     results.testEvents().assertStatistics(stats -> stats.succeeded(1));
@@ -65,7 +79,8 @@ class ThemeExtensionTest {
 
   static void report(Page page, TestReporter reporter) {
     reporter.publishEntry(Map.of(
-        "theme", page.locator("html").getAttribute("class"),
+        "theme", (String) page.evaluate("document.documentElement.className"),
+        "prefersDark", page.evaluate("matchMedia('(prefers-color-scheme: dark)').matches").toString(),
         "background", (String) page.evaluate("getComputedStyle(document.body).backgroundColor")));
   }
 }
@@ -76,7 +91,20 @@ final class MethodTheme {
   @Test
   @Theme(DARK)
   void observe(Page page, TestReporter reporter) {
+    page.addInitScript("""
+        window.firstFrame = new Promise(resolve => {
+          function capture() {
+            if (!document.getElementById('root')?.firstElementChild) {
+              requestAnimationFrame(capture);
+              return;
+            }
+            resolve(document.documentElement.className + ' ' + getComputedStyle(document.body).backgroundColor);
+          }
+          requestAnimationFrame(capture);
+        });
+        """);
     ThemeExtensionTest.open(page, reporter);
+    reporter.publishEntry("firstFrame", (String) page.evaluate("window.firstFrame"));
   }
 }
 
@@ -125,5 +153,26 @@ final class SessionTheme {
         .flatMap(context -> context.pages().stream())
         .findFirst().orElseThrow();
     ThemeExtensionTest.report(page, reporter);
+  }
+}
+
+@UiTest
+@ProbeTarget
+@Theme(DARK)
+final class NewPageTheme {
+  @Test
+  void observe(Page page, TestReporter reporter) {
+    ThemeExtensionTest.open(page.context().newPage(), reporter);
+  }
+}
+
+@UiTest
+@ProbeTarget
+@Theme(DARK)
+final class SessionOnlyTheme {
+  @Test
+  void observe(BrowserContext main, @Session GuestSession guest, TestReporter reporter) {
+    guest.landingPage().checkThatLoginAvailable();
+    reporter.publishEntry("mainPages", String.valueOf(main.pages().size()));
   }
 }
