@@ -6,12 +6,14 @@ const UNCATEGORIZED = "Без категории";
 
 export default class FailuresPlugin {
   #results;
+  #links;
 
   constructor(options = {}) {
     if (!options.results) {
       throw new Error("Failures plugin needs the results option with the allure-results directory");
     }
     this.#results = options.results;
+    this.#links = options.links;
   }
 
   async done(context, store) {
@@ -21,17 +23,26 @@ export default class FailuresPlugin {
     const failures = tests.filter((test) => FAILED.has(test.status));
     const entries = await Promise.all(failures.map(async (test) => ({
       test,
+      issue: test.resolution === "issue" ? await store.resolutionIssueByTestResultId(test.id) : undefined,
       category: category(context.categories ?? [], test),
       message: headline(test.error?.message),
       retries: await store.retriesByTr(test),
     })));
+    const known = entries.filter((entry) => entry.issue);
+    const fresh = entries.filter((entry) => !entry.issue);
     const link = (file) => `[${file}](${relative(context.output, join(this.#results, file)).split(sep).join("/")})`;
     const order = [...(context.categories ?? []).map((definition) => definition.name), UNCATEGORIZED];
     const lines = [
-      `# Падения: ${failures.length} из ${tests.length}`,
+      `# Новые падения: ${fresh.length} из ${tests.length}`,
       "",
       `Результаты: \`${relative(context.output, this.#results).split(sep).join("/")}\`, ссылки ведут на JSON Allure относительно этого файла.`,
-      ...order.flatMap((name) => section(name, entries.filter((entry) => entry.category === name), containers, link)),
+      ...order.flatMap((name) => section(name, fresh.filter((entry) => entry.category === name), containers, link)),
+      ...(known.length ? ["", `## Известные проблемы — ${known.length}`, ""] : []),
+      ...known.flatMap((entry) => {
+        const { type, id } = entry.issue;
+        const url = this.#links[type].urlTemplate.replace("%s", encodeURIComponent(id));
+        return [`### [#${id}](${url}) — ${entry.message}`, "", ...test(entry, containers, link), ""];
+      }),
       ...globals(await errors(this.#results, files), link),
     ];
     await writeFile(join(context.output, "failures.md"), `${lines.join("\n")}\n`);

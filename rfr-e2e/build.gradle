@@ -115,6 +115,11 @@ def e2e = tasks.register('e2e', Test) {
     useJUnitPlatform {
         includeTags 'ui'
     }
+    doFirst {
+        if (filter.commandLineIncludePatterns.empty) {
+            options { excludeTags 'known-issue' }
+        }
+    }
 }
 
 allure.adapter.gatherResultsFrom(e2e)

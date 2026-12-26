@@ -1,7 +1,21 @@
 import { fileURLToPath } from "node:url";
 
+const links = {
+  github: { nameTemplate: "#%s", urlTemplate: "https://github.com/menand/rfr/issues/%s" },
+};
+
 export default {
   output: fileURLToPath(new URL("build/reports/allure-report/allureReport", import.meta.url)),
+  resolutions: {
+    links,
+    knownIssuesPath: fileURLToPath(new URL("build/known-issues.json", import.meta.url)),
+    rules: [{
+      resolution: "issue",
+      issue: { type: "github", id: "11" },
+      testCaseId: ["8a957b40004532ce02b987ed7b404038"],
+      messageRegexp: /^Состав ленты [^\n]+\(1 failure\)\s+[^\n]+Locator expected to have count\s+Expected: 3\s+Received: 4\b/.source,
+    }],
+  },
   plugins: {
     awesome: {
       options: {
@@ -12,6 +26,7 @@ export default {
       import: fileURLToPath(new URL("failures-plugin.mjs", import.meta.url)),
       options: {
         results: fileURLToPath(new URL("build/allure-results", import.meta.url)),
+        links,
       },
     },
   },

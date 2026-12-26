@@ -35,7 +35,7 @@ public final class UserSessionFixture implements SessionFixture<UserSession> {
         .clickLogin()
         .fillLoginForm(user.username(), user.password())
         .clickSignIn()
-        .checkThatMainElementsVisible();
+        .checkThatAddPhotoAvailable();
   }
 
   @Override
