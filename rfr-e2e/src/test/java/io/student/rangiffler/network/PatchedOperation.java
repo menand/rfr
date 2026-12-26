@@ -28,7 +28,7 @@ public final class PatchedOperation implements GqlOperation {
       }
       APIResponse response = route.fetch();
       try (AutoCloseable cleanup = response::dispose) {
-        String patched = patch(response.body());
+        String patched = patch(response);
         route.fulfill(new Route.FulfillOptions().setResponse(response).setBody(patched));
       }
     } catch (Exception failure) {
@@ -41,13 +41,13 @@ public final class PatchedOperation implements GqlOperation {
     }
   }
 
-  private String patch(byte[] bytes) {
-    Object body = JsonMapper.shared().readValue(bytes, Object.class);
+  private String patch(APIResponse response) {
+    Object body = JsonMapper.shared().readValue(response.body(), Object.class);
     List<String> found = JsonPath.using(Configuration.defaultConfiguration()
             .addOptions(Option.AS_PATH_LIST, Option.SUPPRESS_EXCEPTIONS))
         .parse(body).read(path);
-    if (found.isEmpty()) {
-      throw new IllegalArgumentException("JSON Path matched no values");
+    if (found == null || found.isEmpty()) {
+      throw new IllegalArgumentException("JSON Path matched no values in HTTP " + response.status() + " response");
     }
     return JsonPath.parse(body).set(path, value).jsonString();
   }

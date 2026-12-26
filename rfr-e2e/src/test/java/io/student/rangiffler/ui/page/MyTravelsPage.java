@@ -3,11 +3,15 @@ package io.student.rangiffler.ui.page;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PhotoCard;
 import io.student.rangiffler.ui.component.Snackbar;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -23,6 +27,7 @@ public final class MyTravelsPage {
   private final Locator visitedCountries;
   private final Locator countryList;
   private final Locator cards;
+  private final Locator feed;
   private final Locator loader;
   private final Snackbar snackbar;
 
@@ -34,6 +39,7 @@ public final class MyTravelsPage {
         new Page.GetByRoleOptions().setName(Pattern.compile("^\\d+ countr(?:y|ies) visited$")));
     this.countryList = page.getByRole(AriaRole.TOOLTIP);
     this.cards = page.getByRole(AriaRole.ARTICLE);
+    this.feed = page.getByTestId("photo-feed");
     this.loader = page.getByRole(AriaRole.PROGRESSBAR,
         new Page.GetByRoleOptions().setName("Loading photos").setExact(true));
     this.snackbar = new Snackbar(page);
@@ -109,6 +115,15 @@ public final class MyTravelsPage {
             descriptions.stream().map(description -> () ->
                 assertThat(cards.getByText(description, new Locator.GetByTextOptions().setExact(true))).isVisible())
         ));
+    return this;
+  }
+
+  @Step("Проверить скриншот ленты по эталону {name}")
+  public MyTravelsPage checkThatCardsScreenshot(String name) {
+    assertThat(feed).hasAttribute("aria-busy", "false");
+    feed.getByRole(AriaRole.IMG).all().forEach(image -> assertThat(image).hasJSProperty("complete", true));
+    new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, feed.screenshot(
+        new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)));
     return this;
   }
 
