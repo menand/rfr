@@ -96,6 +96,7 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
         : new GuestSessionFixture(browser, stubs);
     context.getStore(NAMESPACE).put(key(index), fixture);
     BrowserTimeoutExtension.apply(browser);
+    ThemeExtension.mode(context).ifPresent(mode -> ThemeExtension.apply(browser, mode));
     if (!context.getTags().contains("probe-target")) {
       Tracing tracing = browser.tracing();
       BrowserTraceExtension.start(tracing);
