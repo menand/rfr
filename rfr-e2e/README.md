@@ -14,6 +14,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 ./gradlew :rfr-e2e:test --tests '*ExtendWithPlacesTest*'  # примеры регистрации расширений
 ./gradlew :rfr-e2e:e2e --tests '*TabTest'                # вкладки People
 ./gradlew e2e --tests '*SessionExtensionTest'             # проверки сессий на стенде
+./gradlew e2e --tests '*ThemeExtensionTest'               # тема, первый кадр и новые окна
+./gradlew e2e --tests '*VisualTest*'                      # My Travels, People и профиль в обеих темах
 ./gradlew e2e --tests '*FriendshipActionsTest'            # шесть действий на двух сессиях
 ./gradlew e2e --tests '*MyTravelsMockTest'               # UI на mock-ленте
 ./gradlew e2e --tests '*TabTest' --tests '*MyTravelsMockTest' -Drfr.viewportWidth=390 -Drfr.viewportHeight=844
@@ -75,7 +77,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 | `session` | `GuestSession` и `UserSession`. При `@Session(useStubs = true)` метод `stubs()` возвращает `Optional` со стабами дополнительного контекста. Фикстуры в `session/fixture` открывают страницу, а после теста снимают стабы и закрывают контекст через `TearDown`. |
 | `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. `Migrations` вызывает валидацию Flyway. |
 | `utils` | `RandomDataUtils` генерирует случайные имена пользователей и пароли |
-| `visual` | `BaselineStore` хранит PNG в `<rfr.screenshotDir>/<ОС>/<браузер>/`. `ScreenshotAssertions` сравнивает изображения через `image-comparison` с допуском 0% по умолчанию. При несовпадении `ScreenshotMismatchError` передаёт эталон, текущий снимок и разницу в `ScreenshotDiff`. Если эталона нет или он обновлён, `MissingBaselineException` или `BaselineWrittenException` прерывает тест. |
+| `visual` | `BaselineStore` хранит PNG в `<rfr.screenshotDir>/<ОС>/<браузер>/`. `ScreenshotAssertions` сравнивает изображения через `image-comparison` с допуском 0,03% различающихся пикселей по умолчанию. При несовпадении `ScreenshotMismatchError` передаёт эталон, текущий снимок и разницу в `ScreenshotDiff`. Если эталона нет или он обновлён, `MissingBaselineException` или `BaselineWrittenException` прерывает тест. |
 | `domain` | `Notification` задаёт тексты уведомлений, `ServerMessage` хранит текст ошибки сервера, `PeopleAction` — кнопки строки People, `FriendStatus` — набор кнопок и наличие плашки `Waiting...`. |
 | `network` | `GqlRequest` разбирает запросы GraphQL через Jackson 3. `AwaitedGqlOperation` ждёт ответ по имени операции. `GqlStubs.add` регистрирует обработчик `GqlOperation` в одном контексте, `close()` снимает его. `hold` удерживает запросы до `HeldOperation.release()`. `StubbedOperation` подменяет ответ файлом из ресурсов через `shouldReturnBody` или возвращает ошибку `GqlErrorType` через `error`. `shouldPatchBody` регистрирует `PatchedOperation`, который меняет значения настоящего ответа по JSON Path, сохраняя статус и заголовки. При ошибке или отсутствии совпадений обработчик отменяет запрос и сообщает имя операции и путь. Если путь не нашёл значений, причина ошибки содержит HTTP-статус ответа. Остальные операции проходят через `fallback()`. |
 | `ui` | `page` — Page Objects, `component` — общие части страниц, включая `Snackbar` |
