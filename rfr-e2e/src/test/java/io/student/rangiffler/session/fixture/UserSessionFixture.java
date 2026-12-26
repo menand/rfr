@@ -34,7 +34,8 @@ public final class UserSessionFixture implements SessionFixture<UserSession> {
     signedIn = new LandingPage(context.newPage()).open()
         .clickLogin()
         .fillLoginForm(user.username(), user.password())
-        .clickSignIn();
+        .clickSignIn()
+        .checkThatAddPhotoAvailable();
   }
 
   @Override

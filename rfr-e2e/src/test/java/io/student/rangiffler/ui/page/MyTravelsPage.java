@@ -85,13 +85,11 @@ public final class MyTravelsPage {
 
   @Step("Проверить ARIA-снимок списка стран у счётчика «{label}»")
   public MyTravelsPage checkThatCountriesAriaSnapshot(String label) {
-    Locator counter = button("Photos per country");
     assertAll("Счётчик «" + label + "» не открыл диалог со списком стран",
-        () -> assertThat(counter).hasAttribute("aria-haspopup", "dialog"),
-        () -> assertThat(counter).matchesAriaSnapshot("""
-            - button "Photos per country" [expanded]:
-              - /children: deep-equal
-              - text: %s
+        () -> assertThat(visitedCountries).hasAttribute("aria-haspopup", "dialog"),
+        () -> assertThat(visitedCountries).hasText(label),
+        () -> assertThat(visitedCountries).matchesAriaSnapshot("""
+            - button "%s" [expanded]
             """.formatted(label)),
         () -> assertThat(countryList).matchesAriaSnapshot("""
             - dialog "Photos per country":
