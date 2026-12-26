@@ -73,7 +73,8 @@ export const MenuAppBar: FC<MenuAppBarInterface> = ({sidebarState, handleChangeS
                     <IconButton
                         size="large"
                         edge="start"
-                        aria-label="open drawer"
+                        aria-label={sidebarState ? "close drawer" : "open drawer"}
+                        aria-expanded={sidebarState}
                         color="inherit"
                         sx={{
                             marginRight: 3,
