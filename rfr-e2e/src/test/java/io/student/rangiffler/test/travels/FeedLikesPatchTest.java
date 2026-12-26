@@ -18,7 +18,7 @@ class FeedLikesPatchTest {
   @DisplayName("Подмена лайков у Парижа сохраняет число лайков у Нью-Йорка")
   void patchedLikesStayOnTheirCard(Page page, GqlStubs stubs, @User TestUser user) {
     int likes = ThreadLocalRandom.current().nextInt(11, 9973);
-    String path = "$.data.feed.photos.edges[?(@.node.description == '" + MockPhoto.PARIS.description() + "')].node.likes.total";
+    String path = "$.data.feed.photos.edges[?(@.node.description == '" + MockPhoto.PARIS.description() + "')].node.likes.totla";
     stubs.shouldPatchBody("GetFeed", path, likes);
     MyTravelsPage travels = TravelsLogin.open(page, user);
     travels.card(MockPhoto.PARIS.description()).checkThatLikes(likes);
