@@ -55,10 +55,10 @@ export const PeoplePage = () => {
                     variant="scrollable"
                     allowScrollButtonsMobile
                 >
-                    <Tab id="simple-tab-friends" label="Friends" value="friends"/>
-                    <Tab id="simple-tab-all" label="All People" value="all"/>
-                    <Tab id="simple-tab-outcome" label="Outcome invitations" value="outcome"/>
-                    <Tab id="simple-tab-income" label="Income invitations" value="income"/>
+                    <Tab label="Friends" value="friends"/>
+                    <Tab label="All People" value="all"/>
+                    <Tab label="Outcome invitations" value="outcome"/>
+                    <Tab label="Income invitations" value="income"/>
                 </Tabs>
             </Box>
             {
