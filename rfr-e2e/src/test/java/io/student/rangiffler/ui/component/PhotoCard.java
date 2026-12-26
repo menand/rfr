@@ -49,10 +49,10 @@ public final class PhotoCard {
   }
 
   @Step("Проверить лайки у фото «{this.description}» ({likes})")
-  public PhotoCard checkThatLikes(String likes) {
+  public PhotoCard checkThatLikes(int likes) {
     assertAll("Фото " + description + " не показывает кнопку лайка с числом лайков " + likes,
         () -> assertThat(like).isVisible(),
-        () -> assertThat(likesText).hasText(likes));
+        () -> assertThat(likesText).hasText(likes + (likes == 1 ? " like" : " likes")));
     return this;
   }
 }
