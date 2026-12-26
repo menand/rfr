@@ -89,7 +89,9 @@ public final class MyTravelsPage {
     assertAll("Счётчик «" + label + "» не открыл диалог со списком стран",
         () -> assertThat(counter).hasAttribute("aria-haspopup", "dialog"),
         () -> assertThat(counter).matchesAriaSnapshot("""
-            - button "Photos per country" [expanded]: %s
+            - button "Photos per country" [expanded]:
+              - /children: deep-equal
+              - text: %s
             """.formatted(label)),
         () -> assertThat(countryList).matchesAriaSnapshot("""
             - dialog "Photos per country":
