@@ -1,8 +1,13 @@
 # Домашнее задание к занятию 02. Окружение и агент
 
-Результат сдаётся пулл-реквестом в ваш форк `rfr`.
+Результат сдается пулл-реквестом в ваш форк `rfr`.
 
-## Часть 1. Стенд одной командой
+ДЗ состоит из двух частей.
+
+- **Базовая часть** повторяет то, что сделано на занятии, на соседних объектах. Все, что в ней создается, нужно следующим занятиям, и из базовых частей всех ДЗ складывается рабочий проект. Объем — около 4 часов.
+- **Задачи со звездочкой** необязательны: следующие занятия на них не опираются.
+
+## Код занятия
 
 1. Подтяните код занятия из бандла `rfr-l02.bundle` (лежит в материалах занятия) и создайте от него рабочую ветку:
 
@@ -15,39 +20,164 @@
 3. Поднимите стенд:
 
    ```bash
-   docker compose up -d --wait                    # MySQL, ждём healthy
+   docker compose up -d --wait                    # MySQL, ждем healthy
    ./gradlew runAll                               # rfr-auth и rfr-api параллельно
    (cd rfr-gql-client && npm ci && npm run dev)   # http://localhost:3001
    ./gradlew :rfr-e2e:installPlaywright           # браузер для тестов, один раз
    ./gradlew e2e --rerun-tasks
    ```
 
-   Все тесты зелёные, `docker ps` показывает `rfr-mysql` со статусом `(healthy)`.
+   Все тесты зеленые, `docker ps` показывает `rfr-mysql` со статусом `(healthy)`.
 
-4. Сейчас `e2e` без `--rerun-tasks` пропускает прогон, если код не менялся. Сделайте так, чтобы задача запускала тесты всегда, и уберите `--rerun-tasks` из корневого `CLAUDE.md`. Подсказка: `outputs.upToDateWhen { false }` у задачи `:rfr-e2e:test`.
+4. Откройте Claude Code в корне проекта и выполните `/memory`: агент видит корневой `CLAUDE.md`, а `CLAUDE.md` модуля подгружается, когда агент читает файлы этого модуля.
 
-## Часть 2. Инструкции для агента
+## Базовая часть
 
-0. Адаптируйте документацию, настройки и хуки claude для своего агента
-1. Откройте Claude Code в корне проекта и выполните `/memory`: убедитесь, что агент видит корневой `CLAUDE.md`, а `CLAUDE.md` модуля подгружается, когда агент читает файлы этого модуля.
-2. Спросите агента, не подсказывая файлы: «Как поднять стенд и прогнать e2e?», «Что в `rfr-api` настоящее, а что мок?», «Почему успешный snackbar на фронте не доказывает сохранение?». Ответы должны опираться на `CLAUDE.md`; если агент ошибается, поправьте инструкции, а не ответ.
-3. Документация отстала от кода: найдите в `README.md` (корневом и модулей) утверждения, которые больше не верны, и исправьте их. Например, `localenv.sh` больше не удаляет все Docker-контейнеры, а поднимает MySQL из `compose.yaml`, но README по-прежнему предупреждает об обратном. `CLAUDE.md` модулей отсылают к README за подробностями, поэтому устаревший текст сбивает и агента.
-4. Каждая строка `CLAUDE.md` загружается в контекст. Удалите из модульных файлов то, что агент и так узнает из кода, и оставьте только неочевидное.
+### Б1. Тег `ui` и две задачи тестов (1 ч)
 
-## Часть 3. Права и хуки
+**Образец с занятия:** корневая задача `e2e` и блок `tasks.withType(Test)` в Gradle.
 
-1. **Дыры в запретах.** Сейчас `.claude/settings.json` запрещает `git push *` и `rm *`. Найдите не меньше трёх способов обойти эти запреты (например, `git -C . push`, `find … -delete`, `unlink`, `git rm`), закройте их правилами `deny` и проверьте: агент получает отказ, а `mv файл .файл.<время>.bak` по-прежнему разрешён.
-2. **Линтер в хуке.** Хук `.claude/hooks/compile.sh` компилирует фронт через `tsc`, но CI ещё гоняет ESLint. Добавьте в хук `eslint` для изменённого файла фронта. ESLint с flat config нужно запускать из `rfr-gql-client`, а путь к файлу передавать относительно этой папки.
-3. **Проверка хука.** Сделайте заведомо некорректную правку в Java и в TSX и убедитесь, что агент получил ошибку компилятора и сам её исправил. Сохраните оба фрагмента вывода хука для PR.
+Сейчас `e2e` просто вызывает `:rfr-e2e:test`, а он запускает все тесты подряд. Со следующего занятия появятся тесты без браузера, и им не нужен поднятый стенд. Разделите тесты тегом.
 
-## Часть 4. E2E в CI
+**Что сделать.**
 
-Добавьте в `.github/workflows/ci.yml` job `e2e`, который поднимает стенд и прогоняет тесты на пулл-реквесте.
+1. Пометьте `@Tag("ui")` все классы с браузером: `RegistrationTest`, `MainPageTest`, `ProfileTest`, `LoginNegativeTest`.
+2. В `rfr-e2e/build.gradle`:
 
-- MySQL — через `services` с образом `mysql:8.4.7`, портом 3306 и healthcheck, как в `compose.yaml`.
-- Бэкенды — `./gradlew runAll` в фоне, фронт — `npm run dev` в фоне. Перед тестами дождитесь портов 9001, 8081 и 3001 с таймаутом, а не через `sleep`.
-- Playwright на Ubuntu нужны системные библиотеки. Задача `installPlaywright` вызывает CLI Playwright с жёстко заданными аргументами `install chromium` и ставит только браузер. Добавьте в `rfr-e2e/build.gradle` свою задачу с аргументами `install --with-deps chromium` (или `install-deps chromium`) и вызывайте её в CI.
-- Job запускается, только если менялись `rfr-auth`, `rfr-api`, `rfr-e2e`, `rfr-gql-client`, общие файлы Gradle или сам `ci.yml` — используйте outputs job `changes`.
-- Результаты Allure (`rfr-e2e/build/allure-results`) загрузите артефактом и при падении тоже: `if: always()`.
+   ```groovy
+   tasks.withType(Test).configureEach {
+       // то, что уже есть, плюс:
+       outputs.upToDateWhen { false }    // тесты запускаются при каждом вызове, без --rerun-tasks
+   }
 
-Зелёный прогон job `e2e` в вашем PR — обязательная часть сдачи. Приложите ссылку на него и коротко опишите, сколько занимает job и что из этого времени съедает старт стенда.
+   test {
+       failOnNoDiscoveredTests = false   // без UI-тестов в модуле пока нет ни одного теста
+       useJUnitPlatform {
+           excludeTags 'ui'
+       }
+   }
+
+   tasks.register('e2e', Test) {
+       group = 'verification'
+       description = 'Runs UI tests against a running stand'
+       testClassesDirs = sourceSets.test.output.classesDirs
+       classpath = sourceSets.test.runtimeClasspath
+       useJUnitPlatform {
+           includeTags 'ui'
+       }
+   }
+   ```
+
+3. В корневом `build.gradle` уберите задачу `e2e`: Gradle сам найдет `:rfr-e2e:e2e` по имени `./gradlew e2e`.
+4. Уберите `--rerun-tasks` из корневого `CLAUDE.md` и README.
+
+**Готово, когда:** `./gradlew :rfr-e2e:test` проходит без стенда и без браузера, `./gradlew e2e` два раза подряд запускает UI-тесты (а не пишет `UP-TO-DATE`).
+
+### Б2. Запреты и хук на соседних объектах (1 ч)
+
+**Образец с занятия:** `deny` для `git push *` и `rm *` в `.claude/settings.json`; ветка `tsc` в `.claude/hooks/compile.sh`.
+
+**Что сделать.**
+
+1. Правило `rm *` не ловит другие способы удалить файл, правило `git push *` — другие формы push. Добавьте в `deny`:
+
+   ```
+   Bash(git -C * push *)    Bash(git -c * push *)   Bash(git rm *)       Bash(git clean *)
+   Bash(/bin/rm *)          Bash(command rm *)      Bash(rmdir *)        Bash(unlink *)
+   Bash(find * -delete*)    Bash(find * -exec rm *) Bash(xargs rm *)
+   ```
+
+   Проверьте: агент получает отказ на `unlink` и `git -C . push`, а `mv файл .файл.<время>.bak` по-прежнему разрешен.
+
+2. Хук компилирует фронт через `tsc`, а CI еще гоняет ESLint. Добавьте ESLint в ту же ветку `case` для `rfr-gql-client/src/*.ts|*.tsx`. ESLint с flat config запускается из папки `rfr-gql-client`, а путь к файлу передается относительно нее:
+
+   ```bash
+   cmd=(bash -c 'cd rfr-gql-client && npx tsc --noEmit -p . && npx eslint --max-warnings 0 "$1"' _ "${rel#rfr-gql-client/}")
+   ```
+
+3. Сделайте заведомо некорректную правку в Java и в TSX и убедитесь, что агент получил ошибку из хука и сам ее исправил.
+
+**Готово, когда:** в PR есть оба фрагмента вывода хука и отказ агента на одну из новых команд.
+
+### Б3. Ожидание стенда (40 мин)
+
+**Образец с занятия:** healthcheck MySQL в `compose.yaml` и `docker compose up --wait`: команда ждет готовности сервиса, а не просто запуска контейнера.
+
+Сделайте то же для всего стенда: перед UI-тестами Gradle ждет, пока ответят MySQL, `rfr-auth`, `rfr-api` и фронт.
+
+**Что сделать.**
+
+1. Скрипт `scripts/wait-for-stand.sh`:
+   - общий дедлайн из переменной `WAIT_TIMEOUT`, по умолчанию 180 с;
+   - сервисы опрашиваются по очереди раз в 2 с, каждый запрос ограничен 5 с;
+   - признаки готовности:
+
+     | Сервис | Признак |
+     |---|---|
+     | MySQL | открывается TCP-порт: `bash -c 'exec 3<>/dev/tcp/127.0.0.1/3306'` |
+     | `rfr-auth` | `curl -fsS -m 5 http://localhost:9001/.well-known/openid-configuration` |
+     | `rfr-api` | `curl -sS -m 5 -X POST -H 'Content-Type: application/json' -d '{"query":"{__typename}"}' http://localhost:8081/graphql` |
+     | `rfr-gql-client` | `curl -fsS -m 5 http://localhost:3001` |
+
+   - когда сервис готов, скрипт пишет `<сервис> готов`; если дедлайн истек — `<сервис> не поднялся за N с` в stderr и `exit 1`.
+2. Задача в `rfr-e2e/build.gradle`, и `e2e` от нее зависит:
+
+   ```groovy
+   def waitForStand = tasks.register('waitForStand', Exec) {
+       group = 'verification'
+       description = 'Waits until MySQL, rfr-auth, rfr-api and the front respond'
+       workingDir = rootProject.projectDir
+       commandLine 'scripts/wait-for-stand.sh'
+   }
+   // в задаче e2e:
+   dependsOn waitForStand
+   ```
+
+**Готово, когда:** при остановленном фронте `./gradlew e2e` ждет; если в это время запустить `npm run dev`, прогон проходит; а с `WAIT_TIMEOUT=10` и без фронта падает с `rfr-gql-client не поднялся за 10 с`.
+
+### Б4. Job `e2e` в CI с агентом (1,5 ч)
+
+**Образец с занятия:** jobs `changes`, `backend` и `frontend` в `.github/workflows/ci.yml`, которые агент писал в plan mode по промпту «цель + критерии».
+
+**Что сделать.** Тем же способом поставьте агенту задачу на job `e2e`, который поднимает стенд и прогоняет UI-тесты на пулл-реквесте.
+
+1. Сначала добавьте в `rfr-e2e/build.gradle` задачу, которая ставит браузер вместе с системными библиотеками Ubuntu. Задача `installPlaywright` ставит только браузер:
+
+   ```groovy
+   tasks.register('installPlaywrightWithDeps', JavaExec) {
+       classpath = sourceSets.test.runtimeClasspath
+       mainClass = 'com.microsoft.playwright.CLI'
+       args 'install', '--with-deps', 'chromium'
+   }
+   ```
+
+2. Включите plan mode и дайте агенту промпт:
+
+   > Цель: в `.github/workflows/ci.yml` нужен job `e2e`, который на пулл-реквесте поднимает стенд rfr и прогоняет `./gradlew e2e`.
+   >
+   > Критерии:
+   > - job запускается, только если менялись `rfr-auth`, `rfr-api`, `rfr-e2e`, `rfr-gql-client`, общие файлы Gradle или сам `ci.yml`; условие собрано из outputs job `changes`;
+   > - MySQL — через `services` с образом `mysql:8.4.7`, портом 3306, паролем `secret` и healthcheck, как в `compose.yaml`;
+   > - JDK 25 и Gradle — как в job `backend`, Node 22 с кешем npm — как в job `frontend`;
+   > - браузер ставится задачей `:rfr-e2e:installPlaywrightWithDeps`;
+   > - `./gradlew runAll` и `npm run dev` запускаются в фоне через `nohup`, их вывод пишется в файлы;
+   > - ожидание стенда — задача `waitForStand` (через `e2e`), никаких `sleep`;
+   > - результаты Allure (`rfr-e2e/build/allure-results`) загружаются артефактом `allure-results` с `if: always()`, логи бэкендов и фронта — артефактом при падении;
+   > - у job есть `timeout-minutes`.
+   >
+   > Покажи план и YAML, код — после моего ОК.
+
+3. Проверьте план по критериям, примите YAML и запустите PR.
+
+**Готово, когда:** job `e2e` в вашем PR зеленый; в PR — ссылка на run и промпт.
+
+## Задачи со звездочкой
+
+1. **⭐ Документация отстала от кода.** Найдите в `README.md` (корневом и модулей) утверждения, которые больше не верны, и исправьте их. Например, `localenv.sh` больше не удаляет все Docker-контейнеры, а поднимает MySQL из `compose.yaml`, но README по-прежнему предупреждает об обратном.
+2. **⭐ Короче `CLAUDE.md`.** Каждая строка `CLAUDE.md` загружается в контекст. Удалите из модульных файлов то, что агент и так узнает из кода, и оставьте только неочевидное. Проверьте результат вопросами без подсказок: «Как поднять стенд и прогнать e2e?», «Что в `rfr-api` настоящее, а что мок?», «Почему успешный snackbar на фронте не доказывает сохранение?». Если агент ошибается, правьте инструкции, а не ответ.
+3. **⭐ Время job `e2e`.** Опишите в PR, сколько занимает job и что из этого времени съедает старт стенда; предложите, что можно ускорить.
+4. **⭐ Другой агент.** Если вы работаете не в Claude Code, перенесите в свой агент права (`deny`) и хук компиляции и опишите, что перенести не удалось.
+
+## Как сдать
+
+PR в ваш форк. В описании: вывод хука из Б2, ссылка на зеленый run job `e2e` и промпт из Б4, что сделал агент и что вы руками.

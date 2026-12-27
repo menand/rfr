@@ -19,7 +19,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 ./gradlew e2e --tests '*FriendshipActionsTest'            # шесть действий на двух сессиях
 ./gradlew e2e --tests '*MyTravelsMockTest'               # UI на mock-ленте
 ./gradlew e2e --tests '*TabTest' --tests '*MyTravelsMockTest' -Drfr.viewportWidth=390 -Drfr.viewportHeight=844
-./gradlew e2e
+./gradlew e2e                                             # классы параллельно, по умолчанию 4 потока (-Drfr.threads)
 ./gradlew e2e --tests '*PhotoDeletionTest'                # воспроизвести известный дефект #11
 node --test rfr-e2e/failures-plugin.test.mjs              # разделение известных и новых падений
 ./gradlew :rfr-e2e:e2e --tests '*RegistrationTest'
@@ -89,7 +89,7 @@ node --test rfr-e2e/failures-plugin.test.mjs              # разделение
 | `report` | `SecretRedaction` подключён через ServiceLoader к жизненному циклу тестов и контейнеров Allure. Перед записью JSON он заменяет значения параметров с режимом `HIDDEN` или `MASKED` на `******` в названиях, параметрах, сообщениях и стеках ошибок соответствующего теста или фикстуры, включая вложенные шаги. Вложения сохраняются отдельно и не обрабатываются. |
 | `utils` | `RandomDataUtils` генерирует случайные имена пользователей и пароли |
 | `visual` | `BaselineStore` хранит PNG в `<rfr.screenshotDir>/<ОС>/<браузер>/`. `ScreenshotAssertions` сравнивает изображения через `image-comparison` с допуском 0,03% различающихся пикселей по умолчанию. При несовпадении `ScreenshotMismatchError` передаёт эталон, текущий снимок и разницу в `ScreenshotDiff`. Если эталона нет или он обновлён, `MissingBaselineException` или `BaselineWrittenException` прерывает тест. |
-| `domain` | `Notification` задаёт тексты уведомлений, `ServerMessage` хранит текст ошибки сервера, `PeopleAction` — кнопки строки People, `FriendStatus` — набор кнопок и наличие плашки `Waiting...`. |
+| `domain` | `Notification` задаёт тексты уведомлений, `PeopleAction` — кнопки строки People, `FriendStatus` — набор кнопок и наличие плашки `Waiting...`. |
 | `network` | `GqlRequest` разбирает запросы GraphQL через Jackson 3. `AwaitedGqlOperation` ждёт ответ по имени операции. `GqlStubs.add` регистрирует обработчик `GqlOperation` в одном контексте, `close()` снимает его. `hold` удерживает запросы до `HeldOperation.release()`. `StubbedOperation` подменяет ответ файлом из ресурсов через `shouldReturnBody` или возвращает ошибку `GqlErrorType` через `error`. `shouldPatchBody` регистрирует `PatchedOperation`, который меняет значения настоящего ответа по JSON Path, сохраняя статус и заголовки. При ошибке или отсутствии совпадений обработчик отменяет запрос и сообщает имя операции и путь. Если путь не нашёл значений, причина ошибки содержит HTTP-статус ответа. Остальные операции проходят через `fallback()`. |
 | `ui` | `page` — Page Objects, `component` — общие части страниц, включая `Snackbar` |
 | `test` | сценарии по функциям в `auth`, `profile`, `people`, `travels` и примеры регистрации `@ExtendWith` в `demo` |
