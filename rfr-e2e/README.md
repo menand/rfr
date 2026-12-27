@@ -46,6 +46,8 @@ node --test rfr-e2e/failures-plugin.test.mjs              # разделение
 
 Для разбора падений используй [rfr-failure-analysis](../.claude/skills/rfr-failure-analysis/SKILL.md). Если нужен **Playwright trace**, скачай его из Allure для основного окна или выбери **Playwright trace (session N)** для дополнительного. N — индекс параметра метода с нуля. Открой архив через `./gradlew :rfr-e2e:showTrace -Ptrace=путь/к/trace.zip`. Относительный путь отсчитывается от каталога запуска команды.
 
+Тесты, зависящие от полного состава справочника стран, используют `@ResourceLock` с ключом `rangiffler-api.country`. Для чтения всего списка нужен `READ`, для изменения через `@TemporaryCountry` — `READ_WRITE`. Блокировка действует внутри одного запуска JUnit.
+
 ## Конфигурация
 
 `TestConfig` читает `-Drfr.<ключ>` → `RFR_<КЛЮЧ>` → значение по умолчанию. Gradle передаёт все `-Drfr.*` в тестовую JVM.
