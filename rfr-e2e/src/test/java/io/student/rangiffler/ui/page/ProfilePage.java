@@ -70,12 +70,34 @@ public final class ProfilePage {
     return this;
   }
 
+  @Step("Раскрыть список стран")
+  public ProfilePage openCountryList() {
+    location.click();
+    return this;
+  }
+
   @Step("Выбрать страну: {countryName}")
   public ProfilePage selectLocation(String countryName) {
-    location.click();
-    countryOptions.filter(new Locator.FilterOptions().setHas(page.getByRole(AriaRole.IMG,
-        new Page.GetByRoleOptions().setName(countryName).setExact(true)))).click();
+    openCountryList();
+    countryOption(countryName).click();
     return this;
+  }
+
+  @Step("Проверить страну в списке: {countryName}")
+  public ProfilePage checkThatCountryListed(String countryName) {
+    assertThat(countryOption(countryName)).isVisible();
+    return this;
+  }
+
+  @Step("Проверить количество стран в списке: {count}")
+  public ProfilePage checkThatCountryCount(int count) {
+    assertThat(countryOptions).hasCount(count);
+    return this;
+  }
+
+  private Locator countryOption(String countryName) {
+    return countryOptions.filter(new Locator.FilterOptions().setHas(page.getByRole(AriaRole.IMG,
+        new Page.GetByRoleOptions().setName(countryName).setExact(true))));
   }
 
   @Step("Загрузить аватар: {file}")
