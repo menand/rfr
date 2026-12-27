@@ -16,16 +16,24 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class PeopleTable {
   private final Page page;
-  private final Locator panel;
+  private static Locator panel;
   private final Locator rows;
   private final Locator loader;
 
   public PeopleTable(Page page) {
     this.page = page;
-    this.panel = page.getByRole(AriaRole.TABPANEL);
+    synchronized (PeopleTable.class) {
+      if (panel == null) {
+        panel = page.getByRole(AriaRole.TABPANEL);
+      }
+    }
     this.rows = panel.getByTestId("people-row");
     this.loader = panel.getByRole(AriaRole.PROGRESSBAR,
         new Locator.GetByRoleOptions().setName("Loading users").setExact(true));
+  }
+
+  public Page panelOwner() {
+    return panel.page();
   }
 
   @Step("Найти строку пользователя {username}")
