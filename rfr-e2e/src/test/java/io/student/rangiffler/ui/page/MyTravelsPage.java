@@ -114,9 +114,9 @@ public final class MyTravelsPage {
 
   @Step("Выбрать страну {country} из списка посещённых стран")
   public MyTravelsPage filterByCountry(String country) {
-    clickVisitedCountries();
+    visitedCountries.press("ArrowDown");
     countryList.getByRole(AriaRole.BUTTON,
-        new Locator.GetByRoleOptions().setName(country).setExact(true)).click();
+        new Locator.GetByRoleOptions().setName(country).setExact(true)).press("Enter");
     return this;
   }
 
