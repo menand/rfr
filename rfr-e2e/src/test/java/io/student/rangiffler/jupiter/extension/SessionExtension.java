@@ -87,22 +87,34 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
     }
 
     TestUser user = annotated ? UserExtension.user(context, index) : null;
+    boolean useStubs = parameter.getAnnotation(Session.class).useStubs();
     BrowserContext browser = BrowserExtension.getOrCreateBrowser(context)
         .newContext(new BrowserOptions().getOptions().contextOptions);
-    Optional<GqlStubs> stubs = parameter.getAnnotation(Session.class).useStubs()
-        ? Optional.of(new GqlStubs(browser)) : Optional.empty();
-    SessionFixture<?> fixture = annotated
-        ? new UserSessionFixture(browser, user, stubs)
-        : new GuestSessionFixture(browser, stubs);
-    context.getStore(NAMESPACE).put(key(index), fixture);
-    BrowserTimeoutExtension.apply(browser);
-    ThemeExtension.mode(context).ifPresent(mode -> ThemeExtension.apply(browser, mode));
+    SessionFixture<?> fixture = registerSession(browser, context, index, user, useStubs);
     if (!context.getTags().contains("probe-target")) {
       Tracing tracing = browser.tracing();
       BrowserTraceExtension.start(tracing);
       context.getStore(NAMESPACE).put("trace-" + index, tracing);
     }
     fixture.create();
+  }
+
+  static SessionFixture<?> registerSession(BrowserContext browser, ExtensionContext context, int index,
+                                           TestUser user, boolean useStubs) {
+    try {
+      BrowserTimeoutExtension.apply(browser);
+      ThemeExtension.mode(context).ifPresent(mode -> ThemeExtension.apply(browser, mode));
+      Optional<GqlStubs> stubs = useStubs ? Optional.of(new GqlStubs(browser)) : Optional.empty();
+      SessionFixture<?> fixture = user != null
+          ? new UserSessionFixture(browser, user, stubs)
+          : new GuestSessionFixture(browser, stubs);
+      context.getStore(NAMESPACE).put(key(index), fixture);
+      return fixture;
+    } catch (RuntimeException | Error failure) {
+      try (browser) {
+        throw failure;
+      }
+    }
   }
 
   private static String key(int index) {

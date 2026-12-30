@@ -131,7 +131,8 @@ public final class MyTravelsPage {
 
   @Step("Найти карточку с описанием «{description}»")
   public PhotoCard card(String description) {
-    return new PhotoCard(cards.filter(new Locator.FilterOptions().setHasText(description)), description);
+    Locator exactDescription = page.getByText(description, new Page.GetByTextOptions().setExact(true));
+    return new PhotoCard(cards.filter(new Locator.FilterOptions().setHas(exactDescription)), description);
   }
 
   @Step("Проверить индикатор загрузки фотографий")
