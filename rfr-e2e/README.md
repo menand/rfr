@@ -1,11 +1,11 @@
 # rfr-e2e
 
-E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`), Allure 3, `JdbcClient` для фикстур.
+E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure 3, `JdbcClient` для фикстур.
 
 ## Запуск
 
 ```bash
-./gradlew :rfr-e2e:installPlaywright                      # один раз: браузер Chromium
+./gradlew :rfr-e2e:installPlaywright                      # браузер из rfr.browser, по умолчанию Chromium
 ./gradlew :rfr-e2e:test                                   # автономные тесты без стенда
 ./gradlew :rfr-e2e:dbTest                                 # проверки с тегом db на MySQL
 ./gradlew :rfr-e2e:test --tests '*UserExtensionTest'      # проверки JUnit без браузера
@@ -13,6 +13,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 ./gradlew :rfr-e2e:test --tests '*SuiteExtensionTest'     # жизненный цикл запуска JUnit
 ./gradlew :rfr-e2e:test --tests '*ExtendWithPlacesTest*'  # примеры регистрации расширений
 ./gradlew :rfr-e2e:e2e --tests '*TabTest'                # вкладки People
+./gradlew e2e --tests '*MyTravelsMockTest'               # UI на mock-ленте
+./gradlew e2e --tests '*TabTest' --tests '*MyTravelsMockTest' -Drfr.viewportWidth=390 -Drfr.viewportHeight=844
 ./gradlew e2e
 ./gradlew :rfr-e2e:e2e --tests '*RegistrationTest'
 ./gradlew :rfr-e2e:e2e --tests '*MainPageTest'
@@ -27,6 +29,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 Задачи `test`, `dbTest` и `e2e` выполняют тесты при каждом вызове без `--rerun-tasks`. Перед первым классом `e2e` расширение `StandSchemaExtension` сверяет обе схемы с миграциями текущей ветки через Flyway. Миграции применяют сами бэкенды.
 
 Отчёт `allureServe` собирается из результатов `e2e` в `build/allure-results`. Задачи `test` и `dbTest` пишут в `build/allure-results-test` и `build/allure-results-dbTest`, поэтому сохраняют окружение предыдущего UI-прогона.
+
+Если UI-тест упал, скачай вложение **Playwright trace** из Allure и открой его через `./gradlew :rfr-e2e:showTrace -Ptrace=путь/к/trace.zip`. Относительный путь отсчитывается от каталога запуска команды. Trace содержит снимки страницы, сетевые запросы и исходники, поэтому для PR используй скриншот нужного шага без данных входа.
 
 ## Конфигурация
 
@@ -46,6 +50,12 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | `rfr.authMigrations` | `rfr-auth/src/main/resources/db/migration/rangiffler-auth` от корня проекта в Gradle |
 | `rfr.apiMigrations` | `rfr-api/src/main/resources/db/migration/rangiffler-api` от корня проекта в Gradle |
 | `rfr.browser` / `rfr.headless` | `chromium` / `true` |
+| `rfr.viewportWidth` / `rfr.viewportHeight` | 1920 × 1080 пикселей |
+| `rfr.actionTimeout` / `rfr.navigationTimeout` | 5 и 30 секунд соответственно |
+
+`@UiTest` объединяет тег `ui`, `@UsePlaywright(BrowserOptions.class)`, `BrowserTimeoutExtension` и `BrowserTraceExtension`. Фабрика `BrowserOptions` задаёт браузер, режим запуска, размер окна, локаль `en-US` и атрибут `data-test-id`. Расширение `BrowserTimeoutExtension` применяет таймауты к контексту Playwright перед каждым тестом.
+
+`BrowserTraceExtension` записывает действия от начала `@BeforeEach` до завершения `@AfterEach`. При успехе и прерывании через JUnit Assumptions запись отбрасывается. Для вкладки Source в Trace Viewer Gradle задаёт `PLAYWRIGHT_JAVA_SRC` по умолчанию равным абсолютному пути к `rfr-e2e/src/test/java`. При прямом запуске из IDE укажи этот путь в переменной окружения конфигурации запуска.
 
 ## Архитектура
 
@@ -60,7 +70,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. `Migrations` вызывает валидацию Flyway. |
 | `utils` | `RandomDataUtils` генерирует случайные имена пользователей и пароли |
 | `ui` | `page` — Page Objects, `component` — общие части страниц |
-| `test` | сценарии по функциям в `auth`, `profile`, `people` и примеры регистрации `@ExtendWith` в `demo` |
+| `test` | сценарии по функциям в `auth`, `profile`, `people`, `travels` и примеры регистрации `@ExtendWith` в `demo` |
 
 Реализации `SuiteExtension` подключаются через ServiceLoader в `src/test/resources/META-INF/services/org.junit.jupiter.api.extension.Extension`. Автообнаружение включено в `junit-platform.properties`. Корневой Store JUnit хранит один `SuiteRun` на каждую реализацию и вызывает `afterSuite` при закрытии.
 
