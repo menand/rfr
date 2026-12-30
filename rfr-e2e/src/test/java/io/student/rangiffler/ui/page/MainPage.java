@@ -40,6 +40,12 @@ public final class MainPage {
         new Page.GetByRoleOptions().setName("My map").setExact(true));
   }
 
+  @Step("Проверить, что после входа доступно добавление фото")
+  public MainPage checkThatAddPhotoAvailable() {
+    assertThat(addPhoto).isVisible();
+    return this;
+  }
+
   @Step("Проверить основные элементы главной страницы")
   public MainPage checkThatMainElementsVisible() {
     assertAll("Главная страница не показывает карту путешествий, ленту с выбранным фильтром Only my и верхнюю панель",
@@ -48,7 +54,7 @@ public final class MainPage {
         () -> assertThat(onlyMine).isVisible(),
         () -> assertThat(onlyMine).hasAttribute("aria-pressed", "true"),
         () -> assertThat(withFriends).isVisible(),
-        () -> assertThat(addPhoto).isVisible(),
+        this::checkThatAddPhotoAvailable,
         header::checkThatVisible);
     return this;
   }

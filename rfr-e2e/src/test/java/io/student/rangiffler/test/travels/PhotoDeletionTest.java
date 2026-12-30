@@ -1,32 +1,34 @@
 package io.student.rangiffler.test.travels;
 
 import com.microsoft.playwright.Page;
+import io.qameta.allure.Link;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.AwaitedGqlOperation;
-import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.ui.page.MyTravelsPage;
-import org.junit.jupiter.api.Disabled;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @UiTest
 @DisplayName("Удаление фото")
 class PhotoDeletionTest {
   @Test
-  @Disabled("Не реализовано в rfr-api")
+  @Tag("known-issue")
+  @Link(name = "Сохранение удаления фото · #11", url = "https://github.com/menand/rfr/issues/11")
   @DisplayName("После удаления и перезагрузки в ленте на одно фото меньше")
-  void deletedPhotoDisappearsAfterReload(Page page, GqlStubs stubs, @User TestUser user) {
+  void deletedPhotoDisappearsAfterReload(Page page, @User TestUser user) {
     MyTravelsPage travels = TravelsLogin.open(page, user)
         .checkThatCardCount(4);
-    stubs.shouldReturnBody("GetFeed", "gql/get-feed-without-amsterdam.json");
     travels.card(MockPhoto.AMSTERDAM.description())
         .clickDelete();
     travels.checkThatNotification(Notification.PHOTO_DELETED);
     new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
-    travels.checkThatCardCount(3);
+    travels.checkThatPhotos(List.of(MockPhoto.PARIS.description(), MockPhoto.SAINT_PETERSBURG.description(),
+        MockPhoto.NEW_YORK.description()));
   }
 }

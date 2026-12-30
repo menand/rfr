@@ -20,6 +20,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 ./gradlew e2e --tests '*MyTravelsMockTest'               # UI на mock-ленте
 ./gradlew e2e --tests '*TabTest' --tests '*MyTravelsMockTest' -Drfr.viewportWidth=390 -Drfr.viewportHeight=844
 ./gradlew e2e
+./gradlew e2e --tests '*PhotoDeletionTest'                # воспроизвести известный дефект #11
+node --test rfr-e2e/failures-plugin.test.mjs              # разделение известных и новых падений
 ./gradlew :rfr-e2e:e2e --tests '*RegistrationTest'
 ./gradlew :rfr-e2e:e2e --tests '*MainPageTest'
 ./gradlew :rfr-e2e:allureReport                           # rfr-e2e/build/reports/allure-report/allureReport/index.html
@@ -34,7 +36,15 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 
 Отчёт `allureServe` собирается из результатов `e2e` в `build/allure-results`. Задачи `test` и `dbTest` пишут в `build/allure-results-test` и `build/allure-results-dbTest`, поэтому сохраняют окружение предыдущего UI-прогона.
 
-Если UI-тест упал, скачай из Allure **Playwright trace** для основного окна или **Playwright trace (session N)** для дополнительного. N — индекс параметра метода с нуля. Выбери нужный архив и открой его через `./gradlew :rfr-e2e:showTrace -Ptrace=путь/к/trace.zip`. Относительный путь отсчитывается от каталога запуска команды. Trace содержит снимки страницы, сетевые запросы и исходники, поэтому для PR используй скриншот нужного шага без данных входа.
+Задача `allureReport` очищает каталог отчёта и собирает его по [allurerc.mjs](allurerc.mjs). Категория `visual` объединяет падения с `ScreenshotMismatchError`, а `stand` — сетевые ошибки Playwright и подключения к MySQL. Следующая категория `data` выделяет ошибки SQL и ограничений БД со статусом `broken`. При совпадении нескольких правил выигрывает первое, поэтому недоступная БД остаётся в `stand`. Ошибки до запуска тестов, например при проверке миграций, попадают в глобальные ошибки.
+
+Обычный `e2e` исключает тег `known-issue`. Для проверки [#11](https://github.com/menand/rfr/issues/11) запусти `PhotoDeletionTest` отдельно командой выше, затем собери `allureReport`. Пока мок возвращает удалённое фото, Gradle завершает этот запуск с ошибкой. Allure относит к известным проблемам только совпадение ID теста и ошибки количества карточек после перезагрузки. В `failures.md` этот случай вынесен из счётчика новых падений. Файл `build/known-issues.json` создаётся заново при сборке отчёта. После исправления удаления сними тег и удали правило.
+
+В формах входа и регистрации `@Param(mode = MASKED)` помечает пароль и подтверждение. `SecretRedaction` заменяет их на `******` в JSON шагов теста и фикстур. Вложения Playwright, включая ZIP с сетевыми запросами, могут содержать исходные данные. Не публикуй их.
+
+[failures-plugin.mjs](failures-plugin.mjs) создаёт рядом с `index.html` файл `failures.md`. В нём тесты со статусами `failed` и `broken` сгруппированы по категории и первой строке ошибки. Для Playwright плагин берёт текст из `message='…'`, сокращает пути до двух последних сегментов и ограничивает заголовок 120 символами. Ссылки ведут на JSON результатов, фикстур и повторных запусков. В конце перечислены глобальные ошибки. Изменение плагина запускает пересборку отчёта при следующем вызове `allureReport`.
+
+Для разбора падений используй [rfr-failure-analysis](../.claude/skills/rfr-failure-analysis/SKILL.md). Если нужен **Playwright trace**, скачай его из Allure для основного окна или выбери **Playwright trace (session N)** для дополнительного. N — индекс параметра метода с нуля. Открой архив через `./gradlew :rfr-e2e:showTrace -Ptrace=путь/к/trace.zip`. Относительный путь отсчитывается от каталога запуска команды.
 
 ## Конфигурация
 
@@ -73,9 +83,10 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 | `stand` | `Stand` повторяет TCP- и HTTP-проверки только для ещё недоступных сервисов. |
 | `jupiter` | `UserExtension` обрабатывает `@User`, а `UsersQueueExtension` — `@StaticUser`. `SessionExtension` создаёт контекст для каждого `@Session`. `ThemeExtension` применяет `@Theme` до первой загрузки в основном контексте и в сессиях. Тема метода имеет приоритет над темой класса, включая внешний класс. `GqlStubsExtension` разрешает один параметр `GqlStubs` для основного контекста и регистрирует его в Store. `ScreenshotDiffExtension` прикладывает к Allure каждое расхождение скриншотов, включая ошибки внутри `assertAll`, их причины и подавленные исключения. Мишени `@ProbeTarget` запускает только EngineTestKit. Gradle исключает тег `probe-target` из всех трёх задач. Для намеренно падающих мишеней trace не пишется. |
 | `data` | `TestUser`, `UserRequest`, `TearDown` и ожидаемые данные ленты `MockPhoto` |
-| `data/fixture` | `UserRequest.fixture()` оборачивает `SingleUserFixture` в `UserWithRelationsFixture` для каждого запрошенного типа связи из `Relation`. JUnit Store хранит и закрывает корневую фикстуру. |
-| `session` | `GuestSession` и `UserSession`. При `@Session(useStubs = true)` метод `stubs()` возвращает `Optional` со стабами дополнительного контекста. Фикстуры в `session/fixture` открывают страницу, а после теста снимают стабы и закрывают контекст через `TearDown`. |
-| `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. `Migrations` вызывает валидацию Flyway. |
+| `data/fixture` | `UserRequest.fixture()` оборачивает `SingleUserFixture` в `UserWithRelationsFixture` для каждого запрошенного типа связи из `Relation`. `UserExtension` оборачивает корень в `AllureUserFixture`, который показывает создание и удаление пользователя вместе с SQL всего дерева в секциях подготовки и очистки теста. JUnit Store хранит и закрывает корневую фикстуру. |
+| `session` | `GuestSession` и `UserSession`. При `@Session(useStubs = true)` метод `stubs()` возвращает `Optional` со стабами дополнительного контекста. Store хранит `AllureSessionFixture` до начала входа. В Set up видны открытие гостевой страницы или вход пользователя, в Tear down — закрытие сессии. Вложенная фикстура снимает стабы и закрывает контекст через `TearDown`. |
+| `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. `P6DataSource` оборачивает пул Hikari. После подстановки параметров через `DefaultEventListener` слушатель `AllureSql` записывает запрос шагом теста или фикстуры, при ошибке добавляет статус `FAILED` и стек вызовов. `spy.properties` отключает запись `spy.log`. `Migrations` вызывает валидацию Flyway. |
+| `report` | `SecretRedaction` подключён через ServiceLoader к жизненному циклу тестов и контейнеров Allure. Перед записью JSON он заменяет значения параметров с режимом `HIDDEN` или `MASKED` на `******` в названиях, параметрах, сообщениях и стеках ошибок соответствующего теста или фикстуры, включая вложенные шаги. Вложения сохраняются отдельно и не обрабатываются. |
 | `utils` | `RandomDataUtils` генерирует случайные имена пользователей и пароли |
 | `visual` | `BaselineStore` хранит PNG в `<rfr.screenshotDir>/<ОС>/<браузер>/`. `ScreenshotAssertions` сравнивает изображения через `image-comparison` с допуском 0,03% различающихся пикселей по умолчанию. При несовпадении `ScreenshotMismatchError` передаёт эталон, текущий снимок и разницу в `ScreenshotDiff`. Если эталона нет или он обновлён, `MissingBaselineException` или `BaselineWrittenException` прерывает тест. |
 | `domain` | `Notification` задаёт тексты уведомлений, `ServerMessage` хранит текст ошибки сервера, `PeopleAction` — кнопки строки People, `FriendStatus` — набор кнопок и наличие плашки `Waiting...`. |

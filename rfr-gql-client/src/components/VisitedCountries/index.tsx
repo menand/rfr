@@ -107,6 +107,7 @@ export const VisitedCountries: FC<VisitedCountriesInterface> = ({stat, selectedC
             placement="bottom-start"
             enterTouchDelay={0}
             leaveTouchDelay={4000}
+            describeChild
             slotProps={{
                 popper: {role: "dialog", "aria-label": "Photos per country"},
                 tooltip: {
