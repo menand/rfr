@@ -5,6 +5,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public final class LandingPage {
   public static final String URL = TestConfig.frontUrl() + "/";
@@ -23,6 +24,13 @@ public final class LandingPage {
   @Step("Открыть гостевую страницу")
   public LandingPage open() {
     page.navigate(URL);
+    return this;
+  }
+
+  @Step("Проверить, что гостю доступны вход и регистрация")
+  public LandingPage checkThatLoginAvailable() {
+    assertThat(login).isVisible();
+    assertThat(register).isVisible();
     return this;
   }
 

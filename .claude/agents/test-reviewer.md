@@ -10,7 +10,7 @@ tools: Read, Grep, Glob, Bash
 
 - Не правь файлы и не применяй patch'и к рабочей копии.
 - Из Bash запускай только `git diff`, `git log`, `git show`, `git apply --check` и `./gradlew :rfr-e2e:test --tests …`.
-- `Page` и `BrowserContext` остаются за `@UsePlaywright`: не предлагай создавать или закрывать их в тестах и extension'ах.
+- Основным контекстом и страницей владеет `@UsePlaywright`. Дополнительный контекст создаёт `SessionExtension`, закрывает фикстура из `session/fixture`. Тест контексты не создаёт и не закрывает.
 
 ## Порядок работы
 

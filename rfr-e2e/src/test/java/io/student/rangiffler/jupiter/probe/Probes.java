@@ -8,6 +8,7 @@ import org.junit.platform.engine.reporting.ReportEntry;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
 final class Probes {
@@ -31,6 +32,13 @@ final class Probes {
         .flatMap(result -> result.getThrowable().stream())
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("Probe target did not fail"));
+  }
+
+  static String requiredEntry(Map<String, String> entries, String key) {
+    String value = entries.get(key);
+    assertNotNull(value, "Missing probe entry: " + key);
+    assertFalse(value.isBlank(), "Blank probe entry: " + key);
+    return value;
   }
 
   static Map<String, String> entries(EngineExecutionResults results) {

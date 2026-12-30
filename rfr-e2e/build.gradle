@@ -52,6 +52,9 @@ allure {
 }
 
 tasks.withType(Test).configureEach {
+    useJUnitPlatform {
+        excludeTags 'probe-target'
+    }
     environment 'PLAYWRIGHT_JAVA_SRC', System.getenv('PLAYWRIGHT_JAVA_SRC') ?: file('src/test/java').absolutePath
     if (name != 'e2e') {
         def results = layout.buildDirectory.dir("allure-results-${name}")
@@ -71,7 +74,6 @@ tasks.withType(Test).configureEach {
 
 test {
     failOnNoDiscoveredTests = false
-    useJUnitPlatform()
     doFirst {
         if (filter.commandLineIncludePatterns.empty) {
             options { excludeTags 'ui', 'db' }
