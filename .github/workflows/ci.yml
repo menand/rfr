@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - id: filter
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             shared:
@@ -138,6 +138,7 @@ jobs:
         run: ./gradlew e2e
         env:
           RFR_STAND_TIMEOUT: 300
+          RFR_ACTION_TIMEOUT: 15
       - name: Run JUnit probes against the migrated databases
         run: ./gradlew :rfr-e2e:dbTest
       - name: Upload JUnit reports
