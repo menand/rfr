@@ -87,15 +87,26 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
     TestUser user = annotated ? UserExtension.user(context, index) : null;
     BrowserContext browser = BrowserExtension.getOrCreateBrowser(context)
         .newContext(new BrowserOptions().getOptions().contextOptions);
-    SessionFixture<?> fixture = annotated ? new UserSessionFixture(browser, user) : new GuestSessionFixture(browser);
-    context.getStore(NAMESPACE).put(key(index), fixture);
-    BrowserTimeoutExtension.apply(browser);
+    SessionFixture<?> fixture = registerSession(browser, context, index, user);
     if (!context.getTags().contains("probe-target")) {
       Tracing tracing = browser.tracing();
       BrowserTraceExtension.start(tracing);
       context.getStore(NAMESPACE).put("trace-" + index, tracing);
     }
     fixture.create();
+  }
+
+  static SessionFixture<?> registerSession(BrowserContext browser, ExtensionContext context, int index, TestUser user) {
+    try {
+      BrowserTimeoutExtension.apply(browser);
+      SessionFixture<?> fixture = user != null ? new UserSessionFixture(browser, user) : new GuestSessionFixture(browser);
+      context.getStore(NAMESPACE).put(key(index), fixture);
+      return fixture;
+    } catch (RuntimeException | Error failure) {
+      try (browser) {
+        throw failure;
+      }
+    }
   }
 
   private static String key(int index) {
