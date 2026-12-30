@@ -42,5 +42,8 @@ class GqlStubsCleanupTest {
     assertEquals(handlers, attempted);
     assertSame(first, failure);
     assertArrayEquals(new Throwable[]{second}, failure.getSuppressed());
+
+    stubs.close();
+    assertEquals(handlers, attempted);
   }
 }
