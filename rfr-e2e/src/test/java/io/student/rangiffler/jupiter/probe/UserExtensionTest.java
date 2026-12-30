@@ -5,10 +5,10 @@ import io.student.rangiffler.data.db.ApiProfile;
 import io.student.rangiffler.data.db.AuthAccount;
 import io.student.rangiffler.data.db.Friendship;
 import io.student.rangiffler.data.db.FriendshipStatus;
+import io.student.rangiffler.data.db.Friendships;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
-import java.util.HashMap;
+import java.util.EnumSet;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,15 +16,14 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
-import org.junit.platform.engine.TestExecutionResult;
-import org.junit.platform.engine.reporting.ReportEntry;
-import org.junit.platform.testkit.engine.EngineExecutionResults;
-import org.junit.platform.testkit.engine.EngineTestKit;
+import static io.student.rangiffler.jupiter.probe.Probes.entries;
+import static io.student.rangiffler.jupiter.probe.Probes.failure;
+import static io.student.rangiffler.jupiter.probe.Probes.run;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @Tag("engine-probe")
 @DisplayName("UserExtension")
@@ -60,6 +59,19 @@ class UserExtensionTest {
   }
 
   @Test
+  @DisplayName("Исходящая заявка имеет статус PENDING и удаляется вместе с профилем приглашённого")
+  void outcomeInvitationIsPendingUntilTestEnds() {
+    Map<String, String> entries = runAndReturnEntries(OutcomeInvitation.class);
+    assertEquals("1", entries.get("outcomeInvitations"));
+    assertEquals("true", entries.get("pending"));
+    String inviteeId = requiredEntry(entries, "inviteeId");
+    assertFalse(new Friendships(inviteeId, EnumSet.allOf(FriendshipStatus.class)).exists(),
+        "Outgoing invitation was not removed after the test");
+    assertFalse(new ApiProfile(requiredEntry(entries, "invitee")).exists(),
+        "Invitee profile was not removed after the test");
+  }
+
+  @Test
   @DisplayName("В параметр приходит пользователь с запрошенными друзьями")
   void resolvedUserCarriesFriends() {
     assertEquals("1", runAndReturnEntries(Observed.class).get("friends"), "Resolved user did not carry the requested friends");
@@ -76,35 +88,39 @@ class UserExtensionTest {
   @DisplayName("После теста пользователя нет в auth")
   void accountIsRemovedAfterTest() {
     Map<String, String> entries = runAndReturnEntries(Observed.class);
-    assertFalse(new AuthAccount(entries.get("username"), entries.get("password")).exists(),
+    assertFalse(new AuthAccount(requiredEntry(entries, "username"), requiredEntry(entries, "password")).exists(),
         "Account was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля нет в api")
   void profileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("username")).exists(),
+    assertFalse(new ApiProfile(requiredEntry(runAndReturnEntries(Observed.class), "username")).exists(),
         "Profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля друга нет в api")
   void friendProfileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("friend")).exists(),
+    assertFalse(new ApiProfile(requiredEntry(runAndReturnEntries(Observed.class), "friend")).exists(),
         "Friend profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После теста профиля пригласившего нет в api")
   void inviterProfileIsRemovedAfterTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Observed.class).get("inviter")).exists(),
+    assertFalse(new ApiProfile(requiredEntry(runAndReturnEntries(Observed.class), "inviter")).exists(),
         "Inviter profile was not removed after the test");
   }
 
   @Test
   @DisplayName("После упавшего теста профиля нет в api")
   void profileIsRemovedAfterFailedTest() {
-    assertFalse(new ApiProfile(runAndReturnEntries(Failing.class).get("username")).exists(),
+    var failed = run(Failing.class);
+    assertEquals(1, failed.testEvents().failed().count());
+    String username = requiredEntry(entries(failed), "username");
+    assertEquals("Probe target fails on purpose", failure(failed).getMessage());
+    assertFalse(new ApiProfile(username).exists(),
         "Profile was not removed after the failed test");
   }
 
@@ -123,6 +139,12 @@ class UserExtensionTest {
   }
 
   @Test
+  @DisplayName("Отрицательное число исходящих заявок отклоняется до создания пользователя")
+  void negativeOutcomeInvitationsFailTest() {
+    assertInstanceOf(IllegalArgumentException.class, failure(NegativeOutcomeInvitations.class));
+  }
+
+  @Test
   @DisplayName("TestUser без @User не резолвится")
   void userWithoutAnnotationIsNotResolved() {
     assertInstanceOf(ParameterResolutionException.class, failure(Unannotated.class),
@@ -136,27 +158,17 @@ class UserExtensionTest {
         "@User in @BeforeEach parameter was resolved");
   }
 
-  private EngineExecutionResults run(Class<?> target) {
-    return EngineTestKit.engine("junit-jupiter")
-        .configurationParameter(ProbeTargetCondition.PARAMETER, "true")
-        .selectors(selectClass(target))
-        .execute();
+  private String requiredEntry(Map<String, String> entries, String key) {
+    String value = entries.get(key);
+    assertNotNull(value, "Missing probe entry: " + key);
+    assertFalse(value.isBlank(), "Blank probe entry: " + key);
+    return value;
   }
 
   private Map<String, String> runAndReturnEntries(Class<?> target) {
-    Map<String, String> entries = new HashMap<>();
-    run(target).allEvents().reportingEntryPublished().stream()
-        .map(event -> event.getRequiredPayload(ReportEntry.class))
-        .forEach(entry -> entries.putAll(entry.getKeyValuePairs()));
-    return entries;
-  }
-
-  private Throwable failure(Class<?> target) {
-    return run(target).testEvents().failed().stream()
-        .map(event -> event.getRequiredPayload(TestExecutionResult.class))
-        .flatMap(result -> result.getThrowable().stream())
-        .findFirst()
-        .orElseThrow(() -> new IllegalStateException("Probe target " + target.getSimpleName() + " did not fail"));
+    var results = run(target);
+    assertEquals(1, results.testEvents().succeeded().count(), target.getSimpleName());
+    return entries(results);
   }
 
   @ProbeTarget
@@ -183,6 +195,20 @@ class UserExtensionTest {
   }
 
   @ProbeTarget
+  static final class OutcomeInvitation {
+    @Test
+    void observe(TestReporter reporter, @User(outcomeInvitations = 1) TestUser user) {
+      TestUser invitee = user.outcomeInvitations().getFirst();
+      reporter.publishEntry(Map.of(
+          "inviteeId", new ApiProfile(invitee.username()).id(),
+          "invitee", invitee.username(),
+          "outcomeInvitations", String.valueOf(user.outcomeInvitations().size()),
+          "pending", String.valueOf(
+              new Friendship(user.username(), invitee.username(), FriendshipStatus.PENDING).exists())));
+    }
+  }
+
+  @ProbeTarget
   static final class Failing {
     @Test
     void fail(TestReporter reporter, @User TestUser user) {
@@ -203,6 +229,13 @@ class UserExtensionTest {
   static final class NegativeFriends {
     @Test
     void observe(@User(friends = -1) TestUser user) {
+    }
+  }
+
+  @ProbeTarget
+  static final class NegativeOutcomeInvitations {
+    @Test
+    void observe(@User(outcomeInvitations = -1) TestUser user) {
     }
   }
 

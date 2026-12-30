@@ -8,6 +8,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 ./gradlew :rfr-e2e:installPlaywright                      # один раз: браузер Chromium
 ./gradlew :rfr-e2e:test                                   # тесты без тега ui
 ./gradlew :rfr-e2e:test --tests '*UserExtensionTest'      # проверки JUnit без браузера
+./gradlew :rfr-e2e:test --tests '*UsersQueueExtensionTest' # пул без БД и браузера
+./gradlew :rfr-e2e:e2e --tests '*TabTest'                # вкладки People
 ./gradlew e2e
 ./gradlew :rfr-e2e:e2e --tests '*RegistrationTest'
 ./gradlew :rfr-e2e:e2e --tests '*MainPageTest'
@@ -38,8 +40,8 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
-| `jupiter` | `UserExtension` обрабатывает `@User`. `ProbeTargetCondition` разрешает запуск мишеней `@ProbeTarget` только внутри EngineTestKit в `UserExtensionTest`. |
-| `data` | `UserRequest.fixture()` оборачивает `SingleUserFixture` декораторами `UserWithFriendsFixture` и `UserWithIncomeInvitationsFixture`. JUnit Store хранит и закрывает корневую фикстуру. |
+| `jupiter` | `UserExtension` обрабатывает `@User`, а `UsersQueueExtension` — `@StaticUser`. Мишени `@ProbeTarget` запускаются через EngineTestKit в тестах этих расширений. |
+| `data` | `UserRequest.fixture()` оборачивает `SingleUserFixture` в `UserWithRelationsFixture` для каждого запрошенного типа связи из `Relation`. JUnit Store хранит и закрывает корневую фикстуру. |
 | `data/db` | Объекты `AuthAccount`, `ApiProfile`, `Friendship` и `Friendships` работают с SQL через `Jdbc` и `Databases`. |
 | `utils` | `RandomDataUtils` генерирует случайные имена пользователей и пароли |
 | `ui` | `page` — Page Objects, `component` — общие части страниц |
@@ -47,6 +49,10 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UsePlaywright`),
 
 Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
 
+Для `@User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1)` тест получает друга, отправителя входящей заявки и получателя исходящей. Каждый доступен в соответствующем списке `TestUser`.
+
+Для сценариев без создания данных `@StaticUser` берёт одного из трёх пользователей общей очереди на срок теста. В учебном пуле пары сгенерированы в памяти и не зарегистрированы на стенде. Если за две секунды никто не освободился, тест завершается с ошибкой.
+
 ## Агент
 
-Для Page Objects используй `rfr-page-objects`, для проверки владения ресурсами — `rfr-test-review`. В Codex и Claude Code ревью можно поручить субагенту `test-reviewer`. Проверяй роли и доступные имена через Playwright MCP и подтверждай результат запуском теста в Gradle.
+Для Page Objects используй `rfr-page-objects`, для подготовки данных — `rfr-test-data`, для проверки владения ресурсами — `rfr-test-review`. В Codex и Claude Code ревью можно поручить субагенту `test-reviewer`. Проверяй роли и доступные имена через Playwright MCP и подтверждай результат запуском теста в Gradle.

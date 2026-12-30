@@ -1,0 +1,44 @@
+package io.student.rangiffler.jupiter.probe;
+
+import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
+import java.util.HashMap;
+import java.util.Map;
+import org.junit.platform.engine.TestExecutionResult;
+import org.junit.platform.engine.reporting.ReportEntry;
+import org.junit.platform.testkit.engine.EngineExecutionResults;
+import org.junit.platform.testkit.engine.EngineTestKit;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
+
+final class Probes {
+  private Probes() {
+  }
+
+  static EngineExecutionResults run(Class<?> target) {
+    return EngineTestKit.engine("junit-jupiter")
+        .configurationParameter(ProbeTargetCondition.PARAMETER, "true")
+        .selectors(selectClass(target))
+        .execute();
+  }
+
+  static Throwable failure(Class<?> target) {
+    return failure(run(target));
+  }
+
+  static Throwable failure(EngineExecutionResults results) {
+    return results.testEvents().failed().stream()
+        .map(event -> event.getRequiredPayload(TestExecutionResult.class))
+        .flatMap(result -> result.getThrowable().stream())
+        .findFirst()
+        .orElseThrow(() -> new IllegalStateException("Probe target did not fail"));
+  }
+
+  static Map<String, String> entries(EngineExecutionResults results) {
+    Map<String, String> entries = new HashMap<>();
+    results.allEvents().reportingEntryPublished().stream()
+        .map(event -> event.getRequiredPayload(ReportEntry.class))
+        .forEach(entry -> entries.putAll(entry.getKeyValuePairs()));
+    assertFalse(entries.isEmpty(), "Probe did not publish any entries");
+    return entries;
+  }
+}

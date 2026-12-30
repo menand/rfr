@@ -12,14 +12,16 @@ public final class ApiProfile implements Row {
     this.username = username;
   }
 
+  public String id() {
+    return api.sql(Jdbc.sql("api/select-profile-id.sql"))
+        .param("username", username)
+        .query(String.class)
+        .optional()
+        .orElseThrow(() -> new IllegalStateException("Profile " + username + " does not exist"));
+  }
+
   public Friendships friendships(Set<FriendshipStatus> statuses) {
-    return new Friendships(
-        api.sql(Jdbc.sql("api/select-profile-id.sql"))
-            .param("username", username)
-            .query(String.class)
-            .optional()
-            .orElseThrow(() -> new IllegalStateException("Profile " + username + " does not exist")),
-        statuses);
+    return new Friendships(id(), statuses);
   }
 
   @Override
