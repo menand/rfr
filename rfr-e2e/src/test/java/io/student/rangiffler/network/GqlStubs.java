@@ -61,6 +61,7 @@ public final class GqlStubs implements AutoCloseable {
         }
       }
     }
+    operations.clear();
     if (first != null) {
       throw first;
     }
