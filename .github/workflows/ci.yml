@@ -77,7 +77,9 @@ jobs:
         working-directory: rfr-gql-client
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
+        env:
+          NODE_OPTIONS: --trace-deprecation
         with:
           node-version: 22
           cache: npm
@@ -117,7 +119,7 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -161,3 +163,23 @@ jobs:
           path: |
             ${{ runner.temp }}/rfr-backends.log
             ${{ runner.temp }}/rfr-frontend.log
+
+      - name: Check for one-time baseline request
+        id: capture
+        if: github.event.pull_request.number == 13
+        run: |
+          if git fetch --depth=1 origin "${{ github.event.pull_request.head.sha }}" && git log -1 --format=%s FETCH_HEAD | grep -Fq '[capture-linux]'; then
+            echo "requested=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Capture Linux Chromium candidates in an isolated directory
+        if: steps.capture.outputs.requested == 'true'
+        run: ./gradlew e2e --tests '*VisualTest*' -Drfr.updateScreenshots=true -Drfr.screenshotDir="$RUNNER_TEMP/candidates"
+        env:
+          RFR_STAND_TIMEOUT: 300
+          RFR_ACTION_TIMEOUT: 15
+      - uses: actions/upload-artifact@v7
+        if: steps.capture.outputs.requested == 'true'
+        with:
+          name: linux-chromium-baselines
+          path: ${{ runner.temp }}/candidates/linux/chromium/*.png
+          if-no-files-found: error
