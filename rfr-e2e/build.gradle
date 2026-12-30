@@ -1,6 +1,9 @@
 plugins {
-    id 'io.qameta.allure' version '4.3.0'
+    id 'io.qameta.allure' version '4.3.0' apply false
 }
+
+apply plugin: 'io.qameta.allure-adapter-base'
+apply plugin: 'io.qameta.allure-report'
 
 group = 'io.student'
 version = '1.0.0'
@@ -8,6 +11,7 @@ version = '1.0.0'
 def allureJavaVersion = '3.0.0'
 def allureReportVersion = '3.17.0'
 def aspectJVersion = '1.9.25.1'
+def flywayVersion = rootProject.project(':rfr-api').flywayVersion
 def junitVersion = '6.1.3'
 def playwrightVersion = '1.63.0'
 
@@ -31,6 +35,8 @@ dependencies {
 
     testImplementation "org.springframework:spring-jdbc"
     testImplementation "org.springframework.security:spring-security-crypto"
+    testImplementation "org.flywaydb:flyway-core:$flywayVersion"
+    testRuntimeOnly "org.flywaydb:flyway-mysql:$flywayVersion"
     testImplementation "com.zaxxer:HikariCP"
     testRuntimeOnly "com.mysql:mysql-connector-j"
 
@@ -42,12 +48,20 @@ dependencies {
 
 allure {
     version = allureReportVersion
-    adapter {
-        autoconfigure.set(false)
-    }
 }
 
 tasks.withType(Test).configureEach {
+    if (name != 'e2e') {
+        def results = layout.buildDirectory.dir("allure-results-${name}")
+        outputs.dir(results)
+        systemProperty 'allure.results.directory', results.get().asFile.absolutePath
+    }
+    systemProperty 'rfr.commit', providers.exec {
+        commandLine 'git', 'rev-parse', '--short', 'HEAD'
+        ignoreExitValue = true
+    }.standardOutput.asText.get().trim()
+    systemProperty 'rfr.authMigrations', rootProject.file('rfr-auth/src/main/resources/db/migration/rangiffler-auth').absolutePath
+    systemProperty 'rfr.apiMigrations', rootProject.file('rfr-api/src/main/resources/db/migration/rangiffler-api').absolutePath
     systemProperties System.getProperties().findAll { key, value -> key.toString().startsWith('rfr.') }
     jvmArgumentProviders.add({ ["-javaagent:${configurations.agent.singleFile}"] } as CommandLineArgumentProvider)
     outputs.upToDateWhen { false }
@@ -58,28 +72,33 @@ test {
     useJUnitPlatform()
     doFirst {
         if (filter.commandLineIncludePatterns.empty) {
-            options { excludeTags 'ui' }
+            options { excludeTags 'ui', 'db' }
         }
     }
 }
 
-def waitForStand = tasks.register('waitForStand', Exec) {
+tasks.register('dbTest', Test) {
     group = 'verification'
-    description = 'Waits until MySQL, rfr-auth, rfr-api and the front respond'
-    workingDir = rootProject.projectDir
-    commandLine 'scripts/wait-for-stand.sh'
+    description = 'Runs JUnit probes against the migrated MySQL schemas'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'db'
+    }
 }
 
-tasks.register('e2e', Test) {
+def e2e = tasks.register('e2e', Test) {
     group = 'verification'
     description = 'Runs UI tests against a running stand'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'rfr.migrationCheck', 'true'
     useJUnitPlatform {
         includeTags 'ui'
     }
-    dependsOn waitForStand
 }
+
+allure.adapter.gatherResultsFrom(e2e)
 
 tasks.register('installPlaywright', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath

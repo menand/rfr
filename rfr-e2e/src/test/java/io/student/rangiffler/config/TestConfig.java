@@ -1,9 +1,15 @@
 package io.student.rangiffler.config;
 
+import java.net.URI;
+import java.time.Duration;
 import java.util.Locale;
 
 public final class TestConfig {
   private TestConfig() {
+  }
+
+  public static String commit() {
+    return value("commit", "unknown");
   }
 
   public static String frontUrl() {
@@ -18,8 +24,24 @@ public final class TestConfig {
     return value("apiUrl", "http://localhost:8081");
   }
 
+  private static String dbUrl() {
+    return value("dbUrl", "jdbc:mysql://localhost:3306");
+  }
+
   public static String dbUrl(String schema) {
-    return value("dbUrl", "jdbc:mysql://localhost:3306") + "/" + schema + "?serverTimezone=UTC";
+    return dbUrl() + "/" + schema + "?serverTimezone=UTC";
+  }
+
+  public static URI dbAddress() {
+    return URI.create(dbUrl().replaceFirst("^jdbc:", ""));
+  }
+
+  public static boolean standCheck() {
+    return Boolean.parseBoolean(value("standCheck", "true"));
+  }
+
+  public static Duration standTimeout() {
+    return Duration.ofSeconds(Long.parseLong(value("standTimeout", "180")));
   }
 
   public static String dbUser() {
@@ -28,6 +50,18 @@ public final class TestConfig {
 
   public static String dbPassword() {
     return value("dbPassword", "secret");
+  }
+
+  public static boolean migrationCheck() {
+    return Boolean.parseBoolean(value("migrationCheck", "false"));
+  }
+
+  public static String authMigrations() {
+    return value("authMigrations", "../rfr-auth/src/main/resources/db/migration/rangiffler-auth");
+  }
+
+  public static String apiMigrations() {
+    return value("apiMigrations", "../rfr-api/src/main/resources/db/migration/rangiffler-api");
   }
 
   public static String browser() {

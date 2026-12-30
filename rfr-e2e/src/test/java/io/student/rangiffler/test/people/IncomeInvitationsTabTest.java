@@ -15,7 +15,8 @@ import org.junit.jupiter.api.Test;
 class IncomeInvitationsTabTest {
   @Test
   @DisplayName("В списке только отправитель заявки основному пользователю")
-  void listsOnlyInviters(Page page, @User(incomeInvitations = 1) TestUser user,
+  void listsOnlyInviters(Page page,
+                         @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user,
                          @User(incomeInvitations = 1) TestUser outsider) {
     PeopleLogin.open(page, user).clickIncomeInvitations()
         .checkThatPeople(List.of(user.incomeInvitations().getFirst().username()));

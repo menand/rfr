@@ -32,8 +32,16 @@ wait_for() {
     exit 1
 }
 
+wait_for_http() {
+    local service=$1
+    shift
+    wait_for "$service" bash -c '
+        status=$(curl -sS -m 5 -o /dev/null -w "%{http_code}" "$@") && [[ $status == 200 ]]
+    ' _ "$@"
+}
+
 wait_for MySQL bash -c 'exec 3<>/dev/tcp/127.0.0.1/3306'
-wait_for rfr-auth curl -fsS -m 5 http://localhost:9001/.well-known/openid-configuration
-wait_for rfr-api curl -sS -m 5 -X POST -H 'Content-Type: application/json' \
+wait_for_http rfr-auth http://localhost:9001/.well-known/openid-configuration
+wait_for_http rfr-api -H 'Content-Type: application/json' \
     -d '{"query":"{__typename}"}' http://localhost:8081/graphql
-wait_for rfr-gql-client curl -fsS -m 5 http://localhost:3001
+wait_for_http rfr-gql-client http://localhost:3001
