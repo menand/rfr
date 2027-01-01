@@ -27,7 +27,7 @@ class SessionSetupTest {
         });
 
     var failure = assertThrows(IllegalStateException.class,
-        () -> SessionExtension.registerSession(browser, null, 0, null));
+        () -> SessionExtension.registerSession(browser, null, 0, null, false));
 
     assertSame(setup, failure);
     assertArrayEquals(new Throwable[]{close}, failure.getSuppressed());

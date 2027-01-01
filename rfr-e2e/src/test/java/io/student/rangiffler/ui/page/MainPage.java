@@ -7,6 +7,7 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.HeaderComponent;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class MainPage {
   public static final String URL = TestConfig.frontUrl() + "/my-travels";
@@ -41,13 +42,14 @@ public final class MainPage {
 
   @Step("Проверить основные элементы главной страницы")
   public MainPage checkThatMainElementsVisible() {
-    assertThat(travelsMap).isVisible();
-    assertThat(photos).isVisible();
-    assertThat(onlyMine).isVisible();
-    assertThat(onlyMine).hasAttribute("aria-pressed", "true");
-    assertThat(withFriends).isVisible();
-    assertThat(addPhoto).isVisible();
-    header.checkThatVisible();
+    assertAll("Главная страница не показывает карту путешествий, ленту с выбранным фильтром Only my и верхнюю панель",
+        () -> assertThat(travelsMap).isVisible(),
+        () -> assertThat(photos).isVisible(),
+        () -> assertThat(onlyMine).isVisible(),
+        () -> assertThat(onlyMine).hasAttribute("aria-pressed", "true"),
+        () -> assertThat(withFriends).isVisible(),
+        () -> assertThat(addPhoto).isVisible(),
+        header::checkThatVisible);
     return this;
   }
 

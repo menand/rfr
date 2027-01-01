@@ -4,6 +4,7 @@ import com.microsoft.playwright.junit.UsePlaywright;
 import io.student.rangiffler.jupiter.extension.BrowserOptions;
 import io.student.rangiffler.jupiter.extension.BrowserTimeoutExtension;
 import io.student.rangiffler.jupiter.extension.BrowserTraceExtension;
+import io.student.rangiffler.jupiter.extension.GqlStubsExtension;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -15,6 +16,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @Retention(RetentionPolicy.RUNTIME)
 @Tag("ui")
 @UsePlaywright(BrowserOptions.class)
-@ExtendWith({BrowserTimeoutExtension.class, BrowserTraceExtension.class})
+@ExtendWith({BrowserTimeoutExtension.class, BrowserTraceExtension.class, GqlStubsExtension.class})
 public @interface UiTest {
 }

@@ -3,6 +3,11 @@ package io.student.rangiffler.jupiter.probe;
 import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.reporting.ReportEntry;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
@@ -20,6 +25,20 @@ final class Probes {
         .configurationParameter(ProbeTargetCondition.PARAMETER, "true")
         .selectors(selectClass(target))
         .execute();
+  }
+
+  static EngineExecutionResults runInOwnThread(Class<?> target) {
+    ExecutorService thread = Executors.newSingleThreadExecutor();
+    try {
+      return thread.submit(() -> run(target)).get(3, TimeUnit.MINUTES);
+    } catch (InterruptedException interruption) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("Interrupted while probe target " + target.getSimpleName() + " ran", interruption);
+    } catch (ExecutionException | TimeoutException failure) {
+      throw new IllegalStateException("Probe target " + target.getSimpleName() + " did not finish in its own thread", failure);
+    } finally {
+      thread.shutdownNow();
+    }
   }
 
   static Throwable failure(Class<?> target) {

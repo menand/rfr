@@ -7,6 +7,7 @@ import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
@@ -15,6 +16,7 @@ import io.student.rangiffler.session.fixture.UserSessionFixture;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Parameter;
+import java.util.Optional;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
@@ -85,9 +87,10 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
     }
 
     TestUser user = annotated ? UserExtension.user(context, index) : null;
+    boolean useStubs = parameter.getAnnotation(Session.class).useStubs();
     BrowserContext browser = BrowserExtension.getOrCreateBrowser(context)
         .newContext(new BrowserOptions().getOptions().contextOptions);
-    SessionFixture<?> fixture = registerSession(browser, context, index, user);
+    SessionFixture<?> fixture = registerSession(browser, context, index, user, useStubs);
     if (!context.getTags().contains("probe-target")) {
       Tracing tracing = browser.tracing();
       BrowserTraceExtension.start(tracing);
@@ -96,10 +99,14 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
     fixture.create();
   }
 
-  static SessionFixture<?> registerSession(BrowserContext browser, ExtensionContext context, int index, TestUser user) {
+  static SessionFixture<?> registerSession(BrowserContext browser, ExtensionContext context, int index,
+                                           TestUser user, boolean useStubs) {
     try {
       BrowserTimeoutExtension.apply(browser);
-      SessionFixture<?> fixture = user != null ? new UserSessionFixture(browser, user) : new GuestSessionFixture(browser);
+      Optional<GqlStubs> stubs = useStubs ? Optional.of(new GqlStubs(browser)) : Optional.empty();
+      SessionFixture<?> fixture = user != null
+          ? new UserSessionFixture(browser, user, stubs)
+          : new GuestSessionFixture(browser, stubs);
       context.getStore(NAMESPACE).put(key(index), fixture);
       return fixture;
     } catch (RuntimeException | Error failure) {

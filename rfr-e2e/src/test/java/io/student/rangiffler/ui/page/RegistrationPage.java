@@ -7,6 +7,7 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.CredentialsForm;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class RegistrationPage {
   public static final String URL = TestConfig.authUrl() + "/register";
@@ -57,8 +58,9 @@ public final class RegistrationPage {
 
   @Step("Проверить успешную регистрацию")
   public RegistrationPage checkThatRegistrationSucceeded() {
-    assertThat(success).isVisible();
-    assertThat(signIn).isVisible();
+    assertAll("Страница регистрации не подтверждает успешную регистрацию и не предлагает войти",
+        () -> assertThat(success).isVisible(),
+        () -> assertThat(signIn).isVisible());
     return this;
   }
 

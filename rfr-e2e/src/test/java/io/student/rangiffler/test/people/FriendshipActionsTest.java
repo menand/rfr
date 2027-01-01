@@ -2,11 +2,11 @@ package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.session.UserSession;
-import io.student.rangiffler.ui.component.Notification;
 import io.student.rangiffler.ui.page.PeoplePage;
 import io.student.rangiffler.ui.page.PeopleTab;
 import java.util.List;

@@ -12,11 +12,6 @@ import io.student.rangiffler.jupiter.extension.SessionExtension;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -30,6 +25,7 @@ import org.junit.platform.testkit.engine.EngineExecutionResults;
 import static io.student.rangiffler.jupiter.probe.Probes.entries;
 import static io.student.rangiffler.jupiter.probe.Probes.failure;
 import static io.student.rangiffler.jupiter.probe.Probes.requiredEntry;
+import static io.student.rangiffler.jupiter.probe.Probes.runInOwnThread;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -42,7 +38,7 @@ class SessionExtensionTest {
   @Test
   @DisplayName("Гостевая сессия открывает отдельный контекст и закрывает его после теста")
   void guestSessionOpensAndClosesSecondContext() {
-    var results = run(SessionGuest.class);
+    var results = runInOwnThread(SessionGuest.class);
     results.testEvents().assertStatistics(stats -> stats.succeeded(2));
     var entries = entries(results);
     assertEquals("2", entries.get("contextsDuring"));
@@ -52,7 +48,7 @@ class SessionExtensionTest {
   @Test
   @DisplayName("Пользователь входит через UI, после теста закрывается контекст и удаляется аккаунт")
   void userSessionSignsInAndReleasesResources() {
-    var results = run(SessionUser.class);
+    var results = runInOwnThread(SessionUser.class);
     results.testEvents().assertStatistics(stats -> stats.succeeded(2));
     assertEquals("true", entries(results).get("account"));
     assertResourcesReleased(results);
@@ -61,7 +57,7 @@ class SessionExtensionTest {
   @Test
   @DisplayName("Сессия пользователя и @User TestUser получают разных пользователей")
   void sessionAndMainUserDiffer() {
-    var results = run(SessionBesideMainUser.class);
+    var results = runInOwnThread(SessionBesideMainUser.class);
     results.testEvents().assertStatistics(stats -> stats.succeeded(1));
     var entries = entries(results);
     assertNotEquals(requiredEntry(entries, "main"), requiredEntry(entries, "session"));
@@ -70,7 +66,7 @@ class SessionExtensionTest {
   @Test
   @DisplayName("После падения теста закрывается контекст и удаляется аккаунт")
   void failedSessionReleasesResources() {
-    var results = run(SessionFailing.class);
+    var results = runInOwnThread(SessionFailing.class);
     assertEquals("Probe target fails on purpose", failure(results).getMessage());
     assertResourcesReleased(results);
   }
@@ -78,7 +74,7 @@ class SessionExtensionTest {
   @Test
   @DisplayName("UserSession без @User отклоняется без открытия контекста")
   void userSessionWithoutUserFailsTest() {
-    var results = run(SessionUserWithoutUser.class);
+    var results = runInOwnThread(SessionUserWithoutUser.class);
     assertInstanceOf(ExtensionConfigurationException.class, failure(results));
     assertEquals("1", entries(results).get("contextsAfter"));
   }
@@ -86,7 +82,7 @@ class SessionExtensionTest {
   @Test
   @DisplayName("GuestSession с @User отклоняется без утечки контекста и аккаунта")
   void guestSessionWithUserFailsTest() {
-    var results = run(SessionGuestWithUser.class);
+    var results = runInOwnThread(SessionGuestWithUser.class);
     assertInstanceOf(ExtensionConfigurationException.class, failure(results));
     assertResourcesReleased(results);
   }
@@ -94,7 +90,7 @@ class SessionExtensionTest {
   @Test
   @DisplayName("SessionExtension над классом не открывает контекст тесту без @Session")
   void testWithoutSessionGetsNoContext() {
-    var results = run(SessionAbsent.class);
+    var results = runInOwnThread(SessionAbsent.class);
     results.testEvents().assertStatistics(stats -> stats.succeeded(1));
     assertEquals("1", entries(results).get("contextsDuring"));
   }
@@ -105,20 +101,6 @@ class SessionExtensionTest {
     String username = requiredEntry(entries, "username");
     assertFalse(new AuthAccount(username, requiredEntry(entries, "password")).exists());
     assertFalse(new ApiProfile(username).exists());
-  }
-
-  private EngineExecutionResults run(Class<?> target) {
-    ExecutorService thread = Executors.newSingleThreadExecutor();
-    try {
-      return thread.submit(() -> Probes.run(target)).get(3, TimeUnit.MINUTES);
-    } catch (InterruptedException interruption) {
-      Thread.currentThread().interrupt();
-      throw new IllegalStateException("Interrupted while probe target " + target.getSimpleName() + " ran", interruption);
-    } catch (ExecutionException | TimeoutException failure) {
-      throw new IllegalStateException("Probe target " + target.getSimpleName() + " did not finish in its own thread", failure);
-    } finally {
-      thread.shutdownNow();
-    }
   }
 }
 

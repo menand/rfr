@@ -2,9 +2,9 @@ package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.ui.component.PeopleAction;
 import io.student.rangiffler.ui.page.PeopleTab;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -27,8 +27,7 @@ class OutcomeInvitationsTabTest {
   void invitationIsWaitingAndCancellable(Page page, @User(outcomeInvitations = 1) TestUser user) {
     String username = user.outcomeInvitations().getFirst().username();
     PeopleLogin.open(page, user).openTab(PeopleTab.OUTCOME_INVITATIONS).table()
-        .row(username).checkThatWaiting()
-        .checkThatActions(PeopleAction.CANCEL);
+        .row(username).checkThatStatus(FriendStatus.INVITATION_SENT);
   }
 
   @Test
