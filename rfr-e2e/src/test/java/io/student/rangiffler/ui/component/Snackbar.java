@@ -5,6 +5,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.domain.Notification;
+import io.student.rangiffler.domain.ServerMessage;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public final class Snackbar {
@@ -19,9 +20,9 @@ public final class Snackbar {
     return checkText(notification.text());
   }
 
-  @Step("Проверить уведомление с текстом сервера: {text}")
-  public Snackbar checkThatShown(String text) {
-    return checkText(text);
+  @Step("Проверить уведомление с текстом сервера: {message}")
+  public Snackbar checkThatShown(ServerMessage message) {
+    return checkText(message.text());
   }
 
   private Snackbar checkText(String text) {

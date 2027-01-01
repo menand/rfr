@@ -3,10 +3,14 @@ package io.student.rangiffler.ui.page;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.Snackbar;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 import java.nio.file.Path;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -119,6 +123,15 @@ public final class ProfilePage {
   @Step("Проверить выбранную страну: {countryName}")
   public ProfilePage checkThatLocation(String countryName) {
     assertThat(location).hasText(countryName);
+    return this;
+  }
+
+  @Step("Проверить скриншот профиля по эталону {name}")
+  public ProfilePage checkThatScreenshot(String name) {
+    Locator card = page.getByTestId("profile-card");
+    card.getByRole(AriaRole.IMG).all().forEach(image -> assertThat(image).hasJSProperty("complete", true));
+    new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, card.screenshot(
+        new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)));
     return this;
   }
 

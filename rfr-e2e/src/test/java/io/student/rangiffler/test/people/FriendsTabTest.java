@@ -31,6 +31,16 @@ class FriendsTabTest {
   }
 
   @Test
+  @DisplayName("Строка друга совпадает с ARIA-снимком")
+  void friendRowMatchesAriaSnapshot(Page page, @User(friends = 1) TestUser user) {
+    PeopleLogin.open(page, user)
+        .openTab(PeopleTab.FRIENDS)
+        .table()
+        .row(user.friends().getFirst().username())
+        .checkThatAriaSnapshot("Russian Federation", FriendStatus.FRIEND);
+  }
+
+  @Test
   @DisplayName("Без друзей вкладка пуста")
   void showsEmptyStateWithoutFriends(Page page, @User TestUser user) {
     PeopleLogin.open(page, user).openTab(PeopleTab.FRIENDS).table()

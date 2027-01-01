@@ -103,6 +103,7 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
                                            TestUser user, boolean useStubs) {
     try {
       BrowserTimeoutExtension.apply(browser);
+      ThemeExtension.mode(context).ifPresent(mode -> ThemeExtension.apply(browser, mode));
       Optional<GqlStubs> stubs = useStubs ? Optional.of(new GqlStubs(browser)) : Optional.empty();
       SessionFixture<?> fixture = user != null
           ? new UserSessionFixture(browser, user, stubs)

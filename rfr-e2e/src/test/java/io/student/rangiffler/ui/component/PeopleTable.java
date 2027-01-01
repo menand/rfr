@@ -3,7 +3,11 @@ package io.student.rangiffler.ui.component;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.function.Executable;
@@ -58,6 +62,18 @@ public final class PeopleTable {
   @Step("Проверить, что загрузка пользователей в таблице закончилась")
   public PeopleTable checkThatLoaderHidden() {
     assertThat(loader).hasCount(0);
+    return this;
+  }
+
+  @Step("Проверить скриншот таблицы People по эталону {name}")
+  public PeopleTable checkThatScreenshot(String name) {
+    Locator table = panel.getByRole(AriaRole.TABLE, new Locator.GetByRoleOptions().setName("People").setExact(true));
+    assertAll("Таблица People не готова к снимку " + name,
+        () -> assertThat(table).isVisible(),
+        this::checkThatLoaderHidden);
+    rows.locator("img").all().forEach(image -> assertThat(image).hasJSProperty("complete", true));
+    new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, table.screenshot(
+        new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)));
     return this;
   }
 
