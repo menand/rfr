@@ -28,6 +28,9 @@ dist/
 # Logs
 *.log
 
+# Git bundles
+*.bundle
+
 # OS
 .DS_Store
 Thumbs.db
