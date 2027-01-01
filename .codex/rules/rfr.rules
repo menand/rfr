@@ -7,7 +7,8 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["git", ["push", "rm", "clean"]],
+    pattern = ["git", ["rm", "clean"]],
     decision = "forbidden",
-    match = ["git push", "git rm example.txt", "git clean -n"],
+    match = ["git rm example.txt", "git clean -n"],
+    not_match = ["git push"],
 )

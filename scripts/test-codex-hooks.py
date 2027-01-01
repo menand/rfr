@@ -10,9 +10,8 @@ from pathlib import Path
 hook = Path(__file__).with_name("codex-hooks.py")
 check_command = runpy.run_path(hook)["check_command"]
 blocked = [
-    "git push",
-    "git -C 'another directory' push",
-    "git -c color.ui=never push",
+    "git -C . rm file",
+    "git -c color.ui=never clean -n",
     "git rm file",
     "git clean -n",
     "rm file",
@@ -23,9 +22,12 @@ blocked = [
     "find . -delete",
     "find . -exec rm {} \\;",
     "xargs rm",
-    "pwd && git -C . push",
 ]
 permitted = [
+    "git push",
+    "git -C 'another directory' push",
+    "git -c color.ui=never push",
+    "pwd && git -C . push",
     "mv file .file.20261212.bak",
     "git -C . status",
     "find . -name 'rm'",

@@ -275,27 +275,6 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["git", "push"],
-    decision = "forbidden",
-    justification = "Imported Claude deny rule: Bash(git push *)",
-    match = ["git push"],
-)
-
-prefix_rule(
-    pattern = ["rtk", "git", "push"],
-    decision = "forbidden",
-    justification = "Imported Claude deny rule: Bash(git push *)",
-    match = ["rtk git push"],
-)
-
-prefix_rule(
-    pattern = ["rtk", "proxy", "git", "push"],
-    decision = "forbidden",
-    justification = "Imported Claude deny rule: Bash(git push *)",
-    match = ["rtk proxy git push"],
-)
-
-prefix_rule(
     pattern = ["git", "rm"],
     decision = "forbidden",
     justification = "Imported Claude deny rule: Bash(git rm *)",

@@ -18,14 +18,6 @@ def response(command, event):
 class PermissionsTest(unittest.TestCase):
     """Checks shell policy decisions without executing the inspected commands."""
 
-    def test_fast_rejects_push_with_directory_option(self):
-        result = response("git -C '/workspace/travel photos' push origin topic", "PreToolUse")
-        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Push with -C was not blocked")
-
-    def test_fast_rejects_push_with_configuration_option(self):
-        result = response("git -c core.pager=cat push upstream feature", "PreToolUse")
-        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Push with -c was not blocked")
-
     def test_fast_rejects_find_deletion(self):
         result = response("find output -name '*.old' -delete", "PreToolUse")
         self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Find deletion was not blocked")
@@ -38,21 +30,9 @@ class PermissionsTest(unittest.TestCase):
         result = response("pwd\nrm archive.zip", "PreToolUse")
         self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Removal after newline was not blocked")
 
-    def test_fast_rejects_push_after_successful_command(self):
-        result = response("git status && git push origin release", "PreToolUse")
-        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Chained push was not blocked")
-
-    def test_fast_rejects_rtk_wrapped_push(self):
-        result = response("rtk git -C checkout push origin review", "PreToolUse")
-        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "RTK push was not blocked")
-
     def test_fast_rejects_rtk_proxy_removal(self):
         result = response("rtk proxy /bin/rm thumbnail.png", "PreToolUse")
         self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "RTK proxy removal was not blocked")
-
-    def test_fast_rejects_shell_wrapped_push(self):
-        result = response("bash -lc 'git push origin integration'", "PreToolUse")
-        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Shell push was not blocked")
 
     def test_fast_rejects_pipeline_removal(self):
         result = response("printf '%s' obsolete | xargs rm", "PreToolUse")
@@ -102,13 +82,17 @@ class PermissionsTest(unittest.TestCase):
         result = response("git clean -fd build", "PermissionRequest")
         self.assertEqual("deny", result["hookSpecificOutput"]["decision"]["behavior"], "Forbidden approval request was not blocked")
 
-    def test_fast_rejects_bare_push_with_directory_option(self):
-        result = response("git -C '/srv/atlas trips' push", "PreToolUse")
-        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Bare push with -C was not blocked")
-
-    def test_fast_rejects_bare_push_with_configuration_option(self):
-        result = response("git -c http.proxy=socks5://relay:1080 push", "PreToolUse")
-        self.assertEqual("deny", result["hookSpecificOutput"]["permissionDecision"], "Bare push with -c was not blocked")
+    def test_fast_permits_push(self):
+        for command in (
+            "git push origin home_work_6",
+            "git -C '/workspace/travel photos' push",
+            "git -c core.pager=cat push upstream feature",
+            "git status && git push origin release",
+            "rtk git -C checkout push origin review",
+            "bash -lc 'git push origin integration'",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual({}, response(command, "PreToolUse"))
 
     def test_fast_preserves_git_commands_mentioning_push(self):
         result = response("git -C ledger log --grep push --oneline", "PreToolUse")

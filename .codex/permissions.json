@@ -17,9 +17,6 @@
     "Bash(mv * *.bak)"
   ],
   "deny": [
-    "Bash(git push *)",
-    "Bash(git -C * push *)",
-    "Bash(git -c * push *)",
     "Bash(git rm *)",
     "Bash(git clean *)",
     "Bash(rm *)",

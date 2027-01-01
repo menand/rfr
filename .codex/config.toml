@@ -5,3 +5,6 @@ project_doc_fallback_filenames = ["CLAUDE.md"]
 command = "npx"
 args = ["@playwright/mcp@0.0.83", "--isolated"]
 enabled = true
+
+  [mcp_servers.openide]
+    url = "http://127.0.0.1:64342/stream"
