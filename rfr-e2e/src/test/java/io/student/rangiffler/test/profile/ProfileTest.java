@@ -4,8 +4,6 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.ui.page.LandingPage;
-import io.student.rangiffler.ui.page.ProfilePage;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -23,7 +21,7 @@ class ProfileTest {
   void firstNameSurvivesReload(Page page, @User TestUser user) {
     String firstName = "Alice-" + UUID.randomUUID();
 
-    openProfile(page, user)
+    ProfileLogin.open(page, user)
         .fillFirstName(firstName)
         .clickSave()
         .checkThatProfileUpdated()
@@ -36,7 +34,7 @@ class ProfileTest {
   void surnameSurvivesReload(Page page, @User TestUser user) {
     String surname = "Martin-" + UUID.randomUUID();
 
-    openProfile(page, user)
+    ProfileLogin.open(page, user)
         .fillSurname(surname)
         .clickSave()
         .checkThatProfileUpdated()
@@ -49,7 +47,7 @@ class ProfileTest {
   void locationChangeSurvivesReload(Page page, @User TestUser user) {
     String countryName = "France";
 
-    openProfile(page, user)
+    ProfileLogin.open(page, user)
         .selectLocation(countryName)
         .clickSave()
         .checkThatProfileUpdated()
@@ -63,7 +61,7 @@ class ProfileTest {
     Path avatar = Path.of(ProfileTest.class.getResource("/img/avatar.png").toURI());
     String avatarDataUrl = dataUrl(avatar);
 
-    openProfile(page, user)
+    ProfileLogin.open(page, user)
         .uploadAvatar(avatar)
         .checkThatAvatar(avatarDataUrl)
         .clickSave()
@@ -84,7 +82,7 @@ class ProfileTest {
     String savedAvatarDataUrl = dataUrl(savedAvatar);
     String changedAvatarDataUrl = dataUrl(changedAvatar);
 
-    openProfile(page, user)
+    ProfileLogin.open(page, user)
         .fillFirstName(savedName)
         .fillSurname(savedSurname)
         .selectLocation("France")
@@ -110,13 +108,5 @@ class ProfileTest {
 
   private String dataUrl(Path file) throws IOException {
     return "data:image/png;base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(file));
-  }
-
-  private ProfilePage openProfile(Page page, TestUser user) {
-    return new LandingPage(page).open()
-        .clickLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn()
-        .clickProfile();
   }
 }

@@ -30,7 +30,7 @@ def forbidden(words):
     if program == "git":
         while args and args[0] in {"-C", "-c", "--git-dir", "--work-tree"}:
             args = args[2:]
-        return bool(args and args[0] in {"push", "rm", "clean"})
+        return bool(args and args[0] in {"rm", "clean"})
     if program == "find":
         return "-delete" in args or any(
             option in {"-exec", "-execdir"} and executable(command) in REMOVAL

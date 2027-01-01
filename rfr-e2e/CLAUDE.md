@@ -8,4 +8,4 @@
 - Расширения в `jupiter` связывают JUnit и Playwright с `config`, `stand`, `data`, `session`, `network` и `visual`. В расширениях нет сокетов, HTTP, SQL и локаторов.
 - Второй пользователь в браузере — параметр `@Session @User UserSession` (или `@Session GuestSession` для гостя): `SessionExtension` открывает отдельный `BrowserContext`, входит через UI и передаёт контекст фикстуре для закрытия после теста. Пользователя создаёт `UserExtension`. Контексты в тестах не создаются.
 - Единственный параметр `GqlStubs` теста управляет основным контекстом. Для дополнительного используй `@Session(useStubs = true)` и `stubs()` сессии.
-- Тексты уведомлений и подписи, которые тест передаёт в Page Object, — значения `enum` (`Notification`, `PeopleTab`, `PeopleAction`), а не строковые литералы; текст ошибки от сервера передавай через `ServerMessage`. Уведомления проверяет `Snackbar`.
+- Тексты уведомлений и подписи, которые тест передаёт в Page Object, — значения `enum` (`Notification`, `PeopleTab`, `PeopleAction`), а не строковые литералы; текст ошибки от сервера передавай как `String`. Уведомления проверяет `Snackbar`.
