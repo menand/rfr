@@ -7,6 +7,7 @@ E2E-тесты Rangiffler: JUnit 6.1.3, Playwright Java 1.63 (`@UiTest`), Allure
 ```bash
 ./gradlew :rfr-e2e:installPlaywright                      # браузер из rfr.browser, по умолчанию Chromium
 ./gradlew :rfr-e2e:test                                   # автономные тесты без стенда
+./gradlew :rfr-e2e:apiTest                                # только API-тесты на стенде
 ./gradlew :rfr-e2e:dbTest                                 # проверки с тегом db на MySQL
 ./gradlew :rfr-e2e:test --tests '*UserExtensionTest'      # проверки JUnit без браузера
 ./gradlew :rfr-e2e:test --tests '*UsersQueueExtensionTest' # пул без БД и браузера
@@ -28,9 +29,9 @@ node --test rfr-e2e/failures-plugin.test.mjs              # разделение
 ./gradlew :rfr-e2e:allureServe                            # открыть отчёт с блоком Environment
 ```
 
-Для `UserExtensionTest` нужна MySQL с миграциями `rangiffler-auth` и `rangiffler-api`. Их применяют бэкенды при запуске. Задача `test` без фильтра исключает теги `ui` и `db`. С явным `--tests` можно запустить выбранный класс любой группы.
+Для `UserExtensionTest` нужна MySQL с миграциями `rangiffler-auth` и `rangiffler-api`. Их применяют бэкенды при запуске. Задача `test` без фильтра исключает теги `ui`, `api` и `db`. С явным `--tests` можно запустить выбранный класс любой группы.
 
-Перед первым классом с тегом `ui` расширение `StandReadinessExtension` ждёт MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001`. При запуске из IDE работает та же проверка. Для быстрой диагностики запусти `./gradlew e2e -Drfr.standTimeout=10`. Запуск сервисов описан в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
+Перед первым классом с тегом `ui` или `api` расширение `StandReadinessExtension` ждёт MySQL `:3306`, `rfr-auth :9001`, `rfr-api :8081` и фронт `:3001`. При запуске из IDE работает та же проверка. Для быстрой диагностики запусти `./gradlew e2e -Drfr.standTimeout=10`. Запуск сервисов описан в [корневом README](../README.md#запуск-стенда). В CI задача `installPlaywrightWithDeps` устанавливает Chromium и системные библиотеки Ubuntu.
 
 Задачи `test`, `dbTest` и `e2e` выполняют тесты при каждом вызове без `--rerun-tasks`. Перед первым классом `e2e` расширение `StandSchemaExtension` сверяет обе схемы с миграциями текущей ветки через Flyway. Миграции применяют сами бэкенды.
 
@@ -60,7 +61,7 @@ node --test rfr-e2e/failures-plugin.test.mjs              # разделение
 | `rfr.dbUrl` | `jdbc:mysql://localhost:3306` (схема добавляется кодом) |
 | `rfr.dbUser` / `rfr.dbPassword` | `root` / `secret` |
 | `rfr.commit` | короткий хеш HEAD из Gradle или `unknown` |
-| `rfr.standCheck` | `true` для классов с тегом `ui` |
+| `rfr.standCheck` | `true` для классов с тегом `ui` или `api` |
 | `rfr.standTimeout` | 180 секунд, в CI 300 |
 | `rfr.migrationCheck` | `true` для `e2e`, иначе `false` |
 | `rfr.authMigrations` | `rfr-auth/src/main/resources/db/migration/rangiffler-auth` от корня проекта в Gradle |
@@ -83,7 +84,8 @@ node --test rfr-e2e/failures-plugin.test.mjs              # разделение
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
 | `api` | `GraphQlClient` отправляет запросы в `rfr-api` через Retrofit, `GqlResponse` показывает HTTP-статус, заголовок `WWW-Authenticate`, данные и тип первой ошибки GraphQL. Без JUnit, SQL, локаторов и `ui`. |
-| `auth` | `TokenClaims` читает payload JWT без проверки подписи. Вход в `rfr-auth` без браузера: Authorization Code + PKCE через Retrofit и OkHttp, переходы вручную (`followRedirects(false)`); `OAuthClient` — допускает параллельные вызовы, `login(username, password)` проходит `/oauth2/authorize` → `/login` → `/oauth2/authorize?continue` → `/oauth2/token` и возвращает `Tokens`; cookies принадлежат входу, а не клиенту: каждый `login` создаёт свой `JavaNetCookieJar` и передаёт его в request tag, а network interceptor `TaggedCookies` подставляет и сохраняет cookies тега, поэтому параллельные входы не делят `JSESSIONID`; `CsrfToken` — скрытое поле `_csrf` страницы входа (CSRF хранится в сессии, cookie `XSRF-TOKEN` нет); `Reply` — ответ шага с проверкой статуса и `Location`; `Pkce` — verifier и challenge S256; `Tokens` — access и id token из ответа `/oauth2/token`; без JUnit, SQL, локаторов и Playwright |
+| `auth` | `AuthApi` описывает OAuth, OIDC и регистрацию. `OAuthClient` получает токены по Authorization Code с PKCE и отдельными cookies для каждого входа. `RegistrationClient` регистрирует пользователя. `TokenClaims` читает payload JWT без проверки подписи. |
+| `http` | Общий клиент OkHttp, адаптер Retrofit `ApiResponseCalls`, проверки AssertJ и сверка ответов с OpenAPI через `OpenApiSpec`. |
 | `stand` | `Stand` повторяет TCP- и HTTP-проверки только для ещё недоступных сервисов. |
 | `jupiter` | `UserExtension` обрабатывает `@User`, а `UsersQueueExtension` — `@StaticUser`. `SessionExtension` создаёт контекст для каждого `@Session`. `ThemeExtension` применяет `@Theme` до первой загрузки в основном контексте и в сессиях. Тема метода имеет приоритет над темой класса, включая внешний класс. `GqlStubsExtension` разрешает один параметр `GqlStubs` для основного контекста и регистрирует его в Store. `ScreenshotDiffExtension` прикладывает к Allure каждое расхождение скриншотов, включая ошибки внутри `assertAll`, их причины и подавленные исключения. Мишени `@ProbeTarget` запускает только EngineTestKit. Gradle исключает тег `probe-target` из всех трёх задач. Для намеренно падающих мишеней trace не пишется. |
 | `data` | `TestUser`, `UserRequest`, `TearDown` и ожидаемые данные ленты `MockPhoto` |
@@ -106,7 +108,9 @@ JUnit вызывает `beforeAll` в порядке регистрации. П�
 
 Для `@User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1)` тест получает друга, отправителя входящей заявки и получателя исходящей. Каждый доступен в соответствующем списке `TestUser`.
 
-Для второго окна используй `@Session GuestSession guest` или `@Session @User UserSession bob`. В `beforeEach` расширение `UserExtension` создаёт пользователя для каждого `@User`. В `beforeTestExecution` расширение `SessionExtension` получает его через `UserExtension.user(context, parameterIndex)` и регистрирует отдельную фикстуру контекста в Store до входа через UI. У гостя доступна `landingPage()`, у пользователя — `user()` и `mainPage()`. Для каждой сессии `SessionExtension` начинает запись до входа и завершает её в `afterTestExecution`. При ошибке только в `@AfterEach` останется основной trace, поскольку записи сессий к этому моменту уже отброшены.
+Для подготовки основного контекста пометь один параметр `@ApiLogin @User TestUser user`. Расширение вызывает `TokenLogin`, затем тест открывает нужную страницу через `open()`. Тесты с `@ApiTest` входят в задачи `apiTest` и `e2e`.
+
+Для второго окна используй `@Session GuestSession guest` или `@Session @User UserSession bob`. В `beforeEach` расширение `UserExtension` создаёт пользователя для каждого `@User`. В `beforeTestExecution` расширение `SessionExtension` получает его через `UserExtension.user(context, parameterIndex)` и регистрирует отдельную фикстуру контекста в Store до входа через API. У гостя доступна `landingPage()`, у пользователя — `user()` и `mainPage()`. Для каждой сессии `SessionExtension` начинает запись до входа и завершает её в `afterTestExecution`. При ошибке только в `@AfterEach` останется основной trace, поскольку записи сессий к этому моменту уже отброшены.
 
 В [FriendshipActionsTest](src/test/java/io/student/rangiffler/test/people/FriendshipActionsTest.java) один участник выполняет действие и ждёт уведомление. Второй впервые открывает People после действия и проверяет результат. Это гарантирует свежий запрос без перезагрузки. Условия и дополнительные задачи описаны в [ДЗ 06](../docs/lessons/06/homework/README.md).
 

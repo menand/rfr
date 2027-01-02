@@ -2,6 +2,7 @@ package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.PeoplePage;
@@ -15,22 +16,22 @@ import org.junit.jupiter.api.Test;
 class FriendshipPreconditionTest {
   @Test
   @DisplayName("Пользователь с двумя друзьями видит их на вкладке Friends")
-  void friendsPreconditionIsVisible(Page page, @User(friends = 2) TestUser user) {
-    PeopleLogin.open(page, user).table().checkThatPeople(usernames(user.friends()));
+  void friendsPreconditionIsVisible(Page page, @ApiLogin @User(friends = 2) TestUser user) {
+    new PeoplePage(page).open().table().checkThatPeople(usernames(user.friends()));
   }
 
   @Test
   @DisplayName("Пользователь с одной заявкой видит её на вкладке Income invitations")
-  void incomeInvitationPreconditionIsVisible(Page page, @User(incomeInvitations = 1) TestUser user) {
-    PeopleLogin.open(page, user)
+  void incomeInvitationPreconditionIsVisible(Page page, @ApiLogin @User(incomeInvitations = 1) TestUser user) {
+    new PeoplePage(page).open()
         .openTab(PeopleTab.INCOME_INVITATIONS).table()
         .checkThatPeople(usernames(user.incomeInvitations()));
   }
 
   @Test
   @DisplayName("Друзья и заявки создаются вместе цепочкой декораторов")
-  void chainedPreconditionsAreVisible(Page page, @User(friends = 1, incomeInvitations = 1) TestUser user) {
-    PeoplePage people = PeopleLogin.open(page, user);
+  void chainedPreconditionsAreVisible(Page page, @ApiLogin @User(friends = 1, incomeInvitations = 1) TestUser user) {
+    PeoplePage people = new PeoplePage(page).open();
     people.table().checkThatPeople(usernames(user.friends()));
     people.openTab(PeopleTab.INCOME_INVITATIONS).table()
         .checkThatPeople(usernames(user.incomeInvitations()));

@@ -2,11 +2,13 @@ package io.student.rangiffler.test.auth;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.ui.page.LandingPage;
+import io.student.rangiffler.ui.page.MainPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,11 +17,8 @@ import org.junit.jupiter.api.Test;
 class MainPageTest {
   @Test
   @DisplayName("После входа в основном окне второе окно остаётся гостевым")
-  void loginKeepsOtherContextGuest(Page page, @User TestUser user, @Session GuestSession guest) {
-    new LandingPage(page).open()
-        .clickLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn()
+  void loginKeepsOtherContextGuest(Page page, @ApiLogin @User TestUser user, @Session GuestSession guest) {
+    new MainPage(page).open()
         .checkThatMainElementsVisible();
 
     guest.landingPage().open().checkThatLoginAvailable();

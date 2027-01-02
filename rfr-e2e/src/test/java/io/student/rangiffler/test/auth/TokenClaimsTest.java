@@ -4,16 +4,16 @@ import io.student.rangiffler.auth.TokenClaims;
 import io.student.rangiffler.auth.Tokens;
 import io.student.rangiffler.auth.client.OAuthClient;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Tag("ui")
+@ApiTest
 class TokenClaimsTest {
   @Test
   void accessTokenIdentifiesUserAndApi(@User TestUser user) {

@@ -1,4 +1,4 @@
-package io.student.rangiffler.auth.client;
+package io.student.rangiffler.http;
 
 import java.io.IOException;
 import java.util.List;
@@ -10,7 +10,7 @@ import okhttp3.Interceptor;
 import okhttp3.Request;
 import okhttp3.Response;
 
-final class TaggedCookies implements Interceptor {
+public final class TaggedCookies implements Interceptor {
   @Override
   public Response intercept(Chain chain) throws IOException {
     Request request = chain.request();

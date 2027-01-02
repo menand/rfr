@@ -14,6 +14,7 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -177,7 +178,7 @@ class StandReadinessExtensionTest {
           ? StandReadinessExtension.graphQlService(url)
           : new HttpService("rfr-stub-7319", "start the stub", URI.create(url));
       Stand stand = new Stand(List.of(stub), timeout, Duration.ofMillis(100));
-      new StandReadinessExtension(check, "probe-stand", stand).beforeAll(context);
+      new StandReadinessExtension(check, Set.of("probe-stand"), stand).beforeAll(context);
     }
   }
 

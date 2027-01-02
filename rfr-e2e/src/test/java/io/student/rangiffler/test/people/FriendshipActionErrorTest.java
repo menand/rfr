@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.Notification;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlErrorType;
@@ -19,25 +20,25 @@ import org.junit.jupiter.api.Test;
 class FriendshipActionErrorTest {
   @Test
   @DisplayName("При BAD_REQUEST виден текст сервера и можно повторить Add")
-  void badRequestShowsServerText(Page page, GqlStubs stubs, @User TestUser erin, @User TestUser frank) {
+  void badRequestShowsServerText(Page page, GqlStubs stubs, @ApiLogin @User TestUser erin, @User TestUser frank) {
     String message = "Invitation to " + frank.username() + " refused " + UUID.randomUUID();
     stubs.error("FriendshipAction", GqlErrorType.BAD_REQUEST, message);
-    sendInvitation(page, erin, frank.username())
+    sendInvitation(page, frank.username())
         .checkThatNotification(message)
         .table().row(frank.username()).checkThatStatus(FriendStatus.NOT_FRIEND);
   }
 
   @Test
   @DisplayName("При INTERNAL_ERROR виден общий текст и можно повторить Add")
-  void internalErrorShowsFrontText(Page page, GqlStubs stubs, @User TestUser grace, @User TestUser heidi) {
+  void internalErrorShowsFrontText(Page page, GqlStubs stubs, @ApiLogin @User TestUser grace, @User TestUser heidi) {
     stubs.error("FriendshipAction", GqlErrorType.INTERNAL_ERROR, UUID.randomUUID().toString());
-    sendInvitation(page, grace, heidi.username())
+    sendInvitation(page, heidi.username())
         .checkThatNotification(Notification.INVITATION_NOT_SENT)
         .table().row(heidi.username()).checkThatStatus(FriendStatus.NOT_FRIEND);
   }
 
-  private PeoplePage sendInvitation(Page page, TestUser sender, String username) {
-    PeoplePage people = PeopleLogin.open(page, sender).openTab(PeopleTab.ALL_PEOPLE).searchPeople(username);
+  private PeoplePage sendInvitation(Page page, String username) {
+    PeoplePage people = new PeoplePage(page).open().openTab(PeopleTab.ALL_PEOPLE).searchPeople(username);
     people.table().row(username).clickAdd();
     return people;
   }

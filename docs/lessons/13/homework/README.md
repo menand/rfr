@@ -23,10 +23,10 @@ git switch -c hw/13-oauth v3/l13-oauth-live
 **Вручную, без бандла.** Повторите за преподавателем все, что было написано на занятии, в своей ветке от результата ДЗ 12. Перед началом задач ваш проект должен совпадать с состоянием на конец занятия:
 
 - в `rfr-e2e/build.gradle` есть Retrofit `3.0.0`, OkHttp `5.5.1` через `okhttp-bom` и `okhttp-java-net-cookiejar`;
-- пакет `oauth` в `rfr-e2e`: `OAuthClient.login(username, password)` проходит `/oauth2/authorize` → `/login` → `/oauth2/authorize?continue` → `/oauth2/token` с PKCE, редиректы вручную (`followRedirects(false)`), и возвращает `Tokens` (`accessToken()`, `idToken()`);
+- пакет `auth` в `rfr-e2e`: `auth.client.OAuthClient.login(username, password)` проходит `/oauth2/authorize` → `/login` → `/oauth2/authorize?continue` → `/oauth2/token` с PKCE, редиректы вручную (`followRedirects(false)`), и возвращает `Tokens` (`accessToken()`, `idToken()`);
 - один `OAuthClient` безопасно используют параллельные тесты: каждый `login` создает свой `JavaNetCookieJar`, передает его в request tag, а network interceptor `TaggedCookies` подставляет и сохраняет cookies тега;
 - `rfr-auth` хранит авторизации в MySQL (`JdbcOAuth2AuthorizationService`, миграция `V2__oauth2_authorization.sql`), `AccessTokenCustomizer` собирает claims `aud` и `authorities` в `ArrayList`;
-- в `rfr-e2e/README.md` в таблице «Архитектура» есть строка про пакет `oauth`.
+- в `rfr-e2e/README.md` в таблице «Архитектура» есть строка про пакет `auth`.
 
 Если что-то не сходится, сверьтесь с бандлом или записью занятия, иначе задачи могут не лечь на ваш код.
 
@@ -47,7 +47,7 @@ git switch -c hw/13-oauth v3/l13-oauth-live
 1. Объект claims JWT без проверки подписи: подпись проверяет `rfr-api`, тесту нужно содержимое. Разберите payload сами (base64url + Jackson 3, `JsonMapper.shared()`) или через nimbus `JWTParser`.
 
    ```java
-   package io.student.rangiffler.oauth;
+   package io.student.rangiffler.auth;
 
    public final class TokenClaims {
      public TokenClaims(String token);
