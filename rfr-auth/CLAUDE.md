@@ -1,7 +1,10 @@
-# rfr-auth
+Подробности — `rfr-auth/README.md`. Проверка, что сервис поднят: `curl http://localhost:9001/.well-known/openid-configuration`.
 
-- Регистрация создаёт пользователя только в схеме auth. Профиль API появляется при первом `Query.user`. Для `POST /register` сначала получи CSRF-токен той же сессии через `GET /register`.
-- Проверяй готовность через `curl -fsS http://localhost:9001/.well-known/openid-configuration`. При регистрации ожидай HTTP 201 при успехе и HTTP 400 при ошибке валидации или занятом имени.
-- Начинай вход с кнопки Login на фронтенде или `/oauth2/authorize`. Без сохранённого OAuth-запроса `GET /login` возвращает на фронтенд.
-- Ключ подписи, авторизации и сессии пересоздаются при старте. После перезапуска нужно войти заново. Схема OAuth и запуск описаны в [README](README.md).
+## Что важно знать
+
+- Регистрация создаёт пользователя только в схеме `rangiffler-auth`. Профиль в `rangiffler-api` появляется при первом `Query.user`.
+- `POST /register` требует CSRF-токен той же сессии: сначала `GET /register`. Успех — HTTP 201, ошибка валидации или занятый username — HTTP 400.
+- `GET /login` без сохранённого OAuth-запроса уводит на фронтенд. Вход начинается с `/oauth2/authorize` или кнопки Login на фронтенде.
+- Ключ подписи RSA, consent и сессии живут в памяти. После перезапуска все выданные токены невалидны.
+- OAuth-авторизации хранятся в таблице `oauth2_authorization` (`JdbcOAuth2AuthorizationService`): in-memory хранилище не выдерживает параллельных `POST /oauth2/token`.
 - Любое изменение модуля поднимает минорную версию в `build.gradle` один раз на pull request, относительно точки ответвления от `master` (`version = 'X.Y.Z'` → `'X.(Y+1).0'`). Это проверяет хук `Stop` `.claude/hooks/version-bump.sh`, подробности — раздел «Версия» в `README.md`.

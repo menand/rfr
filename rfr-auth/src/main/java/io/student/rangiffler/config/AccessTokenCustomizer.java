@@ -8,8 +8,10 @@ import org.springframework.security.oauth2.server.authorization.token.JwtEncodin
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Component
 public class AccessTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingContext> {
@@ -29,16 +31,16 @@ public class AccessTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
       return;
     }
     Authentication principal = context.getPrincipal();
-    List<String> authorities = principal == null ? List.of() : principal.getAuthorities().stream()
+    List<String> authorities = principal == null ? new ArrayList<>() : principal.getAuthorities().stream()
         .map(GrantedAuthority::getAuthority)
         .filter(Objects::nonNull)
         .filter(authority -> !authority.startsWith(FACTOR_AUTHORITY_PREFIX))
         .distinct()
         .sorted()
-        .toList();
+        .collect(Collectors.toCollection(ArrayList::new));
 
     context.getClaims()
-        .audience(List.of(apiAudience))
+        .audience(new ArrayList<>(List.of(apiAudience)))
         .claim(AUTHORITIES_CLAIM, authorities);
   }
 }
