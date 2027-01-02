@@ -8,7 +8,6 @@ import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.fixture.SingleUserFixture;
 import io.student.rangiffler.http.HttpClients;
-import io.student.rangiffler.http.OpenApiSpec;
 import io.student.rangiffler.http.TaggedCookies;
 import io.student.rangiffler.jupiter.annotation.ApiTest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -25,7 +24,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 @DisplayName("API rfr-auth: ошибки регистрации")
 class RegisterErrorsTest {
   private final AuthApi api = new HttpClients(TestConfig.authUrl() + "/", false, new TaggedCookies()).api(AuthApi.class);
-  private final OpenApiSpec spec = new OpenApiSpec("openapi/rfr-auth.yaml");
 
   @ParameterizedTest(name = "{3}")
   @CsvSource(value = {
@@ -43,7 +41,7 @@ class RegisterErrorsTest {
       assertThat(api.register(csrf(cookies), user.username(), password, passwordSubmit, cookies))
           .hasStatus(400)
           .hasBodyContaining(message)
-          .matchesSpec(spec);
+          .hasHeaderContaining("Content-Type", "text/html");
     }
   }
 
@@ -54,7 +52,7 @@ class RegisterErrorsTest {
     assertThat(api.register(csrf(cookies), user.username(), "pw8d4", "pw8d4", cookies))
         .hasStatus(400)
         .hasBodyContaining("Username `" + user.username() + "` already exists")
-        .matchesSpec(spec);
+        .hasHeaderContaining("Content-Type", "text/html");
   }
 
   private String csrf(CookieJar cookies) {

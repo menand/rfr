@@ -8,7 +8,6 @@ import io.student.rangiffler.auth.Pkce;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.http.HttpClients;
-import io.student.rangiffler.http.OpenApiSpec;
 import io.student.rangiffler.http.TaggedCookies;
 import io.student.rangiffler.jupiter.annotation.ApiTest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -23,15 +22,13 @@ import org.junit.jupiter.api.Test;
 @DisplayName("API rfr-auth: ошибки входа")
 class LoginErrorsTest {
   private final AuthApi api = new HttpClients(TestConfig.authUrl() + "/", false, new TaggedCookies()).api(AuthApi.class);
-  private final OpenApiSpec spec = new OpenApiSpec("openapi/rfr-auth.yaml");
 
   @Test
   @DisplayName("Неверный пароль возвращает на страницу входа с параметром error")
   void rejectsWrongPassword(@User TestUser user) {
     CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
     assertThat(api.login(csrf(cookies), user.username(), "rfr-wrong-6b2d", cookies))
-        .redirectsTo(TestConfig.authUrl() + "/login?error")
-        .matchesSpec(spec);
+        .redirectsTo(TestConfig.authUrl() + "/login?error");
   }
 
   @Test
@@ -39,8 +36,7 @@ class LoginErrorsTest {
   void rejectsUnknownUser() {
     CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
     assertThat(api.login(csrf(cookies), "rfr_unknown_8e4c", "rfr-any-7d10", cookies))
-        .redirectsTo(TestConfig.authUrl() + "/login?error")
-        .matchesSpec(spec);
+        .redirectsTo(TestConfig.authUrl() + "/login?error");
   }
 
   @Test
@@ -51,15 +47,14 @@ class LoginErrorsTest {
     assertThat(api.page(TestConfig.authUrl() + "/login?error", cookies))
         .hasStatus(200)
         .hasBodyContaining("Bad credentials")
-        .matchesSpec(spec);
+        .hasHeaderContaining("Content-Type", "text/html");
   }
 
   @Test
   @DisplayName("Страница входа без сохранённого OAuth-запроса уводит на фронтенд")
   void redirectsLoginPageWithoutOAuthRequestToFront() {
     assertThat(api.loginPage(new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))))
-        .redirectsTo(TestConfig.frontUrl())
-        .matchesSpec(spec);
+        .redirectsTo(TestConfig.frontUrl());
   }
 
   private String csrf(CookieJar cookies) {

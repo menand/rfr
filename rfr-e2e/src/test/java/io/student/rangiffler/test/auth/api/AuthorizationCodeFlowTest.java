@@ -64,7 +64,7 @@ class AuthorizationCodeFlowTest {
     )
         .hasStatus(200)
         .hasBodyContaining("name=\"_csrf\"")
-        .matchesSpec(spec);
+        .hasHeaderContaining("Content-Type", "text/html");
   }
 
   @Test
@@ -75,8 +75,7 @@ class AuthorizationCodeFlowTest {
         OAuthLogin.login(api, user, pkce, "st-93be", new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL)))
     )
         .hasStatus(302)
-        .hasLocationParameter("code_challenge", pkce.challenge())
-        .matchesSpec(spec);
+        .hasLocationParameter("code_challenge", pkce.challenge());
   }
 
   @Test

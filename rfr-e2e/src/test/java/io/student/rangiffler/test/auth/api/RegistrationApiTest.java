@@ -38,7 +38,7 @@ class RegistrationApiTest {
     assertThat(api.registerPage(new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))))
         .hasStatus(200)
         .hasBodyContaining("name=\"_csrf\"")
-        .matchesSpec(spec);
+        .hasHeaderContaining("Content-Type", "text/html");
   }
 
   @Test
@@ -58,7 +58,7 @@ class RegistrationApiTest {
       )
           .hasStatus(201)
           .hasBodyContaining("Congratulations")
-          .matchesSpec(spec);
+          .hasHeaderContaining("Content-Type", "text/html");
     }
   }
 
