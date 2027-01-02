@@ -17,7 +17,7 @@ class RegistrationNegativeTest {
   void mismatchedPasswordsAreRejected(Page page) {
     TestUser user = TestUser.unique();
 
-    try (SingleUserFixture fixture = new SingleUserFixture(user)) {
+    try (SingleUserFixture fixture = SingleUserFixture.forRegistration(user)) {
       new LandingPage(page).open()
           .clickRegister()
           .fillRegistrationForm(user.username(), user.password(), "Different1")

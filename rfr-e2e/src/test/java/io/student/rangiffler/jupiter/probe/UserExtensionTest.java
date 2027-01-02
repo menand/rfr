@@ -3,6 +3,7 @@ package io.student.rangiffler.jupiter.probe;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.db.ApiProfile;
 import io.student.rangiffler.data.db.AuthAccount;
+import io.student.rangiffler.data.db.AuthorityGrant;
 import io.student.rangiffler.data.db.Friendship;
 import io.student.rangiffler.data.db.FriendshipStatus;
 import io.student.rangiffler.data.db.Friendships;
@@ -20,6 +21,8 @@ import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
+import static io.student.rangiffler.domain.Authority.READ;
+import static io.student.rangiffler.domain.Authority.WRITE;
 import static io.student.rangiffler.jupiter.probe.Probes.entries;
 import static io.student.rangiffler.jupiter.probe.Probes.failure;
 import static io.student.rangiffler.jupiter.probe.Probes.requiredEntry;
@@ -28,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("engine-probe")
 @Tag("db")
@@ -177,6 +181,36 @@ class UserExtensionTest {
     var results = run(target);
     assertEquals(1, results.testEvents().succeeded().count(), target.getSimpleName());
     return entries(results);
+  }
+
+  @Test
+  void readOnlyUserIsRemovedAfterTest() {
+    String username = requiredEntry(runAndReturnEntries(ReadOnly.class), "username");
+    assertFalse(new AuthAccount(username, "").exists());
+    assertFalse(new ApiProfile(username).exists());
+  }
+
+  @Test
+  void duplicateAuthorityFailsBeforeCreation() {
+    assertInstanceOf(IllegalArgumentException.class, failure(DuplicateAuthority.class));
+  }
+
+  @ProbeTarget
+  static final class ReadOnly {
+    @Test
+    void observe(TestReporter reporter, @User(authorities = READ) TestUser user) {
+      assertTrue(new AuthorityGrant(user.username(), READ).exists());
+      assertFalse(new AuthorityGrant(user.username(), WRITE).exists());
+      assertTrue(new ApiProfile(user.username()).exists());
+      reporter.publishEntry("username", user.username());
+    }
+  }
+
+  @ProbeTarget
+  static final class DuplicateAuthority {
+    @Test
+    void observe(@User(authorities = {READ, READ}) TestUser user) {
+    }
   }
 
   @ProbeTarget

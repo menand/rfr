@@ -43,6 +43,7 @@ rfr-auth/src/main/
 └── resources/
     ├── application.yaml                                      # Порт 9001, OAuth-клиент, TTL токенов
     ├── db/migration/rangiffler-auth/V1__schema_init.sql
+    ├── db/migration/rangiffler-auth/V2__oauth2_authorization.sql
     ├── templates/                                            # login.html, register.html, error.html
     └── static/                                               # styles, images, fonts
 ```
@@ -174,14 +175,15 @@ Whitespace проверяется через `Character.isWhitespace` (проб�
 
 ## База данных
 
-Схема `rangiffler-auth` (создается автоматически), миграция `db/migration/rangiffler-auth/V1__schema_init.sql`:
+Схема `rangiffler-auth` (создается автоматически), миграции `db/migration/rangiffler-auth/V1__schema_init.sql` и `V2__oauth2_authorization.sql`:
 
 | Таблица | Содержимое |
 |---|---|
 | `user` | UUID, уникальный username (до 50), закодированный пароль, флаги `enabled`, `account_non_expired`, `account_non_locked`, `credentials_non_expired` |
 | `authority` | `user_id`, `authority` - `read` / `write` |
+| `oauth2_authorization` | OAuth-авторизации `JdbcOAuth2AuthorizationService`: код, access token, id token и их сроки; схема — из Spring Authorization Server |
 
-OAuth-авторизации, consent и ключи в БД не хранятся (in-memory) и теряются при перезапуске.
+OAuth-авторизации хранятся в БД: `InMemoryOAuth2AuthorizationService` падает с `ConcurrentModificationException` на параллельных `POST /oauth2/token`. Для точных моментов времени в `timestamp` URL подключения содержит `connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true`, как требует схема. Consent и ключ подписи в БД не хранятся (in-memory) и теряются при перезапуске; строки `oauth2_authorization` после перезапуска остаются, но их токены подписаны старым ключом и невалидны.
 
 ## Запуск
 
@@ -212,7 +214,3 @@ curl http://localhost:9001/.well-known/openid-configuration
 ## Версия
 
 Любое изменение модуля поднимает минорную версию в `build.gradle`: `version = 'X.Y.Z'` → `'X.(Y+1).0'`. Мажорная часть не меняется, патч обнуляется. Версия поднимается один раз на pull request: изменения и версия сравниваются с точкой, где ветка отошла от `master` (`git merge-base HEAD origin/master`), а не с каждым коммитом. Хук `Stop` Claude Code (`.claude/hooks/version-bump.sh`) не даёт закончить ответ, пока модуль отличается от этой точки, а минорная версия нет.
-
-## Параллельные входы
-
-`SynchronizedAuthorizationService` синхронизирует операции одного экземпляра `InMemoryOAuth2AuthorizationService`. В Spring Security 7.1.1 поиск по токену обходит коллекцию, которую другой запрос может изменить. Общая блокировка защищает этот обход при параллельном входе. При перезапуске авторизации по-прежнему теряются.

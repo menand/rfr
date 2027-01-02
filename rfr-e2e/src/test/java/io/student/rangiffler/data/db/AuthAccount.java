@@ -28,9 +28,17 @@ public final class AuthAccount implements Row {
   @Override
   public void delete() {
     Jdbc.inTransaction(Databases.AUTH, () -> {
+      auth.sql(Jdbc.sql("auth/delete-authorizations.sql")).param("username", username).update();
       auth.sql(Jdbc.sql("auth/delete-authorities.sql")).param("username", username).update();
       auth.sql(Jdbc.sql("auth/delete-user.sql")).param("username", username).update();
     });
+  }
+
+  public boolean matchesRegistration() {
+    return auth.sql(Jdbc.sql("auth/select-password.sql")).param("username", username)
+        .query(String.class).optional()
+        .filter(hash -> PasswordEncoderFactories.createDelegatingPasswordEncoder().matches(password, hash))
+        .isPresent();
   }
 
   @Override
