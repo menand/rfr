@@ -11,8 +11,6 @@ import org.springframework.security.oauth2.server.authorization.authentication.O
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 
-import java.util.Map;
-
 /**
  * Authenticates a public client by client_id for token revocation requests produced by
  * {@link PublicClientRevocationAuthenticationConverter}. Other client authentication requests
@@ -28,13 +26,7 @@ public final class PublicClientRevocationAuthenticationProvider implements Authe
 
   @Override
   public Authentication authenticate(Authentication authentication) {
-    OAuth2ClientAuthenticationToken clientAuthentication = (OAuth2ClientAuthenticationToken) authentication;
-    if (!ClientAuthenticationMethod.NONE.equals(clientAuthentication.getClientAuthenticationMethod())
-        || !isRevocationRequest(clientAuthentication.getAdditionalParameters())) {
-      return null;
-    }
-
-    String clientId = clientAuthentication.getPrincipal().toString();
+    String clientId = authentication.getPrincipal().toString();
     RegisteredClient registeredClient = registeredClientRepository.findByClientId(clientId);
     if (registeredClient == null
         || !registeredClient.getClientAuthenticationMethods().contains(ClientAuthenticationMethod.NONE)) {
@@ -46,11 +38,6 @@ public final class PublicClientRevocationAuthenticationProvider implements Authe
 
   @Override
   public boolean supports(Class<?> authentication) {
-    return OAuth2ClientAuthenticationToken.class.isAssignableFrom(authentication);
-  }
-
-  private static boolean isRevocationRequest(Map<String, Object> parameters) {
-    return parameters.containsKey(OAuth2ParameterNames.TOKEN)
-        && !parameters.containsKey(OAuth2ParameterNames.GRANT_TYPE);
+    return PublicClientRevocationAuthenticationConverter.RevocationClient.class.equals(authentication);
   }
 }

@@ -19,7 +19,6 @@ class RevokeErrorsTest {
   private final OpenApiSpec spec = new OpenApiSpec("openapi/rfr-auth.yaml");
 
   @Test
-  @Disabled("#16 При отсутствии token сервер отвечает invalid_grant вместо invalid_request")
   @DisplayName("Отзыв без обязательного параметра token возвращает invalid_request")
   void rejectsMissingToken() {
     assertThat(api.revoke(null, "access_token", "client"))

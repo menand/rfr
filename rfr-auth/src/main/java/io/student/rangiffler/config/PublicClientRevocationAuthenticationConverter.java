@@ -9,7 +9,6 @@ import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2ClientAuthenticationToken;
 import org.springframework.security.web.authentication.AuthenticationConverter;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -33,13 +32,12 @@ public final class PublicClientRevocationAuthenticationConverter implements Auth
     if (clientId == null || clientId.isBlank()) {
       return null;
     }
-    Map<String, Object> additionalParameters = new HashMap<>();
-    request.getParameterMap().forEach((name, values) -> {
-      if (!OAuth2ParameterNames.CLIENT_ID.equals(name) && values.length > 0) {
-        additionalParameters.put(name, values[0]);
-      }
-    });
-    return new OAuth2ClientAuthenticationToken(
-        clientId, ClientAuthenticationMethod.NONE, null, additionalParameters);
+    return new RevocationClient(clientId);
+  }
+
+  static final class RevocationClient extends OAuth2ClientAuthenticationToken {
+    private RevocationClient(String clientId) {
+      super(clientId, ClientAuthenticationMethod.NONE, null, Map.of());
+    }
   }
 }
