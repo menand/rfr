@@ -6,10 +6,10 @@ import io.student.rangiffler.auth.TokenClaims;
 import io.student.rangiffler.auth.client.OAuthClient;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.db.AuthorityGrant;
+import io.student.rangiffler.jupiter.annotation.ApiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -18,7 +18,7 @@ import static io.student.rangiffler.domain.Authority.READ;
 import static io.student.rangiffler.domain.Authority.WRITE;
 import static org.junit.jupiter.api.Assertions.*;
 
-@Tag("ui")
+@ApiTest
 class AuthoritiesTest {
   private static final String PROFILE = "query { user { username } }";
   private static final String UPDATE = "mutation { user(input: {firstname: \"Alex\"}) { firstname } }";

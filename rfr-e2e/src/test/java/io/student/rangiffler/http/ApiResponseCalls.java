@@ -30,7 +30,7 @@ final class ApiResponseCalls extends CallAdapter.Factory {
             return new ApiResponse(response.raw(), body == null ? "" : body.string());
           }
         } catch (IOException e) {
-          throw new UncheckedIOException(call.request().method() + " " + call.request().url() + " failed", e);
+          throw new UncheckedIOException(call.request().method() + " " + call.request().url().encodedPath() + " failed", e);
         }
       }
     };

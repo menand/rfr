@@ -2,14 +2,21 @@ package io.student.rangiffler.http;
 
 import io.qameta.allure.okhttp3.AllureOkHttp3;
 import java.util.Arrays;
+import java.util.List;
 
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import retrofit2.Retrofit;
 
 public final class HttpClients {
+  private static final AllureOkHttp3 ALLURE = new AllureOkHttp3().configureHttpExchange(exchange -> exchange
+      .setMaxBodySize(0)
+      .redactHeaders(List.of("Authorization", "Location", "Cookie", "Set-Cookie"))
+      .redactFormParameters(List.of("password", "passwordSubmit", "_csrf", "code", "code_verifier", "token")));
   private static final OkHttpClient SHARED = new OkHttpClient.Builder()
-      .addInterceptor(new AllureOkHttp3())
+      .addInterceptor(chain -> chain.request().url().queryParameter("id_token_hint") == null
+          ? ALLURE.intercept(chain)
+          : chain.proceed(chain.request()))
       .build();
 
   private final String baseUrl;

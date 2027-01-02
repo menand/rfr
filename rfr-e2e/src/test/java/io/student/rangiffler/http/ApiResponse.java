@@ -37,7 +37,7 @@ public final class ApiResponse implements AssertProvider<ApiResponseAssert> {
 
   @Override
   public String toString() {
-    return "Response " + raw.code() + " to " + raw.request().method() + " " + raw.request().url();
+    return "Response " + raw.code() + " to " + raw.request().method() + " " + raw.request().url().encodedPath();
   }
 
   int status() {

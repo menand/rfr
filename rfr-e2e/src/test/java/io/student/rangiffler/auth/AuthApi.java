@@ -46,6 +46,7 @@ public interface AuthApi {
   ApiResponse loginPage(@Tag CookieJar cookies);
 
   @FormUrlEncoded
+  @Headers("Accept-Language: en")
   @POST("login")
   ApiResponse login(@Field("_csrf") String csrf,
                     @Field("username") String username,

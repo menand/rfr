@@ -6,6 +6,8 @@ import io.student.rangiffler.auth.AuthApi;
 import io.student.rangiffler.auth.CsrfToken;
 import io.student.rangiffler.auth.Pkce;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.data.fixture.SingleUserFixture;
 import io.student.rangiffler.http.HttpClients;
 import io.student.rangiffler.http.OpenApiSpec;
 import io.student.rangiffler.http.TaggedCookies;
@@ -64,27 +66,33 @@ class CsrfAndSessionTest {
   @Test
   @DisplayName("Регистрация без _csrf запрещена с 403")
   void forbidsRegistrationWithoutCsrf() {
-    CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
-    api.registerPage(cookies).body();
-    assertThat(api.register(null, "rfr_nocsrf_5f2c", "p1", "p1", cookies))
-        .hasStatus(403)
-        .matchesSpec(spec);
+    TestUser user = TestUser.unique();
+    try (var registration = SingleUserFixture.forRegistration(user)) {
+      CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
+      api.registerPage(cookies).body();
+      assertThat(api.register(null, user.username(), user.password(), user.password(), cookies))
+          .hasStatus(403)
+          .matchesSpec(spec);
+    }
   }
 
   @Test
   @DisplayName("Регистрация с _csrf чужой сессии без её JSESSIONID запрещена с 403")
   void forbidsRegistrationWithCsrfOfAnotherSession() {
-    assertThat(
-        api.register(
-            new CsrfToken(api.registerPage(new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))).body()).value(),
-            "rfr_foreign_3b9e",
-            "p2",
-            "p2",
-            new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
-        )
-    )
-        .hasStatus(403)
-        .matchesSpec(spec);
+    TestUser user = TestUser.unique();
+    try (var registration = SingleUserFixture.forRegistration(user)) {
+      assertThat(
+          api.register(
+              new CsrfToken(api.registerPage(new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))).body()).value(),
+              user.username(),
+              user.password(),
+              user.password(),
+              new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
+          )
+      )
+          .hasStatus(403)
+          .matchesSpec(spec);
+    }
   }
 
   @Test

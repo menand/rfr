@@ -6,6 +6,7 @@ import io.student.rangiffler.auth.AuthApi;
 import io.student.rangiffler.auth.CsrfToken;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.data.fixture.SingleUserFixture;
 import io.student.rangiffler.http.HttpClients;
 import io.student.rangiffler.http.OpenApiSpec;
 import io.student.rangiffler.http.TaggedCookies;
@@ -28,19 +29,22 @@ class RegisterErrorsTest {
 
   @ParameterizedTest(name = "{3}")
   @CsvSource(value = {
-      "'rfr a1b2', pw3k9, pw3k9, Username must not contain whitespaces",
+      "'%s name', pw3k9, pw3k9, Username must not contain whitespaces",
       "rf, pw7q1, pw7q1, Allowed username length should be from 3 to 50 characters",
-      "rfr_c4e8, p1, p1, Allowed password length should be from 3 to 12 characters",
-      "rfr_d9f3, 'pw 5m2', 'pw 5m2', Password must not contain whitespaces",
-      "rfr_b7a0, pw5m2, pw5m3, Passwords should be equal"
+      "%s, p1, p1, Allowed password length should be from 3 to 12 characters",
+      "%s, 'pw 5m2', 'pw 5m2', Password must not contain whitespaces",
+      "%s, pw5m2, pw5m3, Passwords should be equal"
   })
   @DisplayName("Форма с неверным полем отклоняется с 400 и сообщением валидации")
   void rejectsInvalidForm(String username, String password, String passwordSubmit, String message) {
-    CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
-    assertThat(api.register(csrf(cookies), username, password, passwordSubmit, cookies))
-        .hasStatus(400)
-        .hasBodyContaining(message)
-        .matchesSpec(spec);
+    TestUser user = new TestUser(username.formatted(TestUser.unique().username()), password);
+    try (var registration = SingleUserFixture.forRegistration(user)) {
+      CookieJar cookies = new JavaNetCookieJar(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
+      assertThat(api.register(csrf(cookies), user.username(), password, passwordSubmit, cookies))
+          .hasStatus(400)
+          .hasBodyContaining(message)
+          .matchesSpec(spec);
+    }
   }
 
   @Test
