@@ -9,6 +9,20 @@ public final class SingleUserFixture implements UserFixture {
   private final TestUser user;
   private final AuthAccount account;
   private final ApiProfile profile;
+  private TearDown cleanup = new TearDown();
+
+  public static SingleUserFixture forRegistration(TestUser user) {
+    var fixture = new SingleUserFixture(user);
+    if (fixture.account.exists() || fixture.profile.exists()) {
+      throw new IllegalStateException("Registration requires an unused username: " + user.username());
+    }
+    fixture.cleanup = new TearDown().with(() -> {
+      if (fixture.account.matchesRegistration()) {
+        fixture.profileAndAccount().run();
+      }
+    });
+    return fixture;
+  }
 
   public SingleUserFixture(TestUser user) {
     this(user, new AuthAccount(user.username(), user.password()), new ApiProfile(user.username()));
@@ -28,14 +42,17 @@ public final class SingleUserFixture implements UserFixture {
   @Override
   public void create() {
     account.create();
+    cleanup = cleanup.with(account::delete);
     profile.create();
+    cleanup = profileAndAccount();
   }
 
   @Override
   public void close() {
-    new TearDown()
-        .with(profile::delete)
-        .with(account::delete)
-        .run();
+    cleanup.run();
+  }
+
+  private TearDown profileAndAccount() {
+    return new TearDown().with(profile::delete).with(account::delete);
   }
 }
