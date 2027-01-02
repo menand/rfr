@@ -42,7 +42,7 @@ spring:
                 - "profile"
             require-authorization-consent: true
             require-proof-key: true
-            token-settings:
+            token:
               access-token-time-to-live: 30m
               authorization-code-time-to-live: 5m
   datasource:
