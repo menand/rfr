@@ -19,6 +19,15 @@ class RevokeErrorsTest {
   private final OpenApiSpec spec = new OpenApiSpec("openapi/rfr-auth.yaml");
 
   @Test
+  @DisplayName("Отзыв без обязательного параметра token возвращает invalid_request")
+  void rejectsMissingToken() {
+    assertThat(api.revoke(null, "access_token", "client"))
+        .hasStatus(400)
+        .hasJsonPath("$.error", "invalid_request")
+        .matchesSpec(spec);
+  }
+
+  @Test
   @DisplayName("Отзыв неизвестного токена отвечает 200, как требует RFC 7009")
   void acceptsUnknownToken() {
     assertThat(api.revoke("rfr-unknown-token-0b7d", "access_token", "client"))
