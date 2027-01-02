@@ -23,7 +23,14 @@ public final class Migrations {
   private final Path location;
 
   public Migrations(Databases database) {
-    this(database, TestConfig.migrations(database.schema()));
+    this(database, switch (database) {
+      case AUTH -> TestConfig.authMigrations();
+      case API -> TestConfig.apiMigrations();
+    });
+  }
+
+  public Migrations(Databases database, String location) {
+    this(database, Path.of(location));
   }
 
   public Migrations(Databases database, Path location) {
