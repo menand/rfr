@@ -3,6 +3,7 @@ package io.student.rangiffler.test.people;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
@@ -21,18 +22,18 @@ class GqlStubsIsolationTest {
 
   @Test
   @DisplayName("Стаб сессии меняет список друзей только у Боба")
-  void sessionStubStaysInSession(Page page, @User(friends = 1) TestUser alice,
+  void sessionStubStaysInSession(Page page, @ApiLogin @User(friends = 1) TestUser alice,
                                  @Session(useStubs = true) @User(friends = 1) UserSession bob) {
     bob.stubs().orElseThrow().shouldReturnBody("GetFriends", FRIENDS);
     bob.mainPage().clickPeople().openTab(PeopleTab.FRIENDS).table()
         .checkThatPeople(List.of("gql_stub_friend"));
-    PeopleLogin.open(page, alice).openTab(PeopleTab.FRIENDS).table()
+    new PeoplePage(page).open().openTab(PeopleTab.FRIENDS).table()
         .checkThatPeople(List.of(alice.friends().getFirst().username()));
   }
 
   @Test
   @DisplayName("Алиса видит подмену, пока Боб ждёт своих настоящих друзей")
-  void mainStubStaysInMainContext(Page page, GqlStubs stubs, @User(friends = 1) TestUser alice,
+  void mainStubStaysInMainContext(Page page, GqlStubs stubs, @ApiLogin @User(friends = 1) TestUser alice,
                                   @Session(useStubs = true) @User(friends = 1) UserSession bob) {
     stubs.shouldReturnBody("GetFriends", FRIENDS);
     HeldOperation held = bob.stubs().orElseThrow().hold("GetFriends");
@@ -40,7 +41,7 @@ class GqlStubsIsolationTest {
     try {
       people = bob.mainPage().clickPeople().openTab(PeopleTab.FRIENDS);
       people.table().checkThatLoaderShown();
-      PeopleLogin.open(page, alice).openTab(PeopleTab.FRIENDS).table()
+      new PeoplePage(page).open().openTab(PeopleTab.FRIENDS).table()
           .checkThatPeople(List.of("gql_stub_friend"));
     } finally {
       held.release();

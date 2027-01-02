@@ -46,6 +46,12 @@ public final class MainPage {
     return this;
   }
 
+  @Step("Открыть главную страницу")
+  public MainPage open() {
+    page.navigate(URL);
+    return this;
+  }
+
   @Step("Проверить основные элементы главной страницы")
   public MainPage checkThatMainElementsVisible() {
     assertAll("Главная страница не показывает карту путешествий, ленту с выбранным фильтром Only my и верхнюю панель",

@@ -15,6 +15,7 @@ def flywayVersion = rootProject.project(':rfr-api').flywayVersion
 def imageComparisonVersion = '4.4.0'
 def junitVersion = '6.1.3'
 def okHttpVersion = '5.5.1'
+def openApiValidatorVersion = '3.0.0'
 def p6spyVersion = '3.9.1'
 def playwrightVersion = '1.63.0'
 def retrofitVersion = '3.0.0'
@@ -38,12 +39,15 @@ dependencies {
     testImplementation "io.qameta.allure:allure-jupiter"
     testImplementation "io.qameta.allure:allure-junit-platform"
     testImplementation "io.qameta.allure:allure-playwright"
+    testImplementation "io.qameta.allure:allure-okhttp3"
     testImplementation "com.microsoft.playwright:playwright:$playwrightVersion"
     testImplementation "com.squareup.retrofit2:retrofit:$retrofitVersion"
     testImplementation "com.squareup.okhttp3:okhttp"
     testImplementation "com.squareup.okhttp3:okhttp-java-net-cookiejar"
     testImplementation "tools.jackson.core:jackson-databind"
     testImplementation "com.jayway.jsonpath:json-path"
+    testImplementation "org.assertj:assertj-core"
+    testImplementation "com.atlassian.oai:openapi-request-validator-core:$openApiValidatorVersion"
     testImplementation "com.github.romankh3:image-comparison:$imageComparisonVersion"
 
     testImplementation "org.springframework:spring-jdbc"
@@ -103,7 +107,7 @@ test {
     failOnNoDiscoveredTests = false
     doFirst {
         if (filter.commandLineIncludePatterns.empty) {
-            options { excludeTags 'ui', 'db' }
+            options { excludeTags 'ui', 'db', 'api' }
         }
     }
 }
@@ -120,7 +124,7 @@ tasks.register('dbTest', Test) {
 
 def e2e = tasks.register('e2e', Test) {
     group = 'verification'
-    description = 'Runs UI tests against a running stand'
+    description = 'Runs UI and API tests against a running stand'
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     systemProperty 'rfr.migrationCheck', 'true'
@@ -132,12 +136,22 @@ def e2e = tasks.register('e2e', Test) {
     systemProperty 'junit.jupiter.execution.parallel.config.fixed.parallelism', threads
     systemProperty 'junit.jupiter.execution.parallel.config.fixed.max-pool-size', threads
     useJUnitPlatform {
-        includeTags 'ui'
+        includeTags 'ui', 'api'
     }
     doFirst {
         if (filter.commandLineIncludePatterns.empty) {
             options { excludeTags 'known-issue' }
         }
+    }
+}
+
+tasks.register('apiTest', Test) {
+    group = 'verification'
+    description = 'Runs API tests against a running stand'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'api'
     }
 }
 

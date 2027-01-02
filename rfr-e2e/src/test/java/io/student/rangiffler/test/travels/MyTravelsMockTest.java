@@ -3,6 +3,7 @@ package io.student.rangiffler.test.travels;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
@@ -26,11 +27,11 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("Пока GetFeed удержан, видны заглушки, после ответа — свои фотографии")
-  void feedShowsLoaderUntilPhotosArrive(Page page, GqlStubs stubs, @User TestUser user) {
+  void feedShowsLoaderUntilPhotosArrive(Page page, GqlStubs stubs, @ApiLogin @User TestUser user) {
     HeldOperation held = stubs.hold("GetFeed");
     MyTravelsPage travels;
     try {
-      travels = TravelsLogin.open(page, user);
+      travels = new MyTravelsPage(page).open();
       travels.checkThatLoaderShown().checkThatCardCount(0);
     } finally {
       held.release();
@@ -40,16 +41,16 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("После входа видны свои четыре фото и четыре страны")
-  void onlyMyTravelsShowsOwnPhotos(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void onlyMyTravelsShowsOwnPhotos(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .checkThatPhotos(OWN_PHOTOS)
         .checkThatVisitedCountries("4 countries visited");
   }
 
   @Test
   @DisplayName("With friends добавляет фото и страны друзей")
-  void withFriendsAddsFriendsPhotos(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void withFriendsAddsFriendsPhotos(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickWithFriends()
         .checkThatPhotos(ALL_PHOTOS)
         .checkThatVisitedCountries("7 countries visited");
@@ -57,8 +58,8 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("Only my travels снова скрывает фото друзей")
-  void onlyMyTravelsHidesFriendsPhotosAgain(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void onlyMyTravelsHidesFriendsPhotosAgain(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickWithFriends()
         .checkThatPhotos(ALL_PHOTOS)
         .clickOnlyMyTravels()
@@ -68,17 +69,17 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("Счётчик посещённых стран открывает именованный диалог")
-  void visitedCountriesOpenAsNamedDialog(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void visitedCountriesOpenAsNamedDialog(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickVisitedCountries()
         .checkThatCountriesAriaSnapshot("4 countries visited");
   }
 
   @Test
   @DisplayName("Фильтр оставляет фото из Нидерландов до сброса")
-  void countryFilterNarrowsFeedUntilReset(Page page, @User TestUser user) {
+  void countryFilterNarrowsFeedUntilReset(Page page, @ApiLogin @User TestUser user) {
     String country = MockPhoto.AMSTERDAM.country();
-    TravelsLogin.open(page, user)
+    new MyTravelsPage(page).open()
         .checkThatPhotos(OWN_PHOTOS)
         .filterByCountry(country)
         .checkThatCountryFilter(country)
@@ -90,8 +91,8 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("Меню Photo actions доступно только у своих фото")
-  void ownerMenuOnlyOnOwnPhotos(Page page, @User TestUser user) {
-    MyTravelsPage travels = TravelsLogin.open(page, user)
+  void ownerMenuOnlyOnOwnPhotos(Page page, @ApiLogin @User TestUser user) {
+    MyTravelsPage travels = new MyTravelsPage(page).open()
         .clickWithFriends()
         .checkThatCardCount(7);
     for (MockPhoto photo : MockPhoto.values()) {
@@ -107,8 +108,8 @@ class MyTravelsMockTest {
   @ParameterizedTest
   @EnumSource(MockPhoto.class)
   @DisplayName("Карточка mock-ленты совпадает с ARIA-снимком")
-  void cardMatchesAriaSnapshot(MockPhoto photo, Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void cardMatchesAriaSnapshot(MockPhoto photo, Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickWithFriends()
         .card(photo.description())
         .checkThatAriaSnapshot(photo.country(), photo.own(), false, photo.likes());
@@ -116,8 +117,8 @@ class MyTravelsMockTest {
 
   @Test
   @DisplayName("У фото Парижа отображаются два лайка из мока")
-  void cardShowsMockLikes(Page page, @User TestUser user) {
-    TravelsLogin.open(page, user)
+  void cardShowsMockLikes(Page page, @ApiLogin @User TestUser user) {
+    new MyTravelsPage(page).open()
         .clickWithFriends()
         .checkThatCardCount(7)
         .card(MockPhoto.PARIS.description())

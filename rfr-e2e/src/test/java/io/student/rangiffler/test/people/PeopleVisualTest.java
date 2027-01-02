@@ -3,6 +3,8 @@ package io.student.rangiffler.test.people;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Theme;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
+import io.student.rangiffler.ui.page.PeoplePage;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
@@ -29,9 +31,9 @@ class PeopleVisualTest {
   abstract class Screenshots {
     @Test
     @DisplayName("Таблица друзей совпадает с эталоном")
-    void friendsMatchBaseline(Page page, GqlStubs stubs, @User TestUser user) {
+    void friendsMatchBaseline(Page page, GqlStubs stubs, @ApiLogin @User TestUser user) {
       stubs.shouldReturnBody("GetFriends", "gql/get-friends-with-stub-friend.json");
-      PeopleLogin.open(page, user).table()
+      new PeoplePage(page).open().table()
           .checkThatPeople(List.of("gql_stub_friend"))
           .checkThatScreenshot("people-friends-" + getClass().getAnnotation(Theme.class).value());
     }

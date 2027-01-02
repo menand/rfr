@@ -8,15 +8,16 @@ import java.net.URI;
 import java.net.http.HttpRequest;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 public final class StandReadinessExtension implements SuiteExtension {
   private final boolean enabled;
-  private final String tag;
+  private final Set<String> tags;
   private final Stand stand;
 
   public StandReadinessExtension() {
-    this(TestConfig.standCheck(), "ui", new Stand(List.of(
+    this(TestConfig.standCheck(), Set.of("ui", "api"), new Stand(List.of(
         new TcpService("MySQL", "docker compose up -d --wait", TestConfig.dbAddress()),
         new HttpService("rfr-auth", "./gradlew runAll",
             URI.create(TestConfig.authUrl() + "/.well-known/openid-configuration")),
@@ -25,9 +26,9 @@ public final class StandReadinessExtension implements SuiteExtension {
     ), TestConfig.standTimeout(), Duration.ofSeconds(2)));
   }
 
-  public StandReadinessExtension(boolean enabled, String tag, Stand stand) {
+  public StandReadinessExtension(boolean enabled, Set<String> tags, Stand stand) {
     this.enabled = enabled;
-    this.tag = tag;
+    this.tags = tags;
     this.stand = stand;
   }
 
@@ -40,7 +41,7 @@ public final class StandReadinessExtension implements SuiteExtension {
 
   @Override
   public void beforeAll(ExtensionContext context) throws Exception {
-    if (context.getTags().contains(tag)) {
+    if (context.getTags().stream().anyMatch(tags::contains)) {
       SuiteExtension.super.beforeAll(context);
     }
   }
