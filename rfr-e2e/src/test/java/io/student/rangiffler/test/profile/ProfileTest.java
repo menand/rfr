@@ -2,8 +2,10 @@ package io.student.rangiffler.test.profile;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.ApiLogin;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.ui.page.ProfilePage;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -18,10 +20,10 @@ import org.junit.jupiter.api.Test;
 class ProfileTest {
   @Test
   @DisplayName("Имя сохраняется после перезагрузки")
-  void firstNameSurvivesReload(Page page, @User TestUser user) {
+  void firstNameSurvivesReload(Page page, @ApiLogin @User TestUser user) {
     String firstName = "Alice-" + UUID.randomUUID();
 
-    ProfileLogin.open(page, user)
+    new ProfilePage(page).open()
         .fillFirstName(firstName)
         .clickSave()
         .checkThatProfileUpdated()
@@ -31,10 +33,10 @@ class ProfileTest {
 
   @Test
   @DisplayName("Фамилия сохраняется после перезагрузки")
-  void surnameSurvivesReload(Page page, @User TestUser user) {
+  void surnameSurvivesReload(Page page, @ApiLogin @User TestUser user) {
     String surname = "Martin-" + UUID.randomUUID();
 
-    ProfileLogin.open(page, user)
+    new ProfilePage(page).open()
         .fillSurname(surname)
         .clickSave()
         .checkThatProfileUpdated()
@@ -44,10 +46,10 @@ class ProfileTest {
 
   @Test
   @DisplayName("Новая страна сохраняется после перезагрузки")
-  void locationChangeSurvivesReload(Page page, @User TestUser user) {
+  void locationChangeSurvivesReload(Page page, @ApiLogin @User TestUser user) {
     String countryName = "France";
 
-    ProfileLogin.open(page, user)
+    new ProfilePage(page).open()
         .selectLocation(countryName)
         .clickSave()
         .checkThatProfileUpdated()
@@ -57,11 +59,11 @@ class ProfileTest {
 
   @Test
   @DisplayName("Аватар сохраняется после перезагрузки")
-  void avatarSurvivesReload(Page page, @User TestUser user) throws URISyntaxException, IOException {
+  void avatarSurvivesReload(Page page, @ApiLogin @User TestUser user) throws URISyntaxException, IOException {
     Path avatar = Path.of(ProfileTest.class.getResource("/img/avatar.png").toURI());
     String avatarDataUrl = dataUrl(avatar);
 
-    ProfileLogin.open(page, user)
+    new ProfilePage(page).open()
         .uploadAvatar(avatar)
         .checkThatAvatar(avatarDataUrl)
         .clickSave()
@@ -72,7 +74,7 @@ class ProfileTest {
 
   @Test
   @DisplayName("Reset восстанавливает сохранённые значения профиля")
-  void resetRestoresSavedValues(Page page, @User TestUser user) throws URISyntaxException, IOException {
+  void resetRestoresSavedValues(Page page, @ApiLogin @User TestUser user) throws URISyntaxException, IOException {
     String savedName = "Alice-" + UUID.randomUUID();
     String savedSurname = "Martin-" + UUID.randomUUID();
     String changedName = "Changed-" + UUID.randomUUID();
@@ -82,7 +84,7 @@ class ProfileTest {
     String savedAvatarDataUrl = dataUrl(savedAvatar);
     String changedAvatarDataUrl = dataUrl(changedAvatar);
 
-    ProfileLogin.open(page, user)
+    new ProfilePage(page).open()
         .fillFirstName(savedName)
         .fillSurname(savedSurname)
         .selectLocation("France")
