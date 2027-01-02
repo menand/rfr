@@ -1,4 +1,4 @@
-package io.student.rangiffler.oauth;
+package io.student.rangiffler.auth.client;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

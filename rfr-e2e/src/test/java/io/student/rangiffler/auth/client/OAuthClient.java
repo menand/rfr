@@ -1,7 +1,8 @@
-package io.student.rangiffler.oauth;
+package io.student.rangiffler.auth.client;
 
 import io.qameta.allure.Param;
 import io.qameta.allure.Step;
+import io.student.rangiffler.auth.Tokens;
 import io.student.rangiffler.config.TestConfig;
 
 import java.net.CookieManager;
